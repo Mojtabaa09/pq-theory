@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "Summit T2.4: Unconditional four-round Keccak-f[1600] differential trail weight >= 33 (formal)",
+  "claim": "Proves keccak_f1600_four_round_weight33 over pinned EthLib.Cryptography.Proofs.Hash.Keccak.Linear with PR #6's exact row restriction-weight formula, in exactly the statement shape of PR #21 (and PRs #48, #55) with the bound replaced by 33: every nonzero four-round differential trail a -> b -> d -> f of Keccak-f[1600] (real EthLib round-transition witnesses, any round indices r, s and t) has total restriction weight wt a + wt b + wt d + wt f >= 33. This raises the credited unconditional four-round bound from 32 (PR #55). The new lemma dense32 shows that a round whose output has weight <= 3 has an input of weight >= 32.",
+  "novelty": "PR #55 handled a last round of weight <= 2 (a single bit of theta f) by three explicit slices. This submission proves a stronger and more general density lemma, dense32, by a different argument that covers weight 3, the case PR #55 could not reach. If lambda f has weight <= 3 it has one active row (one_row). Pulled back through pi and rho, the bits of one row land in distinct slices of theta f, because the 25 rho offsets are distinct (PR #21's offsets_unique); so each slice of theta f has at most one nonzero bit (slice_one). Writing p_z for the column-parity slice of f, theta flips columns ev(p_z, p_{z-1}), and the parity of theta f in slice z has at most one odd column (light). A run argument over the 64 cyclic slices then gives four slices with a flipped column (four_slices): the parity slices of f are not all zero; if all are nonzero, every slice without a bit of theta f (at least 59, as the bits sit in at most 5 slices, same_x) has a flipped column; otherwise a run of nonzero parity slices starts with the full slice (fStart), its second slice is flipped (fNext), its end is flipped with a single-bit parity slice before it (fEnd), and a single-bit slice cannot propagate unflipped back to the second slice (fRot, fBad), so a fourth flipped slice lies inside the run. Five slice facts on Fin 5 -> Bool are checked by decide. Each flipped slice of f has at least four active rows, and f has the active rows of lambda d (PR #21's round_rows), so lambda d has weight >= 4 * 8 = 32. Then wt f <= 3 gives 2 + 2 + 32 + 2 = 38, and wt f >= 4 gives 29 + 4 = 33 by PR #45.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-theory PR #21 (keccak-f1600-4round-weight-28)",
+      "relationship": "Credited unconditional four-round bound 28 in the same statement shape; declared dependency, its theorem is cited in the final proof and its Trail20 framework (round_rows, sameRows, lambda, bit_lam, sy, dz, rhoNat, offsets_unique, colParity, thetaD, active_of_nonzero, nz_of_active, lambda_nz, active_cost, weight_lines, weight_slices, single_le_univ_sum, add_le_univ_sum, roundDiffWeight, rowWeight_ite) is reused."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #45 (keccak-f1600-3round-weight-29)",
+      "relationship": "Credited unconditional three-round bound 29; declared dependency, applied to the first three rounds."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #48 (keccak-f1600-4round-weight-31) and PR #55 (keccak-f1600-4round-weight-32)",
+      "relationship": "Credited four-round bounds 31 (29 + 2) and 32 (29 + 3 with a three-slice density lemma for a single theta bit) in the same statement shape; this submission replaces PR #55's single-bit case analysis by a run argument on column parities that also covers weight 3, giving 33."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #6 (keccak-f1600-2round-diff-weight)",
+      "relationship": "Canonical EthLib row restriction-weight formula, reused verbatim in the theorem statement as in PRs #19, #21, #40 and #45."
+    },
+    {
+      "reference": "J. Daemen, G. Van Assche, Differential propagation analysis of Keccak, FSE 2012",
+      "relationship": "Unverified trail search gives much larger exact multi-round minima; the observation that low-weight theta outputs have dense theta inputs (the column-parity kernel) is standard in that literature. This is a machine-checked lower bound only."
+    }
+  ],
+  "research_direction": "Summit T2 machine-checked multi-round Keccak-f[1600] differential trail weight lower bounds toward the 6-round >= 74 summit",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "After PR #55 (four rounds, 32) was credited, the remaining case for 33 was a last round of weight 3 (one active row of lambda f with two or three bits). A Python computation of theta^{-1} for every such row showed at least 54 active rows in at least 11 slices of f, so the case is far from tight. Looking for an argument that needs only local slice facts, noticed that the rho offsets put the bits of one row into distinct slices, and that the column-parity recurrence then forces four flipped slices by a run argument. Formalized in Lean 4.36 over pinned EthLib and compiled locally with the dependency bundles (standard axioms only)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-4round-weight-33.json",
+    "reproduce": "Run pnp check research/submissions/keccak-f1600-4round-weight-33.json --lean (Policy v7, Lean 4.36.0, dependencies PR #45 and PR #21)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-45-0f19cfa82267-29bbc24821a1",
+      "use": "Cites Trail29.keccak_f1600_three_round_weight29 on the first three rounds a -> b -> d, which settles the case wt f >= 4.",
+      "importance": "Essential: supplies 29 of the 33 in the case wt f >= 4."
+    },
+    {
+      "id": "pr-21-a9be5dbc3186-ac2446bc4976",
+      "use": "Cites keccak_f1600_four_round_weight28 in the final proof and reuses PR #21's Trail20 framework (round_rows and sameRows for the row correspondence between lambda d and f, bit_lam and offsets_unique for pulling a row of lambda f back to theta f, colParity and thetaD for the parity recurrence, slice and line decompositions of the weight) for the density lemma dense32 and the nonzero propagation next_nz.",
+      "importance": "Essential: the round semantics, the rho offset table and the weight decompositions behind the case wt f <= 3."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Produced by an AI coding agent (Claude, via Claude Code) run by the PR author, the contributor of record. The agent found that the bits of one row of lambda f sit in distinct slices of theta f, designed the run argument on column parities that yields four flipped slices (four_slices, dense32), and formalized and compiled the result in Lean 4.36 over pinned EthLib (standard axioms only). The row-weight formula is PR #6's; the round semantics and rho table are PR #21's; the three-round bound is PR #45's."
+  },
+  "limitations": "Proves weight >= 33. The bottleneck is now a last round of weight 4, which includes the column-parity-kernel trails (two bits in one column), where the previous difference can be sparse; going beyond 33 by this split needs a better three-round bound. dense32 uses only four flipped slices with four active rows each, far below the true density. Five- and six-round splits through this bound do not beat the credited 37 and 58. The local compile used the Lean front end and kernel only; the six-checker verification is left to the hosted preflight."
+}
