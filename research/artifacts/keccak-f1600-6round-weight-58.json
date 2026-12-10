@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Linear",
+    "Mathlib.SetTheory.Cardinal.Finite",
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Data.Fintype.Prod",
+    "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+    "Mathlib.Algebra.BigOperators.Ring.Finset",
+    "Mathlib.Algebra.BigOperators.Fin"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-! Summit T2 (pq-theory): every nonzero six-round Keccak-f[1600] difference trail has\nrestriction weight at least 58, toward the summit bound 74.\nThe trail splits into two three-round trails. The first carries weight at least 29 by the credited\nthree-round bound (PR #45). The fourth input difference is nonzero, because each round maps nonzero\ndifferences to nonzero differences (PR #48's `next_nz`), so the last three rounds are again a nonzero\nthree-round trail of weight at least 29. The statement extends PR #21 and PR #48 to six rounds, with\nPR #6's exact row restriction weight verbatim as in PRs #19, #21, #40, #45 and #48. -/\nopen EthLib.Cryptography.Hash.Keccak\n\ntheorem keccak_f1600_six_round_weight58 :\n  let wt : State → Nat := fun a => ∑ p : Fin 5 × Fin 64,\n    let d := fun x : Fin 5 => (lambda a).bit (bitIndex x p.1 p.2)\n    let n := ∑ x : Fin 5, (d x).toNat\n    if n = 0 then 0 else if n = 1 then 2 else if n = 2 then 3 else if n = 3 then\n      (if (d 0 && d 1 && d 2) || (d 1 && d 2 && d 3) || (d 2 && d 3 && d 4) ||\n          (d 3 && d 4 && d 0) || (d 4 && d 0 && d 1) then 4 else 3)\n    else 4\n  ∀ (r s t u v : Fin ROUNDS) (a b d f g h : State), a ≠ State.zero →\n    (∃ X, round r (X ^^^ a) ^^^ round r X = b) →\n    (∃ Y, round s (Y ^^^ b) ^^^ round s Y = d) →\n    (∃ Z, round t (Z ^^^ d) ^^^ round t Z = f) →\n    (∃ U, round u (U ^^^ f) ^^^ round u U = g) →\n    (∃ V, round v (V ^^^ g) ^^^ round v V = h) →\n    58 ≤ wt a + wt b + wt d + wt f + wt g + wt h := by\n  intro wt r s t u v a b d f g h hn hX' hY' hZ' hU' hV'\n  -- the credited four-round bound 31 (PR #48) on the first four rounds\n  have h31 : 31 ≤ wt a + wt b + wt d + wt f :=\n    _root_.B_b26056742f4a5d08414287509353d3fb5c2d3d8ffe3447fd0533e4d288a55957.keccak_f1600_four_round_weight31 r s t a b d f hn hX' hY' hZ'\n  refine (And.intro h31 ?_).right\n  -- the credited three-round bound 29 (PR #45) on the first three rounds\n  have h1 : 29 ≤ wt a + wt b + wt d :=\n    _root_.B_0711174cce482eed796672662d043729fd11fac8688d88edb39ae0d66a4b4d97.Trail29.keccak_f1600_three_round_weight29 r s a b d hn hX' hY'\n  -- the fourth difference is nonzero (PR #48's next_nz)\n  obtain ⟨X,hX⟩ := hX'; obtain ⟨Y,hY⟩ := hY'; obtain ⟨Z,hZ⟩ := hZ'\n  have nf : f ≠ State.zero :=\n    _root_.B_b26056742f4a5d08414287509353d3fb5c2d3d8ffe3447fd0533e4d288a55957.Trail31.next_nz hZ\n      (_root_.B_b26056742f4a5d08414287509353d3fb5c2d3d8ffe3447fd0533e4d288a55957.Trail31.next_nz hY (_root_.B_b26056742f4a5d08414287509353d3fb5c2d3d8ffe3447fd0533e4d288a55957.Trail31.next_nz hX hn))\n  -- the credited three-round bound 29 (PR #45) again, on the last three rounds\n  have h2 : 29 ≤ wt f + wt g + wt h :=\n    _root_.B_0711174cce482eed796672662d043729fd11fac8688d88edb39ae0d66a4b4d97.Trail29.keccak_f1600_three_round_weight29 u v f g h nf hU' hV'\n  omega\n",
+  "theorem": "keccak_f1600_six_round_weight58",
+  "dependencies": [
+    {
+      "id": "pr-45-0f19cfa82267-29bbc24821a1",
+      "bundle_hash": "0711174cce482eed796672662d043729fd11fac8688d88edb39ae0d66a4b4d97"
+    },
+    {
+      "id": "pr-48-f796d46cb4be-c15cc32bb71f",
+      "bundle_hash": "b26056742f4a5d08414287509353d3fb5c2d3d8ffe3447fd0533e4d288a55957"
+    }
+  ]
+}
