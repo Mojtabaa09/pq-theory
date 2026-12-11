@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "Summit T2: six-round Keccak-f[1600] trail weight >= 59 outside one tight profile; kernel-end three-round bound 30 (formal)",
+  "claim": "Proves keccak_f1600_six_round_weight59_or_tight over pinned EthLib.Cryptography.Proofs.Hash.Keccak.Linear with PR #6's exact row restriction-weight formula, in the statement shape of the credited six-round theorem (PR #52) and five-round theorems (PRs #77, #89): every nonzero six-round differential trail a -> b -> c -> d -> e -> f of Keccak-f[1600] (real EthLib round-transition witnesses, any round indices) has total restriction weight >= 59, or it lies in one explicit numeric profile: wt a + wt b + wt c = 29, wt d + wt e + wt f = 29, c and f each have an odd column (lie outside the column-parity kernel), wt b + wt c >= 21, wt e + wt f >= 21, wt c >= 7, 7 <= wt d <= 8 and wt a <= 8. Along the way it proves Kernel30.kernel_end30: a nonzero three-round trail whose last difference lies in the column-parity kernel has weight >= 30, sharpening PR #45's three-round bound 29 on that class.",
+  "novelty": "PR #45's three-round bound 29 is tight only when the last difference is outside the column-parity kernel: re-running its in-kernel cases (nk29, kk29, mixed_cb29, mixed_cd29) at 30 succeeds with PR #45's own lemmas unchanged, which gives the new kernel_end30. Applied to both halves of a six-round trail, it forces the third and sixth differences outside the kernel whenever the trail weighs 58; then PR #45's outside21 and PR #54's four-round bound 36 on the windows a..d and c..f confine every remaining six-round trail of weight 58 to the stated profile (both halves exactly 29, 7 <= wt d <= 8, wt c >= 7, wt a <= 8). This turns the open step from 58 to 59 into a single, explicitly described residual case, and supplies a strictly sharper three-round bound for kernel ends.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-theory PR #52 (keccak-f1600-6round-weight-58)",
+      "relationship": "Credited six-round bound 58 (same contributor), from 29 + 29; this submission shows that weight 58 is only possible in one narrow profile."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #45 (keccak-f1600-3round-weight-29)",
+      "relationship": "Three-round bound 29; its in-kernel case proofs are re-run at 30 here, and its outside21, kernel6 and three-round theorem are applied."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #54 (keccak-f1600-four-round-weight-36)",
+      "relationship": "Declared dependency: T2Checkpoint.four_round_weight36 is cited and Final36.four36 is applied to two four-round windows."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #68 (keccak-f1600-six-round-successor-core-62)",
+      "relationship": "A different structural reduction of the six-round band below 62 (by another contributor), based on minimum-weight successors; not used here."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #89 (keccak-f1600-5round-weight-44)",
+      "relationship": "Credited five-round bound 44 (same contributor); not used here."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory PR #6 (keccak-f1600-2round-diff-weight)",
+      "relationship": "Source of the exact row restriction-weight formula used verbatim in the statement."
+    }
+  ],
+  "research_direction": "Summit T2 machine-checked multi-round Keccak-f[1600] differential trail weight lower bounds toward the 6-round >= 74 summit",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Re-running PR #45's three-round proof with target 30 showed that every place where it is tight has the last difference outside the kernel; a small exhaustive numeric case analysis over the credited window bounds then isolated the residual six-round profile, which is proved here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-6round-59-reduction.json",
+    "reproduce": "Run pnp check research/submissions/keccak-f1600-6round-59-reduction.json --lean (Policy v7, Lean 4.36.0, dependency PR #54)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-54-4aca405a289e-3e3413dff83b",
+      "use": "Cites T2Checkpoint.four_round_weight36 and applies Final36.four36 to the windows a..d and c..f; its dependency closure supplies PR #45's lemmas (outside21, kernel6, Cover/no_rectangle machinery, three-round theorem) re-used in kernel_end30.",
+      "importance": "Essential: all bounds in the proof come from PR #54 or its dependency closure."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Produced by an AI coding agent (Claude, via Claude Code) run by the PR author, the contributor of record. The agent found that PR #45's in-kernel cases hold at 30, wrote the kernel_end30 and six-round reduction proofs, and checked them with Lean."
+  },
+  "limitations": "Does not prove the unconditional six-round bound 59: trails in the stated profile (both halves weigh 29, 7 <= wt d <= 8) remain open. Closing them needs a new bound for a light kernel or near-kernel difference adjacent to a non-kernel difference."
+}
