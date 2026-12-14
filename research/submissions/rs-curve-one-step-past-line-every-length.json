@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "Reed-Solomon curves one step past the line, (d-1)t+1 steps past: exact close-seed count max(d(t+1), d floor(n/t)) at lengths t !| n with d(n mod t) < t",
+  "claim": "Selected theorem RSCurveOneStepAnyLength.result (Lean 4.36.0, Mathlib, dependencies: credited #812, #685 and #358; axioms propext, Classical.choice, Quot.sound). Setting (#293): power batching of degree d, words u_0..u_d on a domain D of n points batched with the powers of a seed z into sum_j z^j u_j; a seed is close when its word agrees with a polynomial of degree < k off at most t points (Close); a joint fit is one set of at most t points off which every u_j does (Joint); the curve is S steps past when k + (d + 2) t = n + S. At S = (d - 1) t + 1 (k = n - 3t + 1), for every d >= 1, t >= 2 and every n with floor(n/t) >= 3 and d (n mod t) < t: (1) over some prime field there is a curve with these parameters, no joint fit and exactly max(d(t + 1), d floor(n/t)) close seeds; (2) over every field, a curve with these parameters and no joint fit has at most max(d(t + 1), d floor(n/t)) close seeds. Proof: #812 part 1 gives |Z| <= d(t + 1) or |Z| t <= d n (here n - k - 2t + 1 = t); writing n = m t + r, d n = t (d m) + d r with d r < t, so |Z| <= d m (floor_bound). Attainment: #685 part 2 (j = c = 0) gives a curve with d floor(n/t) close seeds at every length; when d(t + 1) is larger, a curve supported on t + 1 points with monic error polynomials realizes any d(t + 1) seeds since n >= k + 2t + 1 (t >= 2); this construction is copied from #901 (same contributor) into the bundle. Consequence: #812 part 3 had the exact value d n/t only for t | n (and n/t >= t + 1); this gives it for every length with d (n mod t) < t, e.g. d = 2, t = 5, n = 5m + 2: exactly 2m close seeds for m >= 6.",
+  "novelty": "Checked on 2026-12-14 against all pq-theory records on the research branch and our open PRs. The exact count at S = (d - 1) t + 1 was known only for t | n (#812 part 3, n/t >= t + 1; #980 open, every n/t >= 3 for t | n). For t not dividing n, #685 gave the lower bound d floor(n/t) and #812 the upper bound floor(d n / t) with no matching value stated. This record observes that the two meet exactly when d (n mod t) < t, and handles the range where d(t + 1) dominates with the t + 1-point construction. New in Lean: floor_bound and the case split into the two attaining families at lengths not divisible by t.",
+  "limitations": "Exact only at S = (d - 1) t + 1 with d (n mod t) < t, t >= 2 and floor(n/t) >= 3. When d (n mod t) >= t the bounds d floor(n/t) <= max <= floor(d n/t) differ and the maximum is open. Attainment is over a prime field chosen by the construction; the upper bound holds over every field. #358 is declared as a dependency and marked in the proof body; its l n cap is not needed for the count. Ordinary correlated agreement for one curve: no mutual form, interleaving, list decoding or protocol soundness.",
+  "research_direction": "Summit T5: exact correlated-agreement thresholds beyond the k + 3t <= n regime (T5.3/T5.4)",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/812",
+      "relationship": "Dependency (same contributor): part 1 upper bound over every field, specialised here; part 3 exact count for t | n, extended here to t not dividing n with d (n mod t) < t."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/685",
+      "relationship": "Dependency (same contributor): part 2 attainment d floor((n - c)/(t - j)) at every length, used at j = c = 0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/358",
+      "relationship": "Dependency (same contributor): unique-decoding cap l n for curves (more than l n close seeds force a joint fit); marked in the proof body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/901",
+      "relationship": "Open PR (same contributor): the t + 1-point realization of d(t + 1) seeds, copied into this bundle (RSCurveBaselineCopy.attain). Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/293",
+      "relationship": "Defines Close and Joint."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2020/654",
+        "title": "Proximity Gaps for Reed-Solomon Codes",
+        "authors": [
+          "Eli Ben-Sasson",
+          "Dan Carmon",
+          "Yuval Ishai",
+          "Swastik Kopparty",
+          "Shubhangi Saraf"
+        ],
+        "relationship": "Correlated agreement over curves (Theorem 1.5); this record gives the exact number of close seeds for a family of parameters past its unique-decoding regime.",
+        "priority_evidence": "IACR ePrint 2020/654, FOCS 2020; predates this record."
+      }
+    ],
+    "discovery_basis": "Comparing #812's bound floor(d n/t) with #685's d floor(n/t) at lengths not divisible by t: they agree exactly when d (n mod t) < t."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rs-curve-one-step-past-line-every-length.json",
+    "reproduce": "Run pnp check research/submissions/rs-curve-one-step-past-line-every-length.json --lean, or submit a claim for hosted Lean. Selected theorem: RSCurveOneStepAnyLength.result (dependencies pr-812, pr-685, pr-358)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-812-631b21283ac4-6582c85368f7",
+      "use": "Its selected theorem RSCurveUpper.result, part 1 (|Z| <= d(t + 1) or |Z|(n - k - 2t + 1) <= d n over every field), gives part (2) of result_core; it is also marked in the proof body of result.",
+      "importance": "Supplies the upper bound over every field."
+    },
+    {
+      "id": "pr-685-41d0082e667a-a60fd51522d1",
+      "use": "Its selected theorem RSCurveCore.result, part 2 at j = c = 0 (a prime-field curve with d floor(n/t) close seeds at S = (d - 1) t + 1), gives the attainment when d floor(n/t) >= d(t + 1); also marked in the proof body of result.",
+      "importance": "Supplies the attaining curve at every length."
+    },
+    {
+      "id": "pr-358-08c96a3dae9e-ffbad0c6ea98",
+      "use": "Its selected theorem SharpUD.rs_unique_decoding_sharp_curve_ca (more than l n close seeds force a joint fit) is marked in the proof body of result as the baseline cap.",
+      "importance": "Baseline unique-decoding cap for the counts refined here."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Observed that #812's bound meets #685's construction at lengths with d (n mod t) < t, proved floor_bound and the exact count in Lean, reusing the t + 1-point construction. Work done by an AI coding agent (Claude) operated by the account holder."
+  }
+}
