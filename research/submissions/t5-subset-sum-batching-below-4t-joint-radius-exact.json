@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "Summit T5: subset-sum batching under distance > 2t has exact joint radius (m+1)t, not 2t; #1970's distance > 4t is sharp (formal)",
+  "claim": "SubsetSumFar.result settles the open question of the credited subset-sum batching record #1970 (whether 2t remains the exact joint radius when the code distance is only > 2t): it does not, and the exact worst case is the trivial bound. Words u_0, u_1, ..., u_m : ι -> F, Boolean challenges S ⊆ [m], combination w_S = u_0 + sum_{i in S} u_i; joint distance of the tuple to a linear code C is the least size of one column set outside which u_0 and every u_i agree with codewords. (1) Upper bound for every linear code, with no distance hypothesis: if all 2^m combinations are within Hamming distance t of C then the tuple is jointly within (m+1)t (decode u_0 = w_∅ and the m words w_{i}; outside the union of their error sets u_i = c_{i} - c_∅). (2) Exactness under distance > 2t: for every field F, every t and every m there are a coordinate type of size 2^m t, a linear code C whose nonzero codewords all have weight >= 3t > 2t, and words whose 2^m subset sums are all t-close to C, while every joint error set has at least (m+1)t columns. Hence with only distance > 2t (even >= 3t) the exact worst-case joint radius is (m+1)t for every m, against 2t when distance > 4t (#1970): the radius doubling collapses completely, not just slightly. (3) Sharpness of #1970's hypothesis: at m = 2 the same code has every nonzero codeword of weight exactly 4t and joint distance 3t > 2t, so 'distance > 4t' cannot be weakened to 'distance >= 4t'. Construction: one column indexed by the subsets R of [m] (repeated t times): u_0 = e_∅, u_i = e_{i} - e_∅, so w_S = e_S for |S| <= 1, and C is spanned by g_S = w_S + e_S for |S| >= 2; every w_S is at distance exactly one per column from C (from 0 or from g_S). Weight >= 3 per column: a nonzero codeword has its coefficients on the big coordinates; one big coefficient also hits two singleton coordinates of S, two of them hit a singleton of the symmetric difference. Joint lower bound: restricted to the m+1 small coordinates (∅ and the singletons), a joint error set B in a column puts the m+1 linearly independent targets e_∅, e_{i} - e_∅ into the span of |B| vectors (w_S for big S in B, e_R for small R in B; big coordinates outside B force zero coefficients), so |B| >= m+1 by finrank. Lean 4.36.0, Mathlib only, no dependencies; statement uses Mathlib constants only (hammingNorm for weight, Submodule for the code), pp.all 19.8 KB; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "#1970 proves joint radius 2t for Boolean subset-sum batching under distance > 4t and lists as open whether 2t stays exact when only distance > 2t is assumed; #2130 (bad challenges) also notes that #1970 needs distance > 4t. This record answers the question completely in the all-good regime: below distance 4t no improvement over the trivial (m+1)t bound is possible for any m, already at distance 3t, and at m = 2 the threshold 4t of #1970 is attained exactly. The construction (subset-indexed coordinates with private correction coordinates for the big subsets) and the restriction-plus-finrank lower bound are new; no credited proof body is reused. Dedup checked 2026-12-19 against the research branch (all batching, Boolean and subset-sum records) and the titles of open pq-theory PRs: no other record or PR treats subset-sum batching below distance 4t.",
+  "limitations": "Noiseless all-good regime only (every one of the 2^m combinations is t-close), as in #1970; the bad-challenge setting of #2130 is not treated. The codes are explicit worst-case linear codes, not Reed-Solomon codes: whether Reed-Solomon codes of distance in (2t, 4t] also reach (m+1)t is not settled (for m = 2 the code here has length 4t, dimension 1). For m >= 3 the formal distance bound is >= 3t; an exhaustive computation over F_2, F_3 and F_5 (m <= 4, t = 1) finds the construction's minimum distance to be exactly 4, so distance exactly 4t already allows (m+1)t there, but this is not formalized for m >= 3, and the exact joint radius as a function of the distance d in (2t, 4t] is formalized only through these bounds. Length is 2^m t; shorter codes reaching (m+1)t are not classified.",
+  "research_direction": "Summit T5: correlated agreement for cheap batching challenges (Boolean subset sums) and the distance needed for radius doubling.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1970 (research/submissions/subset-sum-batching-radius-doubling.json, credited)",
+      "relationship": "Proves joint radius exactly 2t under distance > 4t and leaves open whether distance > 2t suffices. This record shows it does not (joint radius exactly (m+1)t under distance > 2t) and that its 4t threshold is sharp at m = 2. Not a formal dependency; the statement shape (combinations u_0 + sum_{i in S} u_i, filter-card joint error set) follows #1970."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/2130 (research/submissions/rs-boolean-batching-bad-challenges.json, credited)",
+      "relationship": "Boolean batching with bad challenges under distance > 2(m+1)t; it notes that #1970 needs distance > 4t when all challenges are good. Different regime (bad challenges); this record concerns the distance threshold in the all-good regime."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/1970",
+        "title": "Boolean subset-sum batching of any linear code exactly doubles the correlated-agreement radius (PR #1970)",
+        "authors": [
+          "pq-theory contributors"
+        ],
+        "relationship": "Source of the open question (distance > 2t vs > 4t) settled here.",
+        "priority_evidence": "Merged into the research branch on 2026-12-16 before this record."
+      }
+    ],
+    "discovery_basis": "The trivial (m+1)t bound comes from decoding u_0 and the m words u_0 + u_i separately. To attain it, make every subset sum w_S with |S| >= 2 one private coordinate away from a codeword g_S = w_S + e_S; exhaustive search over small fields (m <= 4, t = 1) confirmed joint distance m+1 with distance 4, and the finrank argument on the small coordinates proves it for all m."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/t5-subset-sum-batching-below-4t-joint-radius-exact.json",
+    "reproduce": "Run pnp check research/submissions/t5-subset-sum-batching-below-4t-joint-radius-exact.json --lean, or submit a claim for hosted Lean. Selected theorem: SubsetSumFar.result (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Found the subset-indexed construction with private correction coordinates and the restriction-plus-finrank lower bound, ran the small-field searches, and proved everything in Lean. Work done by an AI coding agent (Claude) operated by the account holder."
+  }
+}
