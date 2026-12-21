@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "T5: Reed-Solomon burst lists at intermediate length: one codeword iff 2b <= n-k, two always beyond, so #2940's cap is sharp exactly in its cap-2 regime",
+  "claim": "Selected theorem BurstRS.result (Lean 4.36.0, Mathlib only, no dependencies; axioms propext, Classical.choice, Quot.sound; statement uses only Mathlib constants, pp.all 9.1 KB). Setting of credited #2940: Reed-Solomon codewords are evaluations of polynomials of degree < k on an injective domain dom : Fin n -> F of any field; a codeword is burst-b-close to a received word w with window start s when it agrees with w at every t outside s <= t < s + b. #2940 proves the separation n - k - b + 1 of window starts, hence lists of at most floor((n - b)/(n - k - b + 1)) + 1 codewords, sharp at the endpoint b = n - k, and leaves sharpness at intermediate b open. (1) Collapse below half the redundancy: if 2b + k <= n, all codewords burst-close to one word coincide, for every field and every domain (they agree outside the union of their two windows, at least n - 2b >= k points). Since #2940's cap is at least 2 for every k >= 1, it is never attained for 2b <= n - k: the exact list size there is 1. (2) Two codewords above half the redundancy: if k >= 1, n - k + 1 <= 2b and b <= n - k, then for every field and every injective domain the received word equal to D = prod_{t >= n-k+1} (X - dom t) on the first b coordinates and to 0 elsewhere has the two distinct burst-close codewords 0 (window at 0) and D (window at n - k - b + 1): D has degree k - 1 and vanishes beyond the union [0, n - k + 1) of the two windows. Hence in the regime where #2940's cap equals 2 (n - b < 2(n - k - b + 1), together with 2b > n - k) the cap is exact for every field and domain, and in every regime with 2b > n - k the list size is at least 2.",
+  "novelty": "Settles #2940's stated open item (sharpness of the burst-list cap at intermediate b) on two fronts, uniformly over fields and domains: the cap is never sharp for b <= (n - k)/2, where the list size collapses to 1 (the burst analogue of the Reiger bound, here stated as an exact list-size value against #2940's cap), and it is sharp wherever it equals 2. Not formal, exact linear algebra over F_10007 with random domains: for all 285 parameter sets n <= 13, 1 <= b < n - k, the maximal burst list equals min(cap, ceil(b/(n - k - b))), so for cap >= 3 the generic maximum is governed by ceil(b/(n - k - b)) and #2940's cap is generically not sharp once it exceeds that value; special domains can do better (over F_7 with n = 6, k = 3, b = 2, 32 of the 120 affinely normalised domains attain the cap 3, against the generic value 2), while over F_11 with n = 8, k = 3, b = 3 no domain attains the cap 3. Dedup checked 2026-12-21: research branch and open PRs up to #3232 contain no sharpness result for burst lists; open #3136 (burst plus erasure) gives an upper bound only.",
+  "limitations": "Formal content: list size 1 for 2b + k <= n and list size >= 2 for n - k + 1 <= 2b, b + k <= n. For cap >= 3 the exact value is not proved: the generic formula min(cap, ceil(b/(n - k - b))) is supported by computation only, and it is domain-dependent (special domains exceed it). The upper bound for the cap-2 regime is #2940's, cited and not re-proved. Polynomial-evaluation form over Mathlib rather than ArkLib's ReedSolomon.code (the same code). Single burst per codeword, non-cyclic windows, no erasures.",
+  "research_direction": "Summit T5: exact list sizes of Reed-Solomon codes under burst and synchronization channels.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/2940 (research/submissions/t5-arklib-rs-burst-list-separation-frontier.json, credited)",
+      "relationship": "Source of the burst-list setting, the separation n - k - b + 1, the cap floor((n - b)/(n - k - b + 1)) + 1, its sharpness at b = n - k and the open intermediate-b question. Cited, not a formal dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/3136 (open)",
+      "relationship": "Burst plus erasure list upper bound; no sharpness. Not a dependency."
+    },
+    {
+      "reference": "S. H. Reiger, Codes for the correction of clustered errors, IRE Trans. Inf. Theory 6 (1960)",
+      "relationship": "Classical bound: correcting all bursts of length b needs redundancy at least 2b; part (1) is its list-size form for Reed-Solomon codes."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/2940",
+        "title": "Burst-list separation frontier for ArkLib Reed-Solomon (PR #2940)",
+        "authors": [
+          "pq-theory contributors"
+        ],
+        "relationship": "Source of the open intermediate-b sharpness question settled here in the regimes 2b <= n - k and cap = 2.",
+        "priority_evidence": "Credited and merged into the research branch before this record."
+      }
+    ],
+    "discovery_basis": "In syndrome form the error patterns e_j, supported on the windows, share one syndrome; two windows meet the redundancy only if their union exceeds n - k, which needs 2b > n - k, and then a codeword vanishing outside the union separates them. A linear-algebra probe over F_10007 and exhaustive small-field searches located the generic value ceil(b/(n - k - b)) for longer lists and its domain dependence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/t5-rs-burst-list-intermediate-length-exact.json",
+    "reproduce": "Run pnp check research/submissions/t5-rs-burst-list-intermediate-length-exact.json --lean, or submit a claim for hosted Lean. Selected theorem: BurstRS.result (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Ran the computations, found the two regimes and the generic formula, and proved the collapse and the two-codeword construction in Lean. Work done by an AI coding agent (Claude) operated by the account holder."
+  }
+}
