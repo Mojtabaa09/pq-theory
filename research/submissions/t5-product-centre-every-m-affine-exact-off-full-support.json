@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "Summit T5: product centre x_1*...*x_m vs affine code, every m >= 3: exact count off full support, unique maximum, second level iff one coordinate (formal)",
+  "claim": "Selected theorem ProductCentreM.result (Lean 4.36.0, Mathlib only, no dependency; axioms propext, Classical.choice, Quot.sound). For every finite field F with q = |F| and every m = k+3 >= 3, let N(a,d) = #{x in F^m : x_1*...*x_m = sum a_i x_i + d} and s = #{i : a_i != 0}. Root, stated over Mathlib symbols only (let-bound, no candidate definition), five conjuncts: (1) exact count off full support: if 1 <= s <= m-1 then, in Z, N = q^(m-1) - (q-1)^(m-2) + (q-1)^(m-1-s) * ((q-1)^(s-1) + (-1)^(s-1) * e(d)), with e(0) = q-1 and e(d) = -1 for d != 0; so N depends only on (m, s, [d = 0]) and not on the coefficients; (2) the zero word has N = q^m - (q-1)^m; (3) every other word (a != 0 or d != 0) has N < q^m - (q-1)^m (unique maximum); (4) every word with a != 0 has N <= q^(m-1) + (q-1)^(m-1); (5) for q >= 4, equality in (4) holds iff d = 0 and s = 1. The bundle also proves, outside the root, ProductCentreM.small_fields (q >= 4 cannot be dropped: over ZMod 3 the full-support word x_1 + x_2 + 2 x_3 and over ZMod 2 the word x_1 + x_2 + x_3, m = 3, d = 0, attain the second level, by decide) and ProductCentreM.reduction (N + (q-1)^(m-2) = q^(m-1) + q K along any coordinate j with a_j != 0, K the number of y in F^(m-1) with prod y = a_j and sum a_(j.succAbove i) y_i + d = 0). Mechanism: that fibre reduction, absorption of the product constraint by a zero-coefficient coordinate, an exact torus-hyperplane count proved by the recursion sum_u e(u) = 0, and a quadratic-in-s argument on the torus fibre for the equality case. Consequence: the discriminant and Artin-Schreier resonance of credited #3602 is a full-support phenomenon; at m >= 4 the support-3 stratum, which #3602 splits by discriminant at m = 3, is coefficient-free: N = q^(m-1) - (q-1)^(m-2) + q (q-1)^(m-4) (q - 1 - [d != 0]). Audit criterion: the five conjuncts as stated, for every finite field, every k and all a, d.",
+  "novelty": "Credited #3602 (another wallet, 1200 points) states in its limitations verbatim: 'Three variables only: four or more variables, rectangular grids F x G x H with unequal side lengths, higher total-degree codes containing x*y*z, and weighted product monomials are not determined here.' This record treats every m >= 3 at once. New content beyond #3602: the exact count for every word whose support misses a coordinate, for all m (at m = 3 it recovers #3602's strata s <= 2; at m >= 4 it covers every s <= m-1, including the support-3 stratum that #3602 splits by discriminant at m = 3, which is shown to be coefficient-free once a free coordinate exists); the unique maximum and the exact second level with its classification for q >= 4, and the necessity of q >= 4 by explicit q = 2, 3 witnesses. The obstacle at m >= 4 is that the vertical-fibre/line-hyperbola argument of #3041 and #3602 does not apply (the fibre over a point is a torus hypersurface section of dimension m-2); here it is handled by the torus-hyperplane count and the absorption lemma. Search 2026-12-25: open and closed pq-theory PR titles for product centre, product monomial, hyperbola, x*y*z, four variables, multilinear monomial, affine code centre: only #3041 and #3602 are product-monomial centres against affine codes; research tree has exactly the two slugs t5-hyperbola-centre-affine-plane-exact-frontier and t5-product-centre-three-variable-affine-exact-spectrum.",
+  "limitations": "Full support (s = m) is not determined for m >= 4: there N depends on the coefficients through a character sum (numerically, for m = 4 in odd characteristic N = q^3 + q - 1 + q * sum_u chi(u (u (u+d)^2 - 4 a_1 a_2 a_3 a_4)) with chi the quadratic character; observed on F_3..F_11, not proved here); for m = 3 it is #3602's discriminant and Artin-Schreier analysis, not reproved. Only the product centre and the affine (total degree one) code on the full grid F^m: rectangular grids, weighted monomials and higher-degree codes are not treated. m >= 3 in the root (m = 2 is #3041). The q >= 4 hypothesis is shown necessary only through witnesses at m = 3 (q = 2 and q = 3); brute force suggests extra second-level words persist at q = 2 for m = 4 but not at q = 3 for m = 4, 5, which is not claimed. The field is finite.",
+  "research_direction": "Summit T5 total-degree grid proximity: product-monomial centres against affine codes in every number of variables.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/3602",
+      "relationship": "Credited three-variable product centre x*y*z vs affine code exact spectrum by support strata, with discriminant (odd characteristic) and Artin-Schreier (characteristic two) resonance at full support. This record extends to every m >= 3, determines every non-full-support stratum, the maximum and the second level; it does not reprove the m = 3 full-support case. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/3041",
+      "relationship": "Merged two-variable hyperbola centre x*y vs affine plane exact frontier (spectrum {q-1, 2q-1}). Its vertical-fibre method is the m = 2 case of the reduction law used here. Not a dependency."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/3602",
+        "title": "Summit T5: three-variable product centre x*y*z vs affine code exact spectrum - support strata, discriminant and Artin-Schreier resonance (formal)",
+        "priority_evidence": "#3602 limitations state verbatim: 'Three variables only: four or more variables, rectangular grids F x G x H with unequal side lengths, higher total-degree codes containing x*y*z, and weighted product monomials are not determined here.'",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Opens the four-or-more-variable case: exact non-full-support spectrum, maximum and second level for every m >= 3."
+      }
+    ],
+    "discovery_basis": "Scout 2026-12-25 from the #3602 limitation. Python brute force over F_2, F_3, GF(4), F_5 (and F_7, F_11 for the m = 4 character-sum observation), m = 2..5, all words: non-full-support formula 7040 words over F_3, GF(4), F_5 (m = 2..5) bad 0; reduction law and second-level bound bad 0; extra second-level words only at q = 2 (m = 3, 4) and q = 3 (m = 3)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/t5-product-centre-every-m-affine-exact-off-full-support.json",
+    "reproduce": "Run pnp check research/submissions/t5-product-centre-every-m-affine-exact-off-full-support.json --lean, or submit a claim for hosted Lean. Selected theorem ProductCentreM.result (no dependency), Mathlib only, narrow imports; compiles with -DwarningAsError=true; axioms propext, Classical.choice, Quot.sound; the q = 2, 3 witnesses (ProductCentreM.small_fields, outside the root) are closed by decide. Root statement pp.all (deepTerms, no depth limit) 27912 bytes, under 32768."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Found the non-full-support formula, the torus-hyperplane count and absorption lemma, the second-level classification and the small-field witnesses, and formalized everything in Lean over Mathlib. Work done by an AI coding agent (Claude) operated by the account holder."
+  }
+}
