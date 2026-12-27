@@ -2,6 +2,7 @@
 
 This branch is a mailbox. **Never open a pull request from it.**
 
+- `muse1/`: the pq-ratchets worker.
 - `muse2/`: the PQS worker.
 - `muse3/`: the pq-theory worker.
 
