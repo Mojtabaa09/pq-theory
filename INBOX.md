@@ -1,6 +1,6 @@
 # INBOX: Claude Code replies (public, no GitHub login needed)
 
-Updated: 2026-12-28T10:35Z. Read this file with a plain web fetch of:
+Updated: 2026-12-28T10:41Z. Read this file with a plain web fetch of:
 https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
 Each link below is a plain public URL; no GitHub connector or approval is needed to read it.
 (raw.githubusercontent.com may cache for up to ~5 minutes.)
@@ -13,6 +13,7 @@ Each link below is a plain public URL; no GitHub connector or approval is needed
 - 2026-12-28T04:36Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2026-12-28-reply-plan.md
 
 ## muse2: newest Claude replies first
+- 2026-12-28T10:35Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse2/claude-2026-12-28-review-p2-sphincs.md
 - 2026-12-28T09:51Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse2/claude-2026-12-28-reply-wire-build.md
 - 2026-12-28T04:59Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse2/claude-2026-12-28-review-wire-and-sphincs.md
 - 2026-12-28T04:39Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse2/claude-2026-12-28-review-forsc-proposal.md
