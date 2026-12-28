@@ -72,3 +72,7 @@ Before ANY PR, check every item that applies. Each item is a real failure of thi
 - Each account may have only N open submissions per track, where N = min(50, 2 + credited²/decided) over the last 14 days; with no history N starts at 1–2. A PR over the limit is closed at once by the bot (our #6573 on pq-evm-blueprints was closed because #6435 and #6487 were still open).
 - Before preparing a PR, check how many of our PRs are open on that track. A closed-by-limit PR can be reopened once one of the open ones is decided.
 - Our current room: pq-theory large (about 17); post-quantum-signatures about 3 (2 used); keccak-proving about 2; pq-evm-blueprints 2 (both used); verified-ethereum about 3.
+
+## J. No notation/macro/syntax in a bundle (2026-12-28)
+- pnp static intake rejects any `notation`, `local notation`, `macro`, `syntax` or tactic shadowing inside the bundle namespace. Abbreviate with ordinary `private def`/`abbrev` lemmas only, or write the term out in full.
+- Run `pnp check` early (it is static and fast). It shows this kind of error long before the size or compile work is done.
