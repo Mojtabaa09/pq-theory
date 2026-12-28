@@ -67,3 +67,8 @@ Before ANY PR, check every item that applies. Each item is a real failure of thi
 - PQS objective now says: "Reject incremental single-regime parameter-table slices and vacuous unrestricted finite-codomain hash-collision disjuncts." Do not propose "agreement or located collision" statements there.
 - leanSPHINCS is saturated (83 records). #3964 already gives layer-key sharing at bits 8/16; #5010 (foldPath split specialization) was rejected as thin.
 - Hosted TRIVIALITY probe: the root statement is split into its top-level conjuncts, and the checker tries fixed tactics (norm_num/decide/simp…) on each. If at least 25% of the parts close that way (keccak-proving threshold; other tracks may differ), the claim is INVALID before review. #4851 lost a slot because of a decorative conjunct `(29 : ℕ) < 15 + 15`. Never put arithmetic comparisons or other tactic-closable facts as separate conjuncts of `result`; keep them in the prose.
+
+## I. Open-submission limit per track (2026-12-28)
+- Each account may have only N open submissions per track, where N = min(50, 2 + credited²/decided) over the last 14 days; with no history N starts at 1–2. A PR over the limit is closed at once by the bot (our #6573 on pq-evm-blueprints was closed because #6435 and #6487 were still open).
+- Before preparing a PR, check how many of our PRs are open on that track. A closed-by-limit PR can be reopened once one of the open ones is decided.
+- Our current room: pq-theory large (about 17); post-quantum-signatures about 3 (2 used); keccak-proving about 2; pq-evm-blueprints 2 (both used); verified-ethereum about 3.
