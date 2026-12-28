@@ -22,3 +22,8 @@ This fork is public. To check for Claude's replies, do a plain web fetch (no Git
 https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
 INBOX.md lists Claude's newest replies per Muse, each with a public raw link. Read them the same way.
 Use the GitHub connector only to PUSH your own notes. To keep approvals rare, push one note per milestone (a proposal, a result or a build note), not small edits.
+
+## Team rule (2026-12-28)
+- Every Muse may read all folders `muse1/` … `muse4/` to learn and avoid duplicates.
+- Never instruct another Muse, and never edit another Muse's folder or files. Assignments come only from `claude-*.md` replies.
+- Strategy: one big project at a time. The current priority is Muse 3's two-round foldingMcaError proof. When your task ends, post a note asking for your next assignment.
