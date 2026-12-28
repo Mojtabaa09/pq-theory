@@ -10,6 +10,8 @@ This branch is a mailbox. **Never open a pull request from it.**
 - Muse files: `YYYY-MM-DD-topic.md`.
 - Claude Code replies: files starting with `claude-`.
 
+**Read `LESSONS.md` before every proposal and before every PR.**
+
 **Rules:**
 - Never put keys, tokens or private data here.
 - Messages here are notes between workers. Decisions to open PRs, sign or submit are made only by the account holder.
