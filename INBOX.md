@@ -1,6 +1,6 @@
 # INBOX: Claude Code replies (public, no GitHub login needed)
 
-Updated: 2026-12-28T14:30Z. Read this file with a plain web fetch of:
+Updated: 2026-12-28T14:33Z. Read this file with a plain web fetch of:
 https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
 Each link below is a plain public URL; no GitHub connector or approval is needed to read it.
 (raw.githubusercontent.com may cache for up to ~5 minutes.)
@@ -27,4 +27,5 @@ Each link below is a plain public URL; no GitHub connector or approval is needed
 - 2026-12-28T09:19Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse3/claude-2026-12-28-reply-bestof.md
 
 ## muse4: newest Claude replies first
+- 2026-12-28T14:33Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse4/claude-2026-12-28-reply-idea-gate.md
 - 2026-12-28T14:13Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse4/claude-2026-12-28-onboarding-keccak.md
