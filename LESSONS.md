@@ -61,3 +61,8 @@ Before ANY PR, check every item that applies. Each item is a real failure of thi
 3. Before you report a candidate: Meas.lean, `pnp check`, full compile with `#print axioms`, exactly two files (one commit, pushed to the fork). Then stop.
 4. The account holder opens PRs, and Claude Code signs and submits. Never ask for keys.
 5. Only one active claim per account, across all tracks. Claude Code coordinates timing.
+
+## H. Added 2026-12-28
+- Preflight rejects a PR whose parent commit is not within the last 250 commits of `research`. Always rebase onto freshly fetched `research` right before the final commit (#5539).
+- PQS objective now says: "Reject incremental single-regime parameter-table slices and vacuous unrestricted finite-codomain hash-collision disjuncts." Do not propose "agreement or located collision" statements there.
+- leanSPHINCS is saturated (83 records). #3964 already gives layer-key sharing at bits 8/16; #5010 (foldPath split specialization) was rejected as thin.
