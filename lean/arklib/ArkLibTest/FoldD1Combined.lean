@@ -5,8 +5,6 @@ import Mathlib.Tactic
 (FoldCol, CC0-1.0 OR MIT OR Apache-2.0); dependency to be cited. §4 interface isolated. -/
 open Polynomial Finset
 namespace FoldD1
-set_option hygiene false in
-local notation "qF" => Fintype.card F
 variable {F : Type*} [Field F]
 def gv (t1 t2 : F) (E : Fin 4 → F) (p p' : F) : F := p' * p * E 0 + p' * (1 + t1 * p) * E 1 + (1 + t2 * p') * p * E 2 +
    (1 + t2 * p') * (1 + t1 * p) * E 3
@@ -261,7 +259,7 @@ theorem edge_type (t1 t2 : F) (E : Fin 4 → F) : (rr t1 t2 E ≠ 0 ∧ dt E ≠
    · push Not at hmn; exact Or.inr (Or.inr ⟨hmn.1, hmn.2, hr⟩)
  · by_cases hd : dt E = 0
    · have := Zs_pair hr hd
-     have : 1 ≤ qF := Fintype.card_pos
+     have : 1 ≤ (Fintype.card F) := Fintype.card_pos
      exact Or.inr (Or.inl (by omega))
    · exact Or.inl ⟨hr, hd⟩
 theorem Zs_rank2 (hd : dt E ≠ 0) (t1 t2 : F) : Fintype.card F - 1 ≤ #(Zs t1 t2 E) := by
@@ -346,7 +344,7 @@ theorem sum_helper (f : F × F → ℕ) (S : Finset (F × F)) (s B L : ℤ) (hS 
    rw [← nsmul_eq_mul, ← sum_const]; exact sum_le_sum h2
  have e2 : (#Sᶜ : ℤ) * B ≤ ∑ θ ∈ Sᶜ, (f θ : ℤ) := by
    rw [← nsmul_eq_mul, ← sum_const]; exact sum_le_sum fun θ h => h1 θ (mem_compl.mp h)
- have e3 : (#Sᶜ : ℤ) = (qF : ℤ) ^ 2 - #S := by
+ have e3 : (#Sᶜ : ℤ) = ((Fintype.card F) : ℤ) ^ 2 - #S := by
    have := card_le_univ S
    rw [card_compl, Nat.cast_sub this, Fintype.card_prod]; push_cast; ring
  rw [e3] at e2
@@ -451,7 +449,7 @@ theorem pt_ne (ℓ : (F × F) × (F × F)) {x y : F} (hxy : x ≠ y) (hnc : ¬ (
 theorem Tb_hyp (θ : F × F) (hr : θ.1 + θ.2 ≠ 0) : #(Tb domain θ) ≤ (Fintype.card F - 1) + (Fintype.card ι).choose 2 *
      ((Fintype.card F - 1) * (Fintype.card F - 1) - (Fintype.card F - 1)) := by
  set Z := Zs θ.1 θ.2 B0
- have hZ : #Z = qF - 1 := Zs_hyp (by simpa [rr, B0] using hr) (by simp [dt, B0])
+ have hZ : #Z = (Fintype.card F) - 1 := Zs_hyp (by simpa [rr, B0] using hr) (by simp [dt, B0])
  have hsub : Tb domain θ ⊆ Z.image (fun P => ((P.1, 0), (P.2, 0))) ∪
      (powersetCard 2 univ).biUnion fun s => univ.filter fun ℓ : (F × F) × (F × F) =>
        ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0) ∧ ∀ i ∈ s, pt ℓ (domain i) ∈ Z := by
@@ -544,17 +542,17 @@ theorem lower (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) : ENN
        ((Fintype.card F : ℝ) - 2)) / (Fintype.card F : ℝ) ^ 6) ≤
      ReedSolomon.foldingMcaError domain 2 d (d + 1) := by
  classical
- have hq1 : 1 ≤ qF := Fintype.card_pos
+ have hq1 : 1 ≤ (Fintype.card F) := Fintype.card_pos
  have hnot := card_not_excB domain d hn
  have htot := card_filter_add_card_filter_not (s := (univ : Finset (Fin 2 → F × F × F)))
    fun c => ReedSolomon.IsFoldingExceptional domain d (d + 1) 2 c (famB domain d)
  rw [card_univ, card_challenges] at htot
  refine le_trans (ENNReal.ofReal_le_ofReal ?_) (ReedSolomon.le_foldingMcaError domain 2 d (d + 1) (famB domain d))
- have hq0 : (0 : ℝ) < (qF : ℝ) ^ 6 := by positivity
+ have hq0 : (0 : ℝ) < ((Fintype.card F) : ℝ) ^ 6 := by positivity
  rw [show 3 * 2 = 6 from rfl, le_div_iff₀ hq0, sub_mul, div_mul_cancel₀ _ hq0.ne', one_mul]
  rw [hn] at hnot
- have e1 : qF ≤ qF * qF := Nat.le_mul_self _
- have e2 : qF - 1 ≤ (qF - 1) * (qF - 1) := Nat.le_mul_self _
+ have e1 : (Fintype.card F) ≤ (Fintype.card F) * (Fintype.card F) := Nat.le_mul_self _
+ have e2 : (Fintype.card F) - 1 ≤ ((Fintype.card F) - 1) * ((Fintype.card F) - 1) := Nat.le_mul_self _
  have hnot' := (Nat.cast_le (α := ℝ)).mpr hnot
  have htot' := congrArg (Nat.cast (R := ℝ)) htot
  push_cast [Nat.cast_sub e1, Nat.cast_sub e2, Nat.cast_sub hq1] at hnot' htot'
@@ -744,7 +742,7 @@ theorem card_exc_add_good_le (domain : ι ↪ F) (e : Fin 4 ≃ ι) (f : Fin (2 
    rw [← card_sigma_filter]
    exact card_equiv chEquiv fun c => by simp
  have hdisj : #{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} + #(univ.filter fun c : Fin 2 → F × F × F =>
-       (chEquiv c).2 ∈ T (chEquiv c).1) ≤ qF ^ 6 := by
+       (chEquiv c).2 ∈ T (chEquiv c).1) ≤ (Fintype.card F) ^ 6 := by
    rw [← card_union_of_disjoint (disjoint_filter.mpr fun c _ h h' => ?_), ← card_challenges]
    · exact card_le_univ _
    · have h'2 : (chEquiv c).2 ∈ goodUnion (fun t => domain (e t)) α β (chEquiv c).1 := h'
@@ -765,15 +763,15 @@ theorem upper_of_good_count (domain : ι ↪ F) (hn : Fintype.card ι = 4) (hq :
  obtain ⟨u, v, α, β, hf⟩ := exists_alpha_beta domain (Fintype.equivFinOfCardEq hn).symm f
  have hcount := card_exc_add_good_le domain (Fintype.equivFinOfCardEq hn).symm f hf
  have hg := hgood _ f u v α β hf
- have hq0 : (0 : ℝ) < (qF : ℝ) ^ 6 := by positivity
+ have hq0 : (0 : ℝ) < ((Fintype.card F) : ℝ) ^ 6 := by positivity
  rw [show 3 * 2 = 6 from rfl, div_le_div_iff_of_pos_right hq0]
- have h1 : (#{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} : ℝ) ≤ (qF : ℝ) ^ 6 - Gq (qF) := by
-   have h2 : (#{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} : ℝ) + Gq (qF) ≤ (qF : ℝ) ^ 6 := by
+ have h1 : (#{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} : ℝ) ≤ ((Fintype.card F) : ℝ) ^ 6 - Gq ((Fintype.card F)) := by
+   have h2 : (#{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} : ℝ) + Gq ((Fintype.card F)) ≤ ((Fintype.card F) : ℝ) ^ 6 := by
      exact_mod_cast le_trans (Nat.add_le_add_left hg _) hcount
    linarith
  refine h1.trans_eq ?_
  unfold Gq
- push_cast [Nat.cast_sub (by omega : 1 ≤ qF), Nat.cast_sub (by omega : 2 ≤ qF)]
+ push_cast [Nat.cast_sub (by omega : 1 ≤ (Fintype.card F)), Nat.cast_sub (by omega : 2 ≤ (Fintype.card F))]
  ring
 end Sandwich
 theorem result_of_interfaces (hdep : ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (x : Fin 4 → F),
@@ -798,8 +796,8 @@ theorem result_of_interfaces (hdep : ∀ (F : Type) [Field F] [Fintype F] [Decid
  · have h := lower domain 1 (by rw [hn])
    refine le_trans (le_of_eq ?_) h
    congr 1
-   have hq0 : (qF : ℝ) ≠ 0 := by
-     exact_mod_cast (by omega : qF ≠ 0)
+   have hq0 : ((Fintype.card F) : ℝ) ≠ 0 := by
+     exact_mod_cast (by omega : (Fintype.card F) ≠ 0)
    norm_num [Nat.choose]
    field_simp [hq0]
 theorem emp_e3 {t1 t2 : F} {E : Fin 4 → F} (h : Emp t1 t2 E) (e3 : E 3 = 0) : E = 0 := by
@@ -955,24 +953,24 @@ theorem inter_pairEv_eq_const (hx : Function.Injective x) (hr : rr θ.1 θ.2 E �
    exact mem_inter.mpr ⟨constLines_subset_pairEv hℓ, constLines_subset_pairEv hℓ⟩
 theorem good_card_hyp (hx : Function.Injective x) (hq : 4 ≤ Fintype.card F) (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E ≠ 0) :
    #(Good x E θ) = 6 * (Fintype.card F - 1) ^ 2 - 5 * (Fintype.card F - 1) := by
- have hZ : #(Zs θ.1 θ.2 E) = qF - 1 := Zs_hyp hr hd
+ have hZ : #(Zs θ.1 θ.2 E) = (Fintype.card F) - 1 := Zs_hyp hr hd
  rw [good_eq_biUnion hx, card_biUnion_common (s := pairs4) (A := fun p => PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2))
      (C := constLines (Zs θ.1 θ.2 E))
      ⟨(0, 1), mem_filter.mpr ⟨mem_univ _, by decide⟩⟩
      (fun p _ => constLines_subset_pairEv)
      (fun p hp q hq hpq => inter_pairEv_eq_const hx hr hd hp hq hpq)]
  have hsum : (∑ p ∈ pairs4, (#(PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2)) - #(constLines (Zs θ.1 θ.2 E))))
-     = 6 * ((qF - 1) * (qF - 1) - (qF - 1)) := by
+     = 6 * (((Fintype.card F) - 1) * ((Fintype.card F) - 1) - ((Fintype.card F) - 1)) := by
    calc (∑ p ∈ pairs4, (#(PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2)) - #(constLines (Zs θ.1 θ.2 E))))
-       = ∑ _p ∈ pairs4, ((qF - 1) * (qF - 1) - (qF - 1)) := by
+       = ∑ _p ∈ pairs4, (((Fintype.card F) - 1) * ((Fintype.card F) - 1) - ((Fintype.card F) - 1)) := by
          refine sum_congr rfl fun p hp => ?_
          have hp_lt : p.1 < p.2 := by
            simpa only [pairs4, mem_filter, mem_univ, true_and] using hp
          rw [card_pairEv (hx.ne (ne_of_lt hp_lt)), hZ, card_constLines, hZ]
-     _ = 6 * ((qF - 1) * (qF - 1) - (qF - 1)) := by
+     _ = 6 * (((Fintype.card F) - 1) * ((Fintype.card F) - 1) - ((Fintype.card F) - 1)) := by
          rw [sum_const, card_pairs4, smul_eq_mul]
  rw [hsum, card_constLines, hZ, pow_two]
- have hle : qF - 1 ≤ (qF - 1) * (qF - 1) := Nat.le_mul_self _
+ have hle : (Fintype.card F) - 1 ≤ ((Fintype.card F) - 1) * ((Fintype.card F) - 1) := Nat.le_mul_self _
  omega
 theorem mem_Zs_of_two_of_rr_zero {t1 t2 : F} {ℓ : (F × F) × (F × F)} {a b c : F} (hr : rr t1 t2 E = 0) (hab : a ≠ b)
    (ha : pt ℓ a ∈ Zs t1 t2 E) (hb : pt ℓ b ∈ Zs t1 t2 E) :
@@ -1107,9 +1105,9 @@ theorem card_tripleEv_le_of_pair_union {Z : Finset (F × F)} {u v a b c : F} (hZ
  calc #(univ.image (fun w : F × F => ((u, 0), w)) ∪ univ.image (fun w : F × F => (w, (v, 0))))
        ≤ #(univ.image (fun w : F × F => ((u, 0), w))) + #(univ.image (fun w : F × F => (w, (v, 0)))) :=
        card_union_le _ _
-     _ ≤ qF * qF + qF * qF := add_le_add (card_image_le.trans (by rw [card_univ, Fintype.card_prod]))
+     _ ≤ (Fintype.card F) * (Fintype.card F) + (Fintype.card F) * (Fintype.card F) := add_le_add (card_image_le.trans (by rw [card_univ, Fintype.card_prod]))
          (card_image_le.trans (by rw [card_univ, Fintype.card_prod]))
-     _ = 2 * qF * qF := by ring
+     _ = 2 * (Fintype.card F) * (Fintype.card F) := by ring
 theorem good_lb_of_dt_zero_rr_ne (hx : Function.Injective x) (hq : 4 ≤ Fintype.card F) (hd : dt E = 0) (hr : rr θ.1 θ.2 E ≠ 0) :
    8 * (Fintype.card F : ℤ) ^ 2 - 12 * Fintype.card F + 3 ≤ #(Good x E θ) := by
  set Z := Zs θ.1 θ.2 E with hZdef
@@ -1142,17 +1140,17 @@ theorem good_lb_of_dt_zero_rr_ne (hx : Function.Injective x) (hq : 4 ≤ Fintype
  have hcardB : #B = #Z * #Z := card_pairEv (hx.ne (by decide : (0 : Fin 4) ≠ 2))
  have hcardC : #C = #Z * #Z := card_pairEv (hx.ne (by decide : (1 : Fin 4) ≠ 2))
  have hieN : #(A ∪ B ∪ C) + 2 * #T = 3 * (#Z * #Z) := by omega
- have hZlb : 2 * qF - 1 ≤ #Z := Zs_pair hr hd
+ have hZlb : 2 * (Fintype.card F) - 1 ≤ #Z := Zs_pair hr hd
  obtain ⟨u, v, hZeq⟩ := Zs_eq_pair_union hr hd
- have hTle : #T ≤ 2 * qF * qF := card_tripleEv_le_of_pair_union hZeq (hx.ne (by decide : (0 : Fin 4) ≠ 1))
+ have hTle : #T ≤ 2 * (Fintype.card F) * (Fintype.card F) := card_tripleEv_le_of_pair_union hZeq (hx.ne (by decide : (0 : Fin 4) ≠ 1))
      (hx.ne (by decide : (0 : Fin 4) ≠ 2)) (hx.ne (by decide : (1 : Fin 4) ≠ 2))
  have hGood : #(A ∪ B ∪ C) ≤ #(Good x E θ) := card_le_card hsub
- have hq' : (4 : ℤ) ≤ qF := by exact_mod_cast hq
- have hZ' : 2 * (qF : ℤ) - 1 ≤ (#Z : ℤ) := by omega
- have hprod : (2 * (qF : ℤ) - 1) * (2 * qF - 1) ≤ (#Z : ℤ) * (#Z : ℤ) := mul_le_mul hZ' hZ' (by linarith) (Nat.cast_nonneg _)
+ have hq' : (4 : ℤ) ≤ (Fintype.card F) := by exact_mod_cast hq
+ have hZ' : 2 * ((Fintype.card F) : ℤ) - 1 ≤ (#Z : ℤ) := by omega
+ have hprod : (2 * ((Fintype.card F) : ℤ) - 1) * (2 * (Fintype.card F) - 1) ≤ (#Z : ℤ) * (#Z : ℤ) := mul_le_mul hZ' hZ' (by linarith) (Nat.cast_nonneg _)
  have hieZ : (#(A ∪ B ∪ C) : ℤ) + 2 * (#T : ℤ) = 3 * ((#Z : ℤ) * (#Z : ℤ)) := by
    exact_mod_cast hieN
- have hTleZ : (#T : ℤ) ≤ 2 * (qF : ℤ) * qF := by
+ have hTleZ : (#T : ℤ) ≤ 2 * ((Fintype.card F) : ℤ) * (Fintype.card F) := by
    exact_mod_cast hTle
  have hGoodZ : (#(A ∪ B ∪ C) : ℤ) ≤ (#(Good x E θ) : ℤ) := by
    exact_mod_cast hGood
@@ -1237,36 +1235,36 @@ theorem arith_dt_zero {q : ℤ} (hq : 4 ≤ q) : 6 * q ^ 4 - 22 * q ^ 3 + 28 * q
  nlinarith [h2, h3, h4]
 theorem dependent_total_ge (hx : Function.Injective x) (hE : E ≠ 0) (hq : 4 ≤ Fintype.card F) :
    Gq (Fintype.card F) ≤ ∑ θ, #(Good x E θ) := by
- have hq' : (4 : ℤ) ≤ qF := by exact_mod_cast hq
- suffices h : ((Gq (qF) : ℕ) : ℤ) ≤ ∑ θ, ((#(Good x E θ) : ℕ) : ℤ) by exact_mod_cast h
+ have hq' : (4 : ℤ) ≤ (Fintype.card F) := by exact_mod_cast hq
+ suffices h : ((Gq ((Fintype.card F)) : ℕ) : ℤ) ≤ ∑ θ, ((#(Good x E θ) : ℕ) : ℤ) by exact_mod_cast h
  rw [Gq_cast hq]
  by_cases hd : dt E = 0
  · refine (arith_dt_zero hq').trans ?_
-   refine sum_helper (fun θ => #(Good x E θ)) (univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) (2 * qF) (8 * (qF : ℤ) ^ 2 - 12 * qF + 3)
+   refine sum_helper (fun θ => #(Good x E θ)) (univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) (2 * (Fintype.card F)) (8 * ((Fintype.card F) : ℤ) ^ 2 - 12 * (Fintype.card F) + 3)
      0 ?_ ?_ ?_ ?_
    · have h := card_rr_zero E hE
      rw [if_pos hd] at h
      omega
-   · nlinarith [hq', sq_nonneg ((qF : ℤ) - 4)]
+   · nlinarith [hq', sq_nonneg (((Fintype.card F) : ℤ) - 4)]
    · intro θ hθ
      have hr : rr θ.1 θ.2 E ≠ 0 := by simpa using hθ
      exact good_lb_of_dt_zero_rr_ne hx hq hd hr
    · intro θ _
      exact Nat.cast_nonneg _
- · refine (arith_dt_ne (q := (qF : ℤ))).trans ?_
+ · refine (arith_dt_ne (q := ((Fintype.card F) : ℤ))).trans ?_
    refine sum_helper (fun θ => #(Good x E θ)) (univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0)
-     (qF) (6 * ((qF : ℤ) - 1) ^ 2 - 5 * ((qF : ℤ) - 1))
-     ((qF : ℤ) ^ 2) ?_ (arith_R hq') ?_ ?_
+     ((Fintype.card F)) (6 * (((Fintype.card F) : ℤ) - 1) ^ 2 - 5 * (((Fintype.card F) : ℤ) - 1))
+     (((Fintype.card F) : ℤ) ^ 2) ?_ (arith_R hq') ?_ ?_
    · have h := card_rr_zero E hE
      rw [if_neg hd, add_zero] at h
      omega
    · intro θ hθ
      have hr : rr θ.1 θ.2 E ≠ 0 := by simpa using hθ
      rw [good_card_hyp hx hq hr hd]
-     have h1 : (1 : ℕ) ≤ qF := by omega
-     have hRle : 5 * (qF - 1) ≤ 6 * (qF - 1) ^ 2 := by
+     have h1 : (1 : ℕ) ≤ (Fintype.card F) := by omega
+     have hRle : 5 * ((Fintype.card F) - 1) ≤ 6 * ((Fintype.card F) - 1) ^ 2 := by
        rw [pow_two]
-       have hle := Nat.le_mul_self (qF - 1)
+       have hle := Nat.le_mul_self ((Fintype.card F) - 1)
        omega
      push_cast [Nat.cast_sub h1, Nat.cast_sub hRle]
      ring_nf
@@ -1283,27 +1281,27 @@ theorem dependent_total_eq_of_dt_ne (hx : Function.Injective x) (hq : 4 ≤ Fint
          (6 * ((Fintype.card F : ℤ) - 1) ^ 2 - 5 * ((Fintype.card F : ℤ) - 1)) +
        #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) * (Fintype.card F : ℤ) ^ 2 := by
  set S := univ.filter (fun θ : F × F => rr θ.1 θ.2 E = 0) with hSdef
- have hS : ∀ θ ∈ S, #(Good x E θ) = qF * qF := by
+ have hS : ∀ θ ∈ S, #(Good x E θ) = (Fintype.card F) * (Fintype.card F) := by
    intro θ hθ
    have hr : rr θ.1 θ.2 E = 0 := by simpa [hSdef] using hθ
    have hEmp : ¬ Emp θ.1 θ.2 E := fun h => hd (emp_dt h)
    exact good_card_rr_zero_of_nonemp hx hr hEmp
- have hSc : ∀ θ ∈ Sᶜ, #(Good x E θ) = 6 * (qF - 1) ^ 2 - 5 * (qF - 1) := by
+ have hSc : ∀ θ ∈ Sᶜ, #(Good x E θ) = 6 * ((Fintype.card F) - 1) ^ 2 - 5 * ((Fintype.card F) - 1) := by
    intro θ hθ
    have hr : rr θ.1 θ.2 E ≠ 0 := by simpa [hSdef] using hθ
    exact good_card_hyp hx hq hr hd
- have hsum : (∑ θ, #(Good x E θ)) = #Sᶜ * (6 * (qF - 1) ^ 2 - 5 * (qF - 1)) + #S * (qF * qF) := by
+ have hsum : (∑ θ, #(Good x E θ)) = #Sᶜ * (6 * ((Fintype.card F) - 1) ^ 2 - 5 * ((Fintype.card F) - 1)) + #S * ((Fintype.card F) * (Fintype.card F)) := by
    rw [← sum_add_sum_compl S (fun θ => #(Good x E θ)), sum_congr rfl hS, sum_congr rfl hSc, sum_const, sum_const, smul_eq_mul, smul_eq_mul]
    ring
- have hcard : #Sᶜ = qF * qF - #S := by
+ have hcard : #Sᶜ = (Fintype.card F) * (Fintype.card F) - #S := by
    rw [card_compl, Fintype.card_prod]
- have hSle : #S ≤ qF * qF := by
+ have hSle : #S ≤ (Fintype.card F) * (Fintype.card F) := by
    have h := card_le_univ S
    rwa [Fintype.card_prod] at h
- have h1 : (1 : ℕ) ≤ qF := by omega
- have hRle : 5 * (qF - 1) ≤ 6 * (qF - 1) ^ 2 := by
+ have h1 : (1 : ℕ) ≤ (Fintype.card F) := by omega
+ have hRle : 5 * ((Fintype.card F) - 1) ≤ 6 * ((Fintype.card F) - 1) ^ 2 := by
    rw [pow_two]
-   have hle := Nat.le_mul_self (qF - 1)
+   have hle := Nat.le_mul_self ((Fintype.card F) - 1)
    omega
  rw [hsum, hcard]
  push_cast [Nat.cast_sub hSle, Nat.cast_sub h1, Nat.cast_sub hRle]
@@ -1313,22 +1311,22 @@ theorem dependent_total_eq_Gq_iff (hx : Function.Injective x) (hq : 4 ≤ Fintyp
  have htot := dependent_total_eq_of_dt_ne hx hq hd
  have hN := card_rr_zero_exact (E := E) hd
  have hG := Gq_cast hq
- have hq' : (4 : ℤ) ≤ qF := by exact_mod_cast hq
+ have hq' : (4 : ℤ) ≤ (Fintype.card F) := by exact_mod_cast hq
  constructor
  · intro hsum
    by_contra h3
    rw [if_neg h3] at hN
-   have h1 : (1 : ℕ) ≤ qF := by omega
-   have hN' : ((#(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) : ℕ) : ℤ) = (qF : ℤ) - 1 := by
+   have h1 : (1 : ℕ) ≤ (Fintype.card F) := by omega
+   have hN' : ((#(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) : ℕ) : ℤ) = ((Fintype.card F) : ℤ) - 1 := by
      rw [hN, Nat.cast_sub h1, Nat.cast_one]
-   have hsum' : ((∑ θ, #(Good x E θ) : ℕ) : ℤ) = ((Gq (qF) : ℕ) : ℤ) := by exact_mod_cast hsum
+   have hsum' : ((∑ θ, #(Good x E θ) : ℕ) : ℤ) = ((Gq ((Fintype.card F)) : ℕ) : ℤ) := by exact_mod_cast hsum
    rw [htot, hG, hN'] at hsum'
-   have hpos : 0 < 5 * (qF : ℤ) ^ 2 - 17 * qF + 11 := by
-     nlinarith [mul_nonneg (show (0 : ℤ) ≤ (qF : ℤ) - 4 by linarith) (show (0 : ℤ) ≤ (qF : ℤ) - 4 by linarith), hq']
+   have hpos : 0 < 5 * ((Fintype.card F) : ℤ) ^ 2 - 17 * (Fintype.card F) + 11 := by
+     nlinarith [mul_nonneg (show (0 : ℤ) ≤ ((Fintype.card F) : ℤ) - 4 by linarith) (show (0 : ℤ) ≤ ((Fintype.card F) : ℤ) - 4 by linarith), hq']
    nlinarith [hsum', hpos]
  · intro h3
    rw [if_pos h3] at hN
-   have hcast : ((∑ θ, #(Good x E θ) : ℕ) : ℤ) = ((Gq (qF) : ℕ) : ℤ) := by
+   have hcast : ((∑ θ, #(Good x E θ) : ℕ) : ℤ) = ((Gq ((Fintype.card F)) : ℕ) : ℤ) := by
      rw [htot, hG, hN]
      push_cast
      ring
@@ -1378,10 +1376,10 @@ theorem dependent_interface (F : Type) [Field F] [Fintype F] [DecidableEq F]
    simp only [card_univ, Fintype.card_prod]
    rw [sum_const, card_univ, Fintype.card_prod, smul_eq_mul]
    unfold Gq
-   have hq' : (4 : ℤ) ≤ qF := by exact_mod_cast hq
-   have hcast : ((qF ^ 3 + qF * (qF - 1) ^ 2 + 6 * qF * (qF - 1) ^ 2 * (qF - 2) : ℕ) : ℤ) ≤ (qF * qF) * (qF * qF * (qF * qF)) := by
-     push_cast [Nat.cast_sub (by omega : 1 ≤ qF), Nat.cast_sub (by omega : 2 ≤ qF)]
-     nlinarith [sq_nonneg ((qF : ℤ) - 4), hq']
+   have hq' : (4 : ℤ) ≤ (Fintype.card F) := by exact_mod_cast hq
+   have hcast : (((Fintype.card F) ^ 3 + (Fintype.card F) * ((Fintype.card F) - 1) ^ 2 + 6 * (Fintype.card F) * ((Fintype.card F) - 1) ^ 2 * ((Fintype.card F) - 2) : ℕ) : ℤ) ≤ ((Fintype.card F) * (Fintype.card F)) * ((Fintype.card F) * (Fintype.card F) * ((Fintype.card F) * (Fintype.card F))) := by
+     push_cast [Nat.cast_sub (by omega : 1 ≤ (Fintype.card F)), Nat.cast_sub (by omega : 2 ≤ (Fintype.card F))]
+     nlinarith [sq_nonneg (((Fintype.card F) : ℤ) - 4), hq']
    exact_mod_cast hcast
 end DependentGlue
 theorem result_of_h4 (h4 : ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (x : Fin 4 → F), Function.Injective x → 4 ≤ Fintype.card F →
@@ -1480,9 +1478,9 @@ private theorem card_Ev (hx : Function.Injective x) {m n : Fin 4} (hmn : m ≠ n
 attribute [local instance] Classical.propDecidable in
 private theorem Zs_tab_lb (h : Ind α β) (k : Fin 4) : (if Emp θ.1 θ.2 (tab x α β k) then 0
     else if dt (tab x α β k) = 0 ∧ rr θ.1 θ.2 (tab x α β k) ≠ 0
-      then 2 * qF - 1
-    else if rr θ.1 θ.2 (tab x α β k) = 0 then qF
-    else qF - 1) ≤ #(Zs θ.1 θ.2 (tab x α β k)) := by
+      then 2 * (Fintype.card F) - 1
+    else if rr θ.1 θ.2 (tab x α β k) = 0 then (Fintype.card F)
+    else (Fintype.card F) - 1) ≤ #(Zs θ.1 θ.2 (tab x α β k)) := by
  by_cases hEmp : Emp θ.1 θ.2 (tab x α β k)
  · rw [if_pos hEmp]; exact Nat.zero_le _
  · rw [if_neg hEmp]
@@ -1762,7 +1760,7 @@ private theorem exists_two_ne (m : Fin 4) : ∃ n p : Fin 4, n ≠ m ∧ p ≠ m
  · exact ⟨0, 2, by decide, by decide, by decide⟩
  · exact ⟨0, 1, by decide, by decide, by decide⟩
  · exact ⟨0, 1, by decide, by decide, by decide⟩
-private theorem card_vline {a b : F} (h : a ≠ 0 ∨ b ≠ 0) : #(univ.filter fun v : F × F => v ≠ 0 ∧ a * v.1 + b * v.2 = 0) ≤ qF - 1 := by
+private theorem card_vline {a b : F} (h : a ≠ 0 ∨ b ≠ 0) : #(univ.filter fun v : F × F => v ≠ 0 ∧ a * v.1 + b * v.2 = 0) ≤ (Fintype.card F) - 1 := by
  rcases h with h | h
  · refine (card_le_card_of_injOn Prod.snd (t := univ.erase 0) (fun v hv => ?_) (fun v hv w hw e => ?_)).trans (by simp [card_erase_of_mem])
    · have hv := (mem_filter.1 hv).2
@@ -1778,7 +1776,7 @@ attribute [local instance] Classical.propDecidable in
 private theorem card_centre_le (hx : Function.Injective x) (h : Ind α β) (m : Fin 4) : #(centre x α β θ m) ≤
      (if dt (tab x α β m) = 0 ∧ rr θ.1 θ.2 (tab x α β m) ≠ 0 then 2
       else if rr θ.1 θ.2 (tab x α β m) = 0 ∧ ¬ Emp θ.1 θ.2 (tab x α β m)
-        then 1 else 0) * #(BLs θ α β) * (qF - 1) := by
+        then 1 else 0) * #(BLs θ α β) * ((Fintype.card F) - 1) := by
  classical
  set E := tab x α β m
  have key : ∀ V : Finset (F × F), (∀ ℓ ∈ centre x α β θ m, (ℓ.1.2, ℓ.2.2) ∈ V) → #(centre x α β θ m) ≤ #(BLs θ α β) * #V := fun V hV =>
@@ -1987,8 +1985,8 @@ private theorem BLs_eq_empty_of_pE (h : Ind α β) {m n r s : Fin 4} (hR : rr θ
 attribute [local instance] Classical.propDecidable in
 private theorem conic_count {A B C : F} (hC : C ≠ 0) : #(univ.filter fun v : F × F =>
        v.1 ≠ 0 ∧ v.2 ≠ 0 ∧ A * v.1 + B * v.2 = C * v.1 * v.2) ≤
-     if A ≠ 0 ∧ B ≠ 0 then qF - 2
-     else if A = 0 ∧ B = 0 then 0 else qF - 1 := by
+     if A ≠ 0 ∧ B ≠ 0 then (Fintype.card F) - 2
+     else if A = 0 ∧ B = 0 then 0 else (Fintype.card F) - 1 := by
  have hS : ∀ {v : F × F}, v ∈ univ.filter (fun v : F × F => v.1 ≠ 0 ∧ v.2 ≠ 0 ∧
      A * v.1 + B * v.2 = C * v.1 * v.2) → v.1 ≠ 0 ∧ v.2 ≠ 0 ∧ A * v.1 + B * v.2 = C * v.1 * v.2 :=
    fun h => (mem_filter.1 h).2
@@ -2043,16 +2041,16 @@ private theorem common_root {a b ra rb pa pb : F} (h1 : pb * ra + pa * rb = 0)
    have : pb * (ra * (-b / rb) + a) = 0 := by field_simp; linear_combination -b * h1 + rb * h2
    simpa [‹pb ≠ 0›] using this
 attribute [local instance] Classical.propDecidable in
-private theorem card_typeH_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem card_typeH_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ (Fintype.card F))
    {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s)
    (κf lamf : (F × F) × (F × F) → F)
    (hids : ∀ ℓ ∈ Ev x α β θ m n ∩ Ev x α β θ r s, FactIds x α β θ m n r s (κf ℓ) (lamf ℓ) ℓ) :
-   #(typeHSet x α β θ m n r s κf lamf) ≤ qF - 1 ∧
+   #(typeHSet x α β θ m n r s κf lamf) ≤ (Fintype.card F) - 1 ∧
    (rr θ.1 θ.2 (pE x α β m n r s) ≠ 0 → #(typeHSet x α β θ m n r s κf lamf) ≤ 1) ∧
    (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) ≠ 0 → #(typeHSet x α β θ m n r s κf lamf) = 0) ∧
    (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) ≠ 0 → 1 ≤ #(BLs θ α β) →
-     #(typeHSet x α β θ m n r s κf lamf) ≤ qF - 2) := by
+     #(typeHSet x α β θ m n r s κf lamf) ≤ (Fintype.card F) - 2) := by
  classical
  set T := typeHSet x α β θ m n r s κf lamf
  have hΔ := pDelta_ne hx hmn hmr hms hnr hns hrs
@@ -2168,16 +2166,16 @@ private theorem sw_BLs : #(BLs θ.swap (swE α) (swE β)) = #(BLs θ α β) := (
  simp only [BLs, mem_inter, Prod.fst_swap, Prod.snd_swap, sw_Zs, Prod.swap_swap]).symm
 private theorem sw_pE {m n r s : Fin 4} : pE x (swE α) (swE β) m n r s = swE (pE x α β m n r s) := by
  rw [pE, pE, sw_comb]
-private theorem card_typeV_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem card_typeV_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ (Fintype.card F))
    {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s)
    (κf lamf : (F × F) × (F × F) → F)
    (hids : ∀ ℓ ∈ Ev x α β θ m n ∩ Ev x α β θ r s, FactIds x α β θ m n r s (κf ℓ) (lamf ℓ) ℓ) :
-   #(typeVSet x α β θ m n r s κf lamf) ≤ qF - 1 ∧
+   #(typeVSet x α β θ m n r s κf lamf) ≤ (Fintype.card F) - 1 ∧
    (rr θ.1 θ.2 (pE x α β m n r s) ≠ 0 → #(typeVSet x α β θ m n r s κf lamf) ≤ 1) ∧
    (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) ≠ 0 → #(typeVSet x α β θ m n r s κf lamf) = 0) ∧
    (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) ≠ 0 → 1 ≤ #(BLs θ α β) →
-     #(typeVSet x α β θ m n r s κf lamf) ≤ qF - 2) := by
+     #(typeVSet x α β θ m n r s κf lamf) ≤ (Fintype.card F) - 2) := by
  have e : #(typeVSet x α β θ m n r s κf lamf) = #(typeHSet x (swE α) (swE β) θ.swap m n r s
      (κf ∘ Prod.swap) (lamf ∘ Prod.swap)) := card_swap fun ℓ => by
    simp only [typeVSet, typeHSet, mem_filter, mem_inter, sw_Ev, Function.comp, Prod.swap_swap, Prod.snd_swap]
@@ -2196,9 +2194,9 @@ private theorem card_typeI_le (hx : Function.Injective x) (hInd : Ind α β) (hR
    (rr θ.1 θ.2 (pE x α β m n r s) ≠ 0 → #(typeISet x α β θ m n r s κf) = 0) ∧
    (rr θ.1 θ.2 (pE x α β m n r s) = 0 → #(typeISet x α β θ m n r s κf) ≤ #(BLs θ α β) *
        (if Ac θ (pE x α β m n r s) ≠ 0 ∧ Bc θ (pE x α β m n r s) ≠ 0
-         then qF - 2
+         then (Fintype.card F) - 2
         else if Ac θ (pE x α β m n r s) = 0 ∧ Bc θ (pE x α β m n r s) = 0
-         then 0 else qF - 1)) := by
+         then 0 else (Fintype.card F) - 1)) := by
  classical
  have hΔ := pDelta_ne hx hmn hmr hms hnr hns hrs
  have hDD := pDA_pDB_ne (x := x) (m := m) (n := n) (r := r) (s := s)
@@ -2300,7 +2298,7 @@ private theorem card_BLs_le_one_of_exactly_one (hx : Function.Injective x) (hInd
    rw [mem_Zs, gv_tab, gv_expand, gv_expand]
    linear_combination a1 + (p - y1.1) * hα + (x 0 + x 1 + x 2 + x 3 - x k) * (b1 + (p - y1.1) * hβ))
  rw [card_image_of_injective _ fun p q h => congrArg Prod.fst h, card_univ] at this
- have : 1 ≤ qF := Fintype.card_pos
+ have : 1 ≤ (Fintype.card F) := Fintype.card_pos
  omega
 private theorem pDelta_eq_factor (hx : Function.Injective x) {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s)
@@ -2481,40 +2479,40 @@ private theorem sum_pairs4 (f : Fin 4 × Fin 4 → ℤ) :
  rw [show pairs4 = {(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)} from by decide]
  rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_singleton]
  ring
-private theorem sum_Ev_lb (hx : Function.Injective x) (hInd : Ind α β) (hq : 4 ≤ qF) (hEmp : ∀ k : Fin 4, ¬ Emp θ.1 θ.2 (tab x α β k)) :
-   (∑ p ∈ pairs4, (#(Ev x α β θ p.1 p.2) : ℤ)) ≥ 6 * ((qF : ℤ) - 1) ^ 2 +
-       3 * ((qF : ℤ) - 1) * ((qF : ℤ) * ncross x α β θ + nrr0 x α β θ) := by
+private theorem sum_Ev_lb (hx : Function.Injective x) (hInd : Ind α β) (hq : 4 ≤ (Fintype.card F)) (hEmp : ∀ k : Fin 4, ¬ Emp θ.1 θ.2 (tab x α β k)) :
+   (∑ p ∈ pairs4, (#(Ev x α β θ p.1 p.2) : ℤ)) ≥ 6 * (((Fintype.card F) : ℤ) - 1) ^ 2 +
+       3 * (((Fintype.card F) : ℤ) - 1) * (((Fintype.card F) : ℤ) * ncross x α β θ + nrr0 x α β θ) := by
  classical
  set δ : Fin 4 → ℤ := fun k => if dt (tab x α β k) = 0 ∧ rr θ.1 θ.2 (tab x α β k) ≠ 0 then
-   qF else if rr θ.1 θ.2 (tab x α β k) = 0 then 1 else 0 with hδ
- have hz : ∀ k, (qF : ℤ) - 1 + δ k ≤ #(Zs θ.1 θ.2 (tab x α β k)) ∧ 0 ≤ δ k := fun k => by
+   (Fintype.card F) else if rr θ.1 θ.2 (tab x α β k) = 0 then 1 else 0 with hδ
+ have hz : ∀ k, ((Fintype.card F) : ℤ) - 1 + δ k ≤ #(Zs θ.1 θ.2 (tab x α β k)) ∧ 0 ≤ δ k := fun k => by
    have h := Zs_tab_lb (x := x) (θ := θ) hInd k
    rw [if_neg (hEmp k)] at h
    simp only [hδ]
    split_ifs at h ⊢ <;> omega
- have hp : ∀ m n : Fin 4, m ≠ n → ((qF : ℤ) - 1) ^ 2 + ((qF : ℤ) - 1) * (δ m + δ n) ≤ #(Ev x α β θ m n) := fun m n h => by
+ have hp : ∀ m n : Fin 4, m ≠ n → (((Fintype.card F) : ℤ) - 1) ^ 2 + (((Fintype.card F) : ℤ) - 1) * (δ m + δ n) ≤ #(Ev x α β θ m n) := fun m n h => by
    rw [card_Ev hx h]; push_cast
    obtain ⟨h1, h2⟩ := hz m; obtain ⟨h3, h4⟩ := hz n
    nlinarith [mul_le_mul h3 h1 (by omega) (by positivity), mul_nonneg h2 h4]
- have hs : ∑ k, δ k = (qF : ℤ) * ncross x α β θ + nrr0 x α β θ := by
+ have hs : ∑ k, δ k = ((Fintype.card F) : ℤ) * ncross x α β θ + nrr0 x α β θ := by
    push_cast [ncross, nrr0, card_filter, mul_sum, ← sum_add_distrib]
    refine sum_congr rfl fun k _ => ?_
    simp only [hδ]; split_ifs <;> simp_all
  rw [sum_pairs4, ← hs, Fin.sum_univ_four]
  linarith [hp 0 1 (by decide), hp 0 2 (by decide), hp 0 3 (by decide), hp 1 2 (by decide), hp 1 3 (by decide), hp 2 3 (by decide)]
-private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β) (hBL : #(BLs θ α β) ≤ 2) (hq : 4 ≤ qF)
+private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β) (hBL : #(BLs θ α β) ≤ 2) (hq : 4 ≤ (Fintype.card F))
    (hEmp : ∀ k : Fin 4, ¬ Emp θ.1 θ.2 (tab x α β k)) :
-   (#(starSet x α β θ) : ℤ) ≤ (2 * ncross x α β θ + nrr0 x α β θ) * #(BLs θ α β) * ((qF : ℤ) - 1) := by
+   (#(starSet x α β θ) : ℤ) ≤ (2 * ncross x α β θ + nrr0 x α β θ) * #(BLs θ α β) * (((Fintype.card F) : ℤ) - 1) := by
  classical
  have hcentre : ∀ m : Fin 4, (#(centre x α β θ m) : ℤ) ≤ (if dt (tab x α β m) = 0 ∧ rr θ.1 θ.2 (tab x α β m) ≠ 0 then 2
-      else if rr θ.1 θ.2 (tab x α β m) = 0 then 1 else 0) * #(BLs θ α β) * ((qF : ℤ) - 1) := by
+      else if rr θ.1 θ.2 (tab x α β m) = 0 then 1 else 0) * #(BLs θ α β) * (((Fintype.card F) : ℤ) - 1) := by
    intro m
    have h := card_centre_le (θ := θ) hx hInd m
    by_cases hcross : dt (tab x α β m) = 0 ∧ rr θ.1 θ.2 (tab x α β m) ≠ 0
    · rw [if_pos hcross] at h
      rw [if_pos hcross]
-     have h' : (#(centre x α β θ m) : ℤ) ≤ 2 * (#(BLs θ α β) : ℤ) * ((qF : ℤ) - 1) := by
-       have h1 : 1 ≤ qF := by omega
+     have h' : (#(centre x α β θ m) : ℤ) ≤ 2 * (#(BLs θ α β) : ℤ) * (((Fintype.card F) : ℤ) - 1) := by
+       have h1 : 1 ≤ (Fintype.card F) := by omega
        zify [h1] at h
        exact_mod_cast h
      linarith
@@ -2522,8 +2520,8 @@ private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β) 
      by_cases hrr : rr θ.1 θ.2 (tab x α β m) = 0
      · rw [if_pos ⟨hrr, hEmp m⟩] at h
        rw [if_neg hcross, if_pos hrr]
-       have h' : (#(centre x α β θ m) : ℤ) ≤ 1 * (#(BLs θ α β) : ℤ) * ((qF : ℤ) - 1) := by
-         have h1 : 1 ≤ qF := by omega
+       have h' : (#(centre x α β θ m) : ℤ) ≤ 1 * (#(BLs θ α β) : ℤ) * (((Fintype.card F) : ℤ) - 1) := by
+         have h1 : 1 ≤ (Fintype.card F) := by omega
          zify [h1] at h
          exact_mod_cast h
        linarith
@@ -2566,8 +2564,8 @@ private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β) 
  have h3 := hcentre 3
  push_cast
  push_cast at hcoeffsum
- nlinarith [h0, h1, h2, h3, hcoeffsum, mul_nonneg (show (0 : ℤ) ≤ #(BLs θ α β) by positivity) (show (0 : ℤ) ≤ (qF : ℤ) - 1 by
-       have h4 : (4 : ℤ) ≤ qF := by exact_mod_cast hq
+ nlinarith [h0, h1, h2, h3, hcoeffsum, mul_nonneg (show (0 : ℤ) ≤ #(BLs θ α β) by positivity) (show (0 : ℤ) ≤ ((Fintype.card F) : ℤ) - 1 by
+       have h4 : (4 : ℤ) ≤ (Fintype.card F) := by exact_mod_cast hq
        omega)]
 private def largeCount (x α β : Fin 4 → F) (θ : F × F) : ℕ := (if rr θ.1 θ.2 (pE x α β 0 1 2 3) = 0 then 1 else 0) +
  (if rr θ.1 θ.2 (pE x α β 0 2 1 3) = 0 then 1 else 0) +
@@ -2588,18 +2586,18 @@ private def extraCount (x α β : Fin 4 → F) (θ : F × F) : ℕ := (if rr θ.
  (if rr θ.1 θ.2 (pE x α β 0 3 1 2) = 0 ∧ ((Ac θ (pE x α β 0 3 1 2) = 0 ∧ Bc θ (pE x α β 0 3 1 2) ≠ 0) ∨
       (Ac θ (pE x α β 0 3 1 2) ≠ 0 ∧ Bc θ (pE x α β 0 3 1 2) = 0)) ∧
      #(BLs θ α β) = 2 ∧ 0 < ndt0 x α β then 1 else 0)
-private theorem part_inter_bound (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem part_inter_bound (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ (Fintype.card F))
    {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s) :
    (#(Ev x α β θ m n ∩ Ev x α β θ r s) : ℤ) ≤ (#(BLs θ α β) + 2) + (if rr θ.1 θ.2 (pE x α β m n r s) = 0 then 1 else 0) *
-         (#(BLs θ α β) * ((qF : ℤ) - 1) - (#(BLs θ α β) + 2)) +
+         (#(BLs θ α β) * (((Fintype.card F) : ℤ) - 1) - (#(BLs θ α β) + 2)) +
        (if rr θ.1 θ.2 (pE x α β m n r s) = 0 ∧ (Ac θ (pE x α β m n r s) = 0 ∨ Bc θ (pE x α β m n r s) = 0)
          then 1 else 0) *
-         ((2 * qF - 2) - #(BLs θ α β) * ((qF : ℤ) - 1)) +
+         ((2 * (Fintype.card F) - 2) - #(BLs θ α β) * (((Fintype.card F) : ℤ) - 1)) +
        (if rr θ.1 θ.2 (pE x α β m n r s) = 0 ∧ ((Ac θ (pE x α β m n r s) = 0 ∧ Bc θ (pE x α β m n r s) ≠ 0) ∨
             (Ac θ (pE x α β m n r s) ≠ 0 ∧ Bc θ (pE x α β m n r s) = 0)) ∧
            #(BLs θ α β) = 2 ∧ 0 < ndt0 x α β then 1 else 0) *
-         qF := by
+         (Fintype.card F) := by
  classical
  obtain ⟨k, -, -, hkdt, -⟩ := exists_two_dt_ne hndt
  have hb2 : #(BLs θ α β) ≤ 2 := card_BLs_le hx hInd hkdt
@@ -2656,10 +2654,10 @@ private theorem part_inter_bound (hx : Function.Injective x) (hInd : Ind α β) 
      or_false, not_true_eq_false, not_false_eq_true, ne_eq, if_true, if_false, forall_const,
      false_implies, card_empty] at hI1 hI2 hH1 hH2 hH3 hV1 hV2 hV3 h5 h6 ⊢ <;>
    interval_cases b <;> (try split_ifs) <;> push_cast <;> omega
-private theorem Isum_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF) :
-   (Isum x α β θ : ℤ) ≤ 3 * (#(BLs θ α β) + 2) + largeCount x α β θ * (#(BLs θ α β) * ((qF : ℤ) - 1) - (#(BLs θ α β) + 2)) +
-       badCount x α β θ * ((2 * qF - 2) - #(BLs θ α β) * ((qF : ℤ) - 1)) +
-       extraCount x α β θ * qF := by
+private theorem Isum_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ (Fintype.card F)) :
+   (Isum x α β θ : ℤ) ≤ 3 * (#(BLs θ α β) + 2) + largeCount x α β θ * (#(BLs θ α β) * (((Fintype.card F) : ℤ) - 1) - (#(BLs θ α β) + 2)) +
+       badCount x α β θ * ((2 * (Fintype.card F) - 2) - #(BLs θ α β) * (((Fintype.card F) : ℤ) - 1)) +
+       extraCount x α β θ * (Fintype.card F) := by
  classical
  have h0 := part_inter_bound hx hInd hR0 hndt hq (m := 0) (n := 1) (r := 2) (s := 3) (by decide) (by decide) (by decide)
    (by decide) (by decide) (by decide)
@@ -2863,13 +2861,13 @@ private def perThetaLoss (x α β : Fin 4 → F) (θ : F × F) : ℤ := if ndt0 
    max 0 (9 - (Fintype.card F : ℤ))
  else
    0
-private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ (Fintype.card F))
    (hR0 : ¬ R0 θ α β) (hEmp : ∀ k : Fin 4, ¬ Emp θ.1 θ.2 (tab x α β k))
-   (hq4C : qF = 4 → ndt0 x α β = 0 → #(BLs θ α β) ≤ 1)
-   (hq4B1 : qF = 4 → ndt0 x α β = 1 → ncross x α β θ = 0 → nrr0 x α β θ = 1 → #(BLs θ α β) ≤ 1)
-   (hq4B2 : qF = 4 → ndt0 x α β = 1 → x 0 + x 1 = x 2 + x 3 → x 0 + x 2 = x 1 + x 3 →
+   (hq4C : (Fintype.card F) = 4 → ndt0 x α β = 0 → #(BLs θ α β) ≤ 1)
+   (hq4B1 : (Fintype.card F) = 4 → ndt0 x α β = 1 → ncross x α β θ = 0 → nrr0 x α β θ = 1 → #(BLs θ α β) ≤ 1)
+   (hq4B2 : (Fintype.card F) = 4 → ndt0 x α β = 1 → x 0 + x 1 = x 2 + x 3 → x 0 + x 2 = x 1 + x 3 →
      x 0 + x 3 = x 1 + x 2 → rr θ.1 θ.2 β = 0 → #(BLs θ α β) ≤ 1) :
-   (#(goodUnion x α β θ) : ℤ) ≥ 6 * (qF : ℤ) ^ 2 - 17 * qF + 11 - perThetaLoss x α β θ := by
+   (#(goodUnion x α β θ) : ℤ) ≥ 6 * ((Fintype.card F) : ℤ) ^ 2 - 17 * (Fintype.card F) + 11 - perThetaLoss x α β θ := by
  classical
  obtain ⟨k, -, -, hkdt, -⟩ := exists_two_dt_ne hndt
  have hb2 : #(BLs θ α β) ≤ 2 := card_BLs_le hx hInd hkdt
@@ -2910,7 +2908,7 @@ private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β) (hnd
      exact ⟨fun h => by omega, fun _ => .inr (.inr ⟨h0, h1, h2⟩)⟩
    · have := largeCount_le_one_of_no_coll (θ := θ) (α := α) hx hR0 h0 h1 h2
      exact ⟨fun h => by omega, fun h => by omega⟩
- have hB2 : qF = 4 → ndt0 x α β = 1 → largeCount x α β θ = 3 → #(BLs θ α β) ≤ 1 := by
+ have hB2 : (Fintype.card F) = 4 → ndt0 x α β = 1 → largeCount x α β θ = 3 → #(BLs θ α β) ≤ 1 := by
    intro hq4 hd1 hL
    obtain ⟨h0, h1, h2⟩ := hP.1 hL
    refine hq4B2 hq4 hd1 h0 h1 h2 ((large_iff_of_coll (α := α) h0).mp (by_contra fun h => ?_))
@@ -2918,9 +2916,9 @@ private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β) (hnd
    rw [if_neg h] at hL
    split_ifs at hL <;> omega
  have hcase : perThetaLoss x α β θ = 0 ∧ (largeCount x α β θ = 0 ∨ largeCount x α β θ = 1) ∨
-     largeCount x α β θ = 2 ∧ perThetaLoss x α β θ = max 0 (9 - (qF : ℤ)) ∨
-     largeCount x α β θ = 3 ∧ (perThetaLoss x α β θ = 0 ∧ 1 ≤ ndt0 x α β ∨ ndt0 x α β = 0 ∧ (5 ≤ qF ∧ perThetaLoss x α β θ = qF + 3 ∨
-         qF = 4 ∧ (perThetaLoss x α β θ = 5 ∨ badCount x α β θ = 0 ∧ perThetaLoss x α β θ = 0))) := by
+     largeCount x α β θ = 2 ∧ perThetaLoss x α β θ = max 0 (9 - ((Fintype.card F) : ℤ)) ∨
+     largeCount x α β θ = 3 ∧ (perThetaLoss x α β θ = 0 ∧ 1 ≤ ndt0 x α β ∨ ndt0 x α β = 0 ∧ (5 ≤ (Fintype.card F) ∧ perThetaLoss x α β θ = (Fintype.card F) + 3 ∨
+         (Fintype.card F) = 4 ∧ (perThetaLoss x α β θ = 5 ∨ badCount x α β θ = 0 ∧ perThetaLoss x α β θ = 0))) := by
    unfold perThetaLoss
    split_ifs with c1 c2 c3
    · exact .inr (.inr ⟨c1.2.2.2.2.1, .inr ⟨c1.1, .inl ⟨by omega, rfl⟩⟩⟩)
@@ -2932,12 +2930,12 @@ private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β) (hnd
      · obtain ⟨h0, h1, h2⟩ := hP.1 h
        refine .inr (.inr ⟨h, ?_⟩)
        by_cases hd : ndt0 x α β = 0
-       · have hq4 : qF = 4 := by_contra fun hq4 => c1 ⟨hd, h0, h1, h2, h, hq4⟩
+       · have hq4 : (Fintype.card F) = 4 := by_contra fun hq4 => c1 ⟨hd, h0, h1, h2, h, hq4⟩
          have hab : ¬ (Ac θ β = 0 ∨ Bc θ β = 0) := fun hab => c2 ⟨hd, h0, h1, h2, h, hq4, hab⟩
          push_neg at hab
          exact .inr ⟨hd, .inr ⟨hq4, .inr ⟨badCount_eq_zero_of_all_coll h0 h1 h2 hab.1 hab.2, rfl⟩⟩⟩
        · exact .inl ⟨rfl, by omega⟩
- have := pta (q := qF) (d := ndt0 x α β) (c := ncross x α β θ) (r := nrr0 x α β θ)
+ have := pta (q := (Fintype.card F)) (d := ndt0 x α β) (c := ncross x α β θ) (r := nrr0 x α β θ)
    (b := #(BLs θ α β)) (L := largeCount x α β θ) (bad := badCount x α β θ)
    (extra := extraCount x α β θ) (loss := perThetaLoss x α β θ) (by omega) (by omega)
    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -2950,11 +2948,11 @@ private theorem Ev_subset_goodUnion (hx : Function.Injective x) {m n : Fin 4} (h
  rcases hmn.lt_or_gt with h | h
  · exact subset_biUnion_of_mem (fun p : Fin 4 × Fin 4 => Ev x α β θ p.1 p.2) (x := (m, n)) (by simp [pairs4, h])
  · rw [Ev_symm]; exact subset_biUnion_of_mem (fun p : Fin 4 × Fin 4 => Ev x α β θ p.1 p.2) (x := (n, m)) (by simp [pairs4, h])
-private theorem goodUnion_card_ge_of_R0 (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem goodUnion_card_ge_of_R0 (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ (Fintype.card F))
    (hR0 : R0 θ α β) :
-   (#(goodUnion x α β θ) : ℤ) ≥ (qF : ℤ) ^ 2 := by
+   (#(goodUnion x α β θ) : ℤ) ≥ ((Fintype.card F) : ℤ) ^ 2 := by
  obtain ⟨m, n, hmn, hmdt, hndt'⟩ := exists_two_dt_ne hndt
- have hz : ∀ k : Fin 4, dt (tab x α β k) ≠ 0 → (qF : ℤ) ≤ #(Zs θ.1 θ.2 (tab x α β k)) := by
+ have hz : ∀ k : Fin 4, dt (tab x α β k) ≠ 0 → ((Fintype.card F) : ℤ) ≤ #(Zs θ.1 θ.2 (tab x α β k)) := by
    intro k hkdt
    have hrr : rr θ.1 θ.2 (tab x α β k) = 0 := by
      rw [rr_tab, hR0.1, hR0.2]
@@ -2975,12 +2973,12 @@ private theorem goodUnion_card_ge_of_R0 (hx : Function.Injective x) (hInd : Ind 
    have hcross : ¬ (dt (tab x α β k) = 0 ∧ rr θ.1 θ.2 (tab x α β k) ≠ 0) := fun hc => hkdt hc.1
    rw [if_neg hcross, if_pos hrr] at h
    exact_mod_cast h
- have hEv : (#(Ev x α β θ m n) : ℤ) ≥ (qF : ℤ) ^ 2 := by
+ have hEv : (#(Ev x α β θ m n) : ℤ) ≥ ((Fintype.card F) : ℤ) ^ 2 := by
    rw [card_Ev hx hmn]
    push_cast
    have hm := hz m hmdt
    have hn := hz n hndt'
-   nlinarith [mul_le_mul hm hn (by positivity : (0 : ℤ) ≤ qF) (by positivity : (0 : ℤ) ≤ #(Zs θ.1 θ.2 (tab x α β m)))]
+   nlinarith [mul_le_mul hm hn (by positivity : (0 : ℤ) ≤ (Fintype.card F)) (by positivity : (0 : ℤ) ≤ #(Zs θ.1 θ.2 (tab x α β m)))]
  have hsub := card_le_card (Ev_subset_goodUnion (α := α) (β := β) (θ := θ) hx hmn)
  have hsub' : (#(Ev x α β θ m n) : ℤ) ≤ #(goodUnion x α β θ) := by
    exact_mod_cast hsub
@@ -2990,10 +2988,10 @@ private theorem pairs_lb {z : Fin 4 → ℤ} {k l : Fin 4} {a c : ℤ} (hlk : l 
    2 * c * a + a ^ 2 ≤ z 1 * z 0 + z 2 * z 0 + z 3 * z 0 + z 2 * z 1 + z 3 * z 1 + z 3 * z 2 := by
  have h0 := hz 0; have h1 := hz 1; have h2 := hz 2; have h3 := hz 3
  fin_cases k <;> fin_cases l <;> simp at * <;> rw [hk] <;> nlinarith
-private theorem goodUnion_card_ge_of_emp (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem goodUnion_card_ge_of_emp (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ (Fintype.card F))
    (hR0 : ¬ R0 θ α β) {k : Fin 4} (hk : Emp θ.1 θ.2 (tab x α β k)) :
-   (#(goodUnion x α β θ) : ℤ) ≥ 3 * ((qF : ℤ) - 1) ^ 2 - 6 ∧
-   (ndt0 x α β = 2 → (#(goodUnion x α β θ) : ℤ) ≥ 5 * (qF : ℤ) ^ 2 - 8 * qF - 3) := by
+   (#(goodUnion x α β θ) : ℤ) ≥ 3 * (((Fintype.card F) : ℤ) - 1) ^ 2 - 6 ∧
+   (ndt0 x α β = 2 → (#(goodUnion x α β θ) : ℤ) ≥ 5 * ((Fintype.card F) : ℤ) ^ 2 - 8 * (Fintype.card F) - 3) := by
  classical
  have hb0 : #(BLs θ α β) = 0 := by
    have := card_le_card (BLs_subset_tab (x := x) (α := α) (β := β) (θ := θ) k)
@@ -3011,8 +3009,8 @@ private theorem goodUnion_card_ge_of_emp (hx : Function.Injective x) (hInd : Ind
  simp only [Fin.sum_univ_four, hc, add_zero, nonpos_iff_eq_zero] at hN3
  rw [hN3, hb0] at hdef
  push_cast at hI hdef
- have hz : ∀ l, l ≠ k → ((qF : ℤ) - 1 ≤ #(Zs θ.1 θ.2 (tab x α β l))) ∧
-     (dt (tab x α β l) = 0 → 2 * (qF : ℤ) - 1 ≤ #(Zs θ.1 θ.2 (tab x α β l))) := by
+ have hz : ∀ l, l ≠ k → (((Fintype.card F) : ℤ) - 1 ≤ #(Zs θ.1 θ.2 (tab x α β l))) ∧
+     (dt (tab x α β l) = 0 → 2 * ((Fintype.card F) : ℤ) - 1 ≤ #(Zs θ.1 θ.2 (tab x α β l))) := by
    intro l hl
    have h := Zs_tab_lb (x := x) (θ := θ) hInd l
    have hrr : rr θ.1 θ.2 (tab x α β l) ≠ 0 := fun hrr => by
@@ -3024,7 +3022,7 @@ private theorem goodUnion_card_ge_of_emp (hx : Function.Injective x) (hInd : Ind
    by_cases h1 : dt (tab x α β l) = 0
    · rw [if_pos ⟨h1, hrr⟩] at h; exact ⟨by omega, fun _ => by omega⟩
    · rw [if_neg fun h' => h1 h'.1, if_neg hrr] at h; exact ⟨by omega, fun h' => absurd h' h1⟩
- have hS : ∀ l c, l ≠ k → (qF : ℤ) - 1 ≤ c → c ≤ #(Zs θ.1 θ.2 (tab x α β l)) → 2 * c * ((qF : ℤ) - 1) + ((qF : ℤ) - 1) ^ 2 ≤
+ have hS : ∀ l c, l ≠ k → ((Fintype.card F) : ℤ) - 1 ≤ c → c ≤ #(Zs θ.1 θ.2 (tab x α β l)) → 2 * c * (((Fintype.card F) : ℤ) - 1) + (((Fintype.card F) : ℤ) - 1) ^ 2 ≤
        ∑ p ∈ pairs4, (#(Ev x α β θ p.1 p.2) : ℤ) := fun l c hl h1 h2 => by
    rw [sum_pairs4]; simp only [card_Ev hx (by decide : (0 : Fin 4) ≠ 1), card_Ev hx (by decide : (0 : Fin 4) ≠ 2),
      card_Ev hx (by decide : (0 : Fin 4) ≠ 3), card_Ev hx (by decide : (1 : Fin 4) ≠ 2),
@@ -3041,7 +3039,7 @@ private theorem goodUnion_card_ge_of_emp (hx : Function.Injective x) (hInd : Ind
      by_contra hjk; exact hcon j (by simpa using hjk) (by simpa using hj)
    have := card_le_card this; unfold ndt0 at hd2; simp at this; omega
  nlinarith [hS l _ hl (by omega) ((hz l hl).2 hldt)]
-private theorem all_coll_of_card_four (hx : Function.Injective x) (hqq : qF = 4) :
+private theorem all_coll_of_card_four (hx : Function.Injective x) (hqq : (Fintype.card F) = 4) :
    x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2 := by
  classical
  have h2 : (2 : F) = 0 := by
@@ -3101,20 +3099,20 @@ private theorem all_coll_of_card_four (hx : Function.Injective x) (hqq : qF = 4)
 private theorem perThetaLoss_nonneg : 0 ≤ perThetaLoss x α β θ := by
  unfold perThetaLoss
  split_ifs
- · have : (0 : ℤ) ≤ qF := by positivity
+ · have : (0 : ℤ) ≤ (Fintype.card F) := by positivity
    omega
  · norm_num
  · exact le_max_left 0 _
  · norm_num
-private theorem card_rr_zero_le_two_mul {E : Fin 4 → F} (hE : E ≠ 0) : #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) ≤ 2 * qF := by
+private theorem card_rr_zero_le_two_mul {E : Fin 4 → F} (hE : E ≠ 0) : #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) ≤ 2 * (Fintype.card F) := by
  have h := card_rr_zero E hE
  split_ifs at h <;> omega
 private theorem sum_indicator_le {E : Fin 4 → F} (hE : E ≠ 0) {c : ℤ} (hc : 0 ≤ c) :
-   (∑ θ : F × F, if rr θ.1 θ.2 E = 0 then c else 0) ≤ 2 * qF * c := by
+   (∑ θ : F × F, if rr θ.1 θ.2 E = 0 then c else 0) ≤ 2 * (Fintype.card F) * c := by
  classical
  rw [← sum_filter, sum_const, nsmul_eq_mul]
  have hcard := card_rr_zero_le_two_mul hE
- have hcard' : ((#(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) : ℕ) : ℤ) ≤ 2 * qF := by exact_mod_cast hcard
+ have hcard' : ((#(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) : ℕ) : ℤ) ≤ 2 * (Fintype.card F) := by exact_mod_cast hcard
  nlinarith [mul_le_mul_of_nonneg_right hcard' hc]
 private theorem rr_shared_coll (hInd : Ind α β) (h : (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
      (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
@@ -3135,23 +3133,23 @@ private theorem rr_shared_coll (hInd : Ind α β) (h : (x 0 + x 1 = x 2 + x 3 �
  · refine K (m := 0) (n := 1) (r := 2) (s := 3) fun θ hR0 hL => ?_
    have := not_large_coll_and_noncoll hR0 h2 h0; have := not_large_coll_and_noncoll hR0 h2 h1
    unfold largeCount at hL; split_ifs at hL <;> first | omega | assumption | (exfalso; tauto)
-private theorem sum_perThetaLoss_le (hx : Function.Injective x) (hInd : Ind α β) (hq : 4 ≤ qF) :
+private theorem sum_perThetaLoss_le (hx : Function.Injective x) (hInd : Ind α β) (hq : 4 ≤ (Fintype.card F)) :
    (∑ θ : F × F, perThetaLoss x α β θ) ≤ if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) ∧ ndt0 x α β = 0 ∧
-         qF ≠ 4 then
-       2 * (qF : ℤ) * ((qF : ℤ) + 3)
-     else if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) ∧ ndt0 x α β = 0 ∧ qF = 4 then
+         (Fintype.card F) ≠ 4 then
+       2 * ((Fintype.card F) : ℤ) * (((Fintype.card F) : ℤ) + 3)
+     else if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) ∧ ndt0 x α β = 0 ∧ (Fintype.card F) = 4 then
        40
      else if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
          (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
          (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) then
-       2 * (qF : ℤ) * max 0 (9 - (qF : ℤ))
+       2 * ((Fintype.card F) : ℤ) * max 0 (9 - ((Fintype.card F) : ℤ))
      else
        0 := by
  classical
  have key : ∀ {E : Fin 4 → F} {c : ℤ}, E ≠ 0 → 0 ≤ c → (∀ θ : F × F, perThetaLoss x α β θ ≤ if rr θ.1 θ.2 E = 0 then c else 0) →
-     ∑ θ : F × F, perThetaLoss x α β θ ≤ 2 * qF * c :=
+     ∑ θ : F × F, perThetaLoss x α β θ ≤ 2 * (Fintype.card F) * c :=
    fun hE hc h => (sum_le_sum fun θ _ => h θ).trans (sum_indicator_le hE hc)
- have hm : (0 : ℤ) ≤ max 0 (9 - (qF : ℤ)) := le_max_left _ _
+ have hm : (0 : ℤ) ≤ max 0 (9 - ((Fintype.card F) : ℤ)) := le_max_left _ _
  have hL : ∀ θ : F × F, (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) →
      largeCount x α β θ ≠ 0 → rr θ.1 θ.2 β = 0 := fun θ ⟨h0, h1, h2⟩ h => by
    unfold largeCount at h
@@ -3212,14 +3210,14 @@ private theorem assembly_arith (q d emploss exc : ℤ) (hq : 4 ≤ q) (hd : d = 
      rw [hemp] <;> split_ifs <;>
      nlinarith [hq5, hexc, hmax1, hmax2, hmax3, sq_nonneg (q - 5), mul_nonneg (show (0:ℤ) ≤ q - 5 by omega) (sq_nonneg (q - 5)),
        mul_nonneg (show (0:ℤ) ≤ q by omega) (sq_nonneg (q - 5))]
-private theorem assembly_BC (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
-   (hq4C : ∀ θ : F × F, qF = 4 → ndt0 x α β = 0 → #(BLs θ α β) ≤ 1)
-   (hq4B1 : ∀ θ : F × F, qF = 4 → ndt0 x α β = 1 → ncross x α β θ = 0 → nrr0 x α β θ = 1 → #(BLs θ α β) ≤ 1)
-   (hq4B2 : ∀ θ : F × F, qF = 4 → ndt0 x α β = 1 → x 0 + x 1 = x 2 + x 3 → x 0 + x 2 = x 1 + x 3 →
+private theorem assembly_BC (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ (Fintype.card F))
+   (hq4C : ∀ θ : F × F, (Fintype.card F) = 4 → ndt0 x α β = 0 → #(BLs θ α β) ≤ 1)
+   (hq4B1 : ∀ θ : F × F, (Fintype.card F) = 4 → ndt0 x α β = 1 → ncross x α β θ = 0 → nrr0 x α β θ = 1 → #(BLs θ α β) ≤ 1)
+   (hq4B2 : ∀ θ : F × F, (Fintype.card F) = 4 → ndt0 x α β = 1 → x 0 + x 1 = x 2 + x 3 → x 0 + x 2 = x 1 + x 3 →
      x 0 + x 3 = x 1 + x 2 → rr θ.1 θ.2 β = 0 → #(BLs θ α β) ≤ 1) :
-   Gq (qF) ≤ ∑ θ : F × F, #(goodUnion x α β θ) := by
+   Gq ((Fintype.card F)) ≤ ∑ θ : F × F, #(goodUnion x α β θ) := by
  classical
- set q : ℤ := (qF : ℤ) with hqd
+ set q : ℤ := ((Fintype.card F) : ℤ) with hqd
  have hq' : 4 ≤ q := by omega
  set T : ℤ := 6 * q ^ 2 - 17 * q + 11 with hTd
  set e : ℤ := if (ndt0 x α β : ℤ) = 2 then max 0 (q ^ 2 - 9 * q + 14)
@@ -3265,7 +3263,7 @@ private theorem assembly_BC (hx : Function.Injective x) (hInd : Ind α β) (hndt
  rw [← hqd] at hG
  rw [hTd] at hsum h1
  push_cast at h1
- have : ((Gq (qF) : ℕ) : ℤ) ≤ ((∑ θ : F × F, #(goodUnion x α β θ) : ℕ) : ℤ) := by
+ have : ((Gq ((Fintype.card F)) : ℕ) : ℤ) ≤ ((∑ θ : F × F, #(goodUnion x α β θ) : ℕ) : ℤ) := by
    push_cast; linarith
  exact_mod_cast this
 private def fE (θ:F×F) (R A B c:F):Fin 4→F:=
@@ -3363,7 +3361,7 @@ private theorem cdr (hI:Ind α β){y1 y2:F×F}(hy:y1≠y2) (h1:y1∈BLs θ α β
   rw[hprop,(hsm _ _).2.2,hBc,hs]at hBc'
   simp only[one_mul]at hAc' hBc'
   exact hy (Prod.ext (neg_injective hBc') (neg_injective hAc'.symm))
-private theorem etr (hx:Function.Injective x) (hq:qF=4){a b:F}(ha:a≠0)
+private theorem etr (hx:Function.Injective x) (hq:(Fintype.card F)=4){a b:F}(ha:a≠0)
  (hd:dt (a•α+b•β)=0) (hr:rr θ.1 θ.2 (a•α+b•β)=1):
  ∃k:Fin 4,dt (tab x α β k)=0∧ rr θ.1 θ.2 (tab x α β k)≠0∧b/a=(x 0+x 1+x 2+x 3)-x k:=by
  obtain ⟨k,hk⟩:∃k:Fin 4,x k=(x 0+x 1+x 2+x 3)-b/a:=
@@ -3377,7 +3375,7 @@ private theorem etr (hx:Function.Injective x) (hq:qF=4){a b:F}(ha:a≠0)
   rw[ht,h,hd];ring
  ·have h:rr θ.1 θ.2 (a⁻¹•(a•α+b•β))=a⁻¹*rr θ.1 θ.2 (a•α+b•β):=by unfold rr;simp;ring
   rw[ht,h,hr];simp[ha]
-private theorem q4k (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4){s:Finset (Fin 4)}
+private theorem q4k (hx:Function.Injective x) (hI:Ind α β) (hq:(Fintype.card F)=4){s:Finset (Fin 4)}
  (hs:∀k:Fin 4,dt (tab x α β k)=0→ rr θ.1 θ.2 (tab x α β k)≠0→k∈s) (h0:#s=0):
  #(BLs θ α β)≤1:=by
  classical
@@ -3393,13 +3391,13 @@ private theorem q4k (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4){s:Finset 
  rcases ha with ha|ha
  ·exact key ha hdt hrr
  ·exact key ha hdt' hrr'
-private theorem q4C (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4) (hd:ndt0 x α β=0):
+private theorem q4C (hx:Function.Injective x) (hI:Ind α β) (hq:(Fintype.card F)=4) (hd:ndt0 x α β=0):
  #(BLs θ α β)≤1:=
  q4k hx hI hq (fun k h _=>mem_filter.mpr ⟨mem_univ k,h⟩) hd
-private theorem q4B (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4) (hc:ncross x α β θ=0):
+private theorem q4B (hx:Function.Injective x) (hI:Ind α β) (hq:(Fintype.card F)=4) (hc:ncross x α β θ=0):
  #(BLs θ α β)≤1:=
  q4k hx hI hq (fun k h1 h2=>mem_filter.mpr ⟨mem_univ k,h1,h2⟩) hc
-private theorem q4D (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4) (hd:ndt0 x α β=1)
+private theorem q4D (hx:Function.Injective x) (hI:Ind α β) (hq:(Fintype.card F)=4) (hd:ndt0 x α β=1)
  (hr:rr θ.1 θ.2 β=0):#(BLs θ α β)≤1:=by
  classical
  by_contra hcon
