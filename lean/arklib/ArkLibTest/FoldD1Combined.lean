@@ -8,26 +8,20 @@ namespace FoldD1
 set_option hygiene false in
 local notation "qF" => Fintype.card F
 variable {F : Type*} [Field F]
-def gv (t1 t2 : F) (E : Fin 4 → F) (p p' : F) : F :=
- p' * p * E 0 + p' * (1 + t1 * p) * E 1 + (1 + t2 * p') * p * E 2 +
+def gv (t1 t2 : F) (E : Fin 4 → F) (p p' : F) : F := p' * p * E 0 + p' * (1 + t1 * p) * E 1 + (1 + t2 * p') * p * E 2 +
    (1 + t2 * p') * (1 + t1 * p) * E 3
-theorem foldWords_two [DecidableEq F] {ι : Type*} (domain : ι ↪ F) (c : Fin 2 → F × F × F)
-   (f : Fin (2 ^ 2) → ι → F) (i : ι) :
-   ReedSolomon.foldWords domain 2 c f i =
-     gv (c 0).1 (c 1).1 (fun k => f k i) ((c 0).2.1 + (c 0).2.2 * domain i)
+theorem foldWords_two [DecidableEq F] {ι : Type*} (domain : ι ↪ F) (c : Fin 2 → F × F × F) (f : Fin (2 ^ 2) → ι → F) (i : ι) :
+   ReedSolomon.foldWords domain 2 c f i = gv (c 0).1 (c 1).1 (fun k => f k i) ((c 0).2.1 + (c 0).2.2 * domain i)
        ((c 1).2.1 + (c 1).2.2 * domain i) := by
  delta ReedSolomon.foldWords ReedSolomon.foldRoundWords
  simp only [ReedSolomon.foldRows_succ, ReedSolomon.foldRows_zero]
  simp [ReedSolomon.equalDegreeWord, Fin.evens, Fin.odds, Fin.tail, gv]
  ring
-theorem eval_foldPolynomials_two (c : Fin 2 → F × F × F) (W : Fin (2 ^ 2) → F[X]) (x : F) :
-   (ReedSolomon.foldPolynomials 2 c W).eval x =
-     gv (c 0).1 (c 1).1 (fun k => (W k).eval x) ((c 0).2.1 + (c 0).2.2 * x)
-       ((c 1).2.1 + (c 1).2.2 * x) := by
+theorem eval_foldPolynomials_two (c : Fin 2 → F × F × F) (W : Fin (2 ^ 2) → F[X]) (x : F) : (ReedSolomon.foldPolynomials 2 c W).eval x =
+     gv (c 0).1 (c 1).1 (fun k => (W k).eval x) ((c 0).2.1 + (c 0).2.2 * x) ((c 1).2.1 + (c 1).2.2 * x) := by
  delta ReedSolomon.foldPolynomials
  simp only [ReedSolomon.foldRows_succ, ReedSolomon.foldRows_zero]
- simp [ReedSolomon.foldRoundPolynomials, ReedSolomon.affineMultiplier, Fin.evens, Fin.odds,
-   Fin.tail, gv]
+ simp [ReedSolomon.foldRoundPolynomials, ReedSolomon.affineMultiplier, Fin.evens, Fin.odds, Fin.tail, gv]
  ring
 theorem natDegree_foldPolynomials_const (c : Fin 2 → F × F × F) (w : Fin (2 ^ 2) → F) :
    (ReedSolomon.foldPolynomials 2 c (fun k => C (w k))).natDegree ≤ 2 := by
@@ -50,13 +44,10 @@ theorem three_roots {c0 c1 c2 x y z : F} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : 
  have h4 : c1 = 0 := by linear_combination h1 - (x + y) * h3
  exact ⟨h3, h4, by linear_combination hx - x * h4 - x ^ 2 * h3⟩
 variable [Fintype F] [DecidableEq F]
-def Q (k m n r : F) : Finset (F × F) :=
- univ.filter fun P => k + m * P.1 + n * P.2 + r * P.1 * P.2 = 0
-theorem mem_Q {k m n r : F} {P : F × F} :
-   P ∈ Q k m n r ↔ k + m * P.1 + n * P.2 + r * P.1 * P.2 = 0 := by
+def Q (k m n r : F) : Finset (F × F) := univ.filter fun P => k + m * P.1 + n * P.2 + r * P.1 * P.2 = 0
+theorem mem_Q {k m n r : F} {P : F × F} : P ∈ Q k m n r ↔ k + m * P.1 + n * P.2 + r * P.1 * P.2 = 0 := by
  simp [Q]
-theorem Q_hyp {k m n r : F} (hr : r ≠ 0) (hD : k * r - m * n ≠ 0) :
-   #(Q k m n r) = Fintype.card F - 1 := by
+theorem Q_hyp {k m n r : F} (hr : r ≠ 0) (hD : k * r - m * n ≠ 0) : #(Q k m n r) = Fintype.card F - 1 := by
  have key : Q k m n r = (univ.erase (-n / r)).image fun p => (p, -(k + m * p) / (n + r * p)) := by
    ext ⟨p, p'⟩
    simp only [mem_Q, mem_image, mem_erase, mem_univ, and_true, Prod.mk.injEq]
@@ -70,8 +61,7 @@ theorem Q_hyp {k m n r : F} (hr : r ≠ 0) (hD : k * r - m * n ≠ 0) :
      have hn : n + r * p0 ≠ 0 := fun h0 => hp0 (by field_simp; linear_combination h0)
      have := mul_div_cancel₀ (-(k + m * p0)) hn
      linear_combination this
- rw [key, card_image_of_injective _ (fun a b h => (Prod.mk.inj h).1), card_erase_of_mem (mem_univ _),
-   card_univ]
+ rw [key, card_image_of_injective _ (fun a b h => (Prod.mk.inj h).1), card_erase_of_mem (mem_univ _), card_univ]
 theorem Q_line {k m n : F} (hn : n ≠ 0) : #(Q k m n 0) = Fintype.card F := by
  have key : Q k m n 0 = univ.image fun p => (p, -(k + m * p) / n) := by
    ext ⟨p, p'⟩
@@ -86,8 +76,7 @@ theorem Q_swap (k m n r : F) : #(Q k m n r) = #(Q k n m r) := by
  refine card_equiv (Equiv.prodComm F F) fun P => ?_
  simp only [mem_Q, Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
  constructor <;> intro h <;> linear_combination h
-theorem Q_pair {k m n r : F} (hr : r ≠ 0) (hD : k * r - m * n = 0) :
-   2 * Fintype.card F - 1 ≤ #(Q k m n r) := by
+theorem Q_pair {k m n r : F} (hr : r ≠ 0) (hD : k * r - m * n = 0) : 2 * Fintype.card F - 1 ≤ #(Q k m n r) := by
  have h1 : (univ ×ˢ {-m / r} : Finset (F × F)) ∪ ({-n / r} ×ˢ univ) ⊆ Q k m n r := by
    intro P hP
    rw [mem_Q]
@@ -102,8 +91,7 @@ theorem Q_pair {k m n r : F} (hr : r ≠ 0) (hD : k * r - m * n = 0) :
  simp only [card_product, card_singleton, card_univ, mul_one, one_mul] at h3
  have := card_le_card h1
  omega
-theorem hyp_line {k m n r a1 b1 a2 b2 x y z : F} (hr : r ≠ 0) (hD : k * r - m * n ≠ 0)
-   (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+theorem hyp_line {k m n r a1 b1 a2 b2 x y z : F} (hr : r ≠ 0) (hD : k * r - m * n ≠ 0) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
    (hx : (a1 + b1 * x, a2 + b2 * x) ∈ Q k m n r) (hy : (a1 + b1 * y, a2 + b2 * y) ∈ Q k m n r)
    (hz : (a1 + b1 * z, a2 + b2 * z) ∈ Q k m n r) : b1 = 0 ∧ b2 = 0 := by
  rw [mem_Q] at hx hy hz
@@ -129,8 +117,7 @@ theorem Q_fst_inj {k m n r : F} (hD : k * r - m * n ≠ 0) {P P' : F × F} (hP :
  refine Prod.ext h ?_
  have : (n + r * P.1) * (P.2 - P'.2) = 0 := by rw [← h] at hP'; linear_combination hP - hP'
  exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hn)
-theorem BL {k m n r k' m' n' r' : F} (hD : k * r - m * n ≠ 0)
-   (hind : ¬ ∃ t : F, k' = t * k ∧ m' = t * m ∧ n' = t * n ∧ r' = t * r) :
+theorem BL {k m n r k' m' n' r' : F} (hD : k * r - m * n ≠ 0) (hind : ¬ ∃ t : F, k' = t * k ∧ m' = t * m ∧ n' = t * n ∧ r' = t * r) :
    #(Q k m n r ∩ Q k' m' n' r') ≤ 2 := by
  by_contra hc
  obtain ⟨P1, h1, P2, h2, P3, h3, h12, h13, h23⟩ := two_lt_card.mp (not_le.mp hc)
@@ -140,13 +127,10 @@ theorem BL {k m n r k' m' n' r' : F} (hD : k * r - m * n ≠ 0)
    obtain ⟨hP, hP'⟩ := mem_inter.mp hP
    rw [mem_Q] at hP hP'
    linear_combination (n + r * P.1) * hP' - (n' + r' * P.1) * hP
- have ne : ∀ P ∈ Q k m n r ∩ Q k' m' n' r', ∀ P' ∈ Q k m n r ∩ Q k' m' n' r', P ≠ P' →
-     P.1 ≠ P'.1 := fun P hP P' hP' hne h =>
+ have ne : ∀ P ∈ Q k m n r ∩ Q k' m' n' r', ∀ P' ∈ Q k m n r ∩ Q k' m' n' r', P ≠ P' → P.1 ≠ P'.1 := fun P hP P' hP' hne h =>
    hne (Q_fst_inj hD (mem_inter.mp hP).1 (mem_inter.mp hP').1 h)
- obtain ⟨c2, c1, c0⟩ := three_roots (ne _ h1 _ h2 h12) (ne _ h1 _ h3 h13) (ne _ h2 _ h3 h23)
-   (poly _ h1) (poly _ h2) (poly _ h3)
- refine hind ⟨(k' * r - m' * n) / (k * r - m * n), ?_, ?_, ?_, ?_⟩ <;>
-   rw [div_mul_eq_mul_div, eq_div_iff hD] <;> apply mul_left_cancel₀ hD
+ obtain ⟨c2, c1, c0⟩ := three_roots (ne _ h1 _ h2 h12) (ne _ h1 _ h3 h13) (ne _ h2 _ h3 h23) (poly _ h1) (poly _ h2) (poly _ h3)
+ refine hind ⟨(k' * r - m' * n) / (k * r - m * n), ?_, ?_, ?_, ?_⟩ <;> rw [div_mul_eq_mul_div, eq_div_iff hD] <;> apply mul_left_cancel₀ hD
  · linear_combination m ^ 2 * n * c0 - k * m * n * c1 + k ^ 2 * n * c2
  · linear_combination m ^ 2 * r * c0 - k * m * r * c1 + k ^ 2 * r * c2
  · linear_combination -r * (k * r - 2 * m * n) * c0 - m * n ^ 2 * c1 + k * n ^ 2 * c2
@@ -166,16 +150,13 @@ def lineEquiv {y z : F} (h : y ≠ z) : ((F × F) × (F × F)) ≃ ((F × F) × 
    obtain ⟨⟨a, b⟩, c, d⟩ := P
    simp only [pt, Prod.mk.injEq]
    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> field_simp <;> ring
-theorem card_line {y z : F} (h : y ≠ z) (U : Finset ((F × F) × (F × F))) :
-   #(univ.filter fun ℓ => (pt ℓ y, pt ℓ z) ∈ U) = #U :=
+theorem card_line {y z : F} (h : y ≠ z) (U : Finset ((F × F) × (F × F))) : #(univ.filter fun ℓ => (pt ℓ y, pt ℓ z) ∈ U) = #U :=
  card_equiv (lineEquiv h) fun ℓ => by simp [lineEquiv]
-theorem card_line_prod {y z : F} (h : y ≠ z) (S T : Finset (F × F)) :
-   #(univ.filter fun ℓ => pt ℓ y ∈ S ∧ pt ℓ z ∈ T) = #S * #T := by
+theorem card_line_prod {y z : F} (h : y ≠ z) (S T : Finset (F × F)) : #(univ.filter fun ℓ => pt ℓ y ∈ S ∧ pt ℓ z ∈ T) = #S * #T := by
  rw [← card_product, ← card_line h (S ×ˢ T)]; simp [mem_product]
 theorem card_line_le {y z : F} (h : y ≠ z) (U : Finset ((F × F) × (F × F)))
    (s : Finset ((F × F) × (F × F))) (hs : ∀ ℓ ∈ s, (pt ℓ y, pt ℓ z) ∈ U) : #s ≤ #U := by
- calc #s ≤ #(univ.filter fun ℓ => (pt ℓ y, pt ℓ z) ∈ U) :=
-       card_le_card fun ℓ hℓ => mem_filter.mpr ⟨mem_univ _, hs ℓ hℓ⟩
+ calc #s ≤ #(univ.filter fun ℓ => (pt ℓ y, pt ℓ z) ∈ U) := card_le_card fun ℓ hℓ => mem_filter.mpr ⟨mem_univ _, hs ℓ hℓ⟩
    _ = #U := card_line h U
 theorem ie3 {α : Type*} [DecidableEq α] (A B C : Finset α) :
    #(A ∪ B ∪ C) + #(A ∩ B) + #(A ∩ C) + #(B ∩ C) = #A + #B + #C + #(A ∩ B ∩ C) := by
@@ -190,8 +171,7 @@ variable (x0 x1 x2 : F) (Za Zb Zc : Finset (F × F))
 def A0 : Finset ((F × F) × (F × F)) := univ.filter fun ℓ => pt ℓ x1 ∈ Za ∧ pt ℓ x2 ∈ Zb
 def A1 : Finset ((F × F) × (F × F)) := univ.filter fun ℓ => pt ℓ x0 ∈ Za ∧ pt ℓ x2 ∈ Zc
 def A2 : Finset ((F × F) × (F × F)) := univ.filter fun ℓ => pt ℓ x0 ∈ Zb ∧ pt ℓ x1 ∈ Zc
-def Rigid (Z : Finset (F × F)) : Prop :=
- ∀ ℓ, pt ℓ x0 ∈ Z → pt ℓ x1 ∈ Z → pt ℓ x2 ∈ Z → pt ℓ x0 = pt ℓ x1 ∧ pt ℓ x2 = pt ℓ x1
+def Rigid (Z : Finset (F × F)) : Prop := ∀ ℓ, pt ℓ x0 ∈ Z → pt ℓ x1 ∈ Z → pt ℓ x2 ∈ Z → pt ℓ x0 = pt ℓ x1 ∧ pt ℓ x2 = pt ℓ x1
 variable {x0 x1 x2}
 theorem rigid_Q {k m n r : F} (hr : r ≠ 0) (hD : k * r - m * n ≠ 0) (h01 : x0 ≠ x1)
    (h02 : x0 ≠ x2) (h12 : x1 ≠ x2) : Rigid x0 x1 x2 (Q k m n r) := by
@@ -218,22 +198,19 @@ theorem diag_le {Y : Finset (F × F)} {y z : F} (h : y ≠ z) (s : Finset ((F ×
    (hs : ∀ ℓ ∈ s, pt ℓ y ∈ Y ∧ pt ℓ z = pt ℓ y) : #s ≤ #Y := by
  refine (card_line_le h (Y.image fun P => (P, P)) s fun ℓ hℓ => ?_).trans card_image_le
  exact mem_image.mpr ⟨_, (hs ℓ hℓ).1, by rw [(hs ℓ hℓ).2]⟩
-theorem inter01_rigid (h02 : x0 ≠ x2) (hR : Rigid x0 x1 x2 Za) (hY : Zb ∩ Zc ⊆ Za) :
-   #(A0 x1 x2 Za Zb ∩ A1 x0 x2 Za Zc) ≤ #(Zb ∩ Zc) := by
+theorem inter01_rigid (h02 : x0 ≠ x2) (hR : Rigid x0 x1 x2 Za) (hY : Zb ∩ Zc ⊆ Za) : #(A0 x1 x2 Za Zb ∩ A1 x0 x2 Za Zc) ≤ #(Zb ∩ Zc) := by
  refine diag_le h02.symm _ fun ℓ hℓ => ?_
  simp only [A0, A1, mem_inter, mem_filter, mem_univ, true_and] at hℓ
  have h2 : pt ℓ x2 ∈ Zb ∩ Zc := mem_inter.mpr ⟨hℓ.1.2, hℓ.2.2⟩
  obtain ⟨e1, e2⟩ := hR ℓ hℓ.2.1 hℓ.1.1 (hY h2)
  exact ⟨h2, e1.trans e2.symm⟩
-theorem inter02_rigid (h01 : x0 ≠ x1) (hR : Rigid x0 x1 x2 Zb) (hY : Za ∩ Zc ⊆ Zb) :
-   #(A0 x1 x2 Za Zb ∩ A2 x0 x1 Zb Zc) ≤ #(Za ∩ Zc) := by
+theorem inter02_rigid (h01 : x0 ≠ x1) (hR : Rigid x0 x1 x2 Zb) (hY : Za ∩ Zc ⊆ Zb) : #(A0 x1 x2 Za Zb ∩ A2 x0 x1 Zb Zc) ≤ #(Za ∩ Zc) := by
  refine diag_le h01.symm _ fun ℓ hℓ => ?_
  simp only [A0, A2, mem_inter, mem_filter, mem_univ, true_and] at hℓ
  have h1 : pt ℓ x1 ∈ Za ∩ Zc := mem_inter.mpr ⟨hℓ.1.1, hℓ.2.2⟩
  obtain ⟨e1, -⟩ := hR ℓ hℓ.2.1 (hY h1) hℓ.1.2
  exact ⟨h1, e1⟩
-theorem inter12_rigid (h01 : x0 ≠ x1) (hR : Rigid x0 x1 x2 Zc) (hY : Za ∩ Zb ⊆ Zc) :
-   #(A1 x0 x2 Za Zc ∩ A2 x0 x1 Zb Zc) ≤ #(Za ∩ Zb) := by
+theorem inter12_rigid (h01 : x0 ≠ x1) (hR : Rigid x0 x1 x2 Zc) (hY : Za ∩ Zb ⊆ Zc) : #(A1 x0 x2 Za Zc ∩ A2 x0 x1 Zb Zc) ≤ #(Za ∩ Zb) := by
  refine diag_le h01 _ fun ℓ hℓ => ?_
  simp only [A1, A2, mem_inter, mem_filter, mem_univ, true_and] at hℓ
  have h0 : pt ℓ x0 ∈ Za ∩ Zb := mem_inter.mpr ⟨hℓ.1.1, hℓ.2.1⟩
@@ -244,50 +221,40 @@ section Edge
 variable {t1 t2 : F} {E E' : Fin 4 → F}
 def rr (t1 t2 : F) (E : Fin 4 → F) : F := E 0 + t1 * E 1 + t2 * E 2 + t1 * t2 * E 3
 def dt (E : Fin 4 → F) : F := E 0 * E 3 - E 1 * E 2
-def Zs (t1 t2 : F) (E : Fin 4 → F) : Finset (F × F) :=
- Q (E 3) (E 2 + t1 * E 3) (E 1 + t2 * E 3) (rr t1 t2 E)
-def Emp (t1 t2 : F) (E : Fin 4 → F) : Prop :=
- E 2 + t1 * E 3 = 0 ∧ E 1 + t2 * E 3 = 0 ∧ rr t1 t2 E = 0
+def Zs (t1 t2 : F) (E : Fin 4 → F) : Finset (F × F) := Q (E 3) (E 2 + t1 * E 3) (E 1 + t2 * E 3) (rr t1 t2 E)
+def Emp (t1 t2 : F) (E : Fin 4 → F) : Prop := E 2 + t1 * E 3 = 0 ∧ E 1 + t2 * E 3 = 0 ∧ rr t1 t2 E = 0
 theorem mem_Zs {P : F × F} : P ∈ Zs t1 t2 E ↔ gv t1 t2 E P.1 P.2 = 0 := by
  rw [Zs, mem_Q]; unfold gv rr; constructor <;> intro h <;> linear_combination h
-theorem dt_eq (t1 t2 : F) (E : Fin 4 → F) :
-   E 3 * rr t1 t2 E - (E 2 + t1 * E 3) * (E 1 + t2 * E 3) = dt E := by
+theorem dt_eq (t1 t2 : F) (E : Fin 4 → F) : E 3 * rr t1 t2 E - (E 2 + t1 * E 3) * (E 1 + t2 * E 3) = dt E := by
  unfold rr dt; ring
-theorem Zs_congr (h : ∀ p p', gv t1 t2 E p p' = 0 ↔ gv t1 t2 E' p p' = 0) :
-   Zs t1 t2 E = Zs t1 t2 E' := by
+theorem Zs_congr (h : ∀ p p', gv t1 t2 E p p' = 0 ↔ gv t1 t2 E' p p' = 0) : Zs t1 t2 E = Zs t1 t2 E' := by
  ext P; rw [mem_Zs, mem_Zs, h]
 theorem Zs_smul {s : F} (hs : s ≠ 0) : Zs t1 t2 (s • E) = Zs t1 t2 E := Zs_congr fun p p' => by
    rw [show gv t1 t2 (s • E) p p' = s * gv t1 t2 E p p' by unfold gv; simp; ring]
    exact mul_eq_zero_iff_left hs
 theorem Zs_zero : Zs t1 t2 (0 : Fin 4 → F) = univ := by
  ext P; simp [mem_Zs, gv]
-theorem gv_sub (A B : Fin 4 → F) (p p' : F) :
-   gv t1 t2 (A - B) p p' = gv t1 t2 A p p' - gv t1 t2 B p p' := by
+theorem gv_sub (A B : Fin 4 → F) (p p' : F) : gv t1 t2 (A - B) p p' = gv t1 t2 A p p' - gv t1 t2 B p p' := by
  unfold gv; simp only [Pi.sub_apply]; ring
-theorem Zs_lin (A B C : Fin 4 → F) (s t : F) (h : ∀ i, C i = s * A i + t * B i) :
-   Zs t1 t2 A ∩ Zs t1 t2 B ⊆ Zs t1 t2 C := by
+theorem Zs_lin (A B C : Fin 4 → F) (s t : F) (h : ∀ i, C i = s * A i + t * B i) : Zs t1 t2 A ∩ Zs t1 t2 B ⊆ Zs t1 t2 C := by
  intro P hP
  rw [mem_inter, mem_Zs, mem_Zs] at hP
  rw [mem_Zs, show gv t1 t2 C P.1 P.2 = s * gv t1 t2 A P.1 P.2 + t * gv t1 t2 B P.1 P.2 by
    unfold gv; rw [h 0, h 1, h 2, h 3]; ring, hP.1, hP.2]
  ring
-theorem Zs_hyp (hr : rr t1 t2 E ≠ 0) (hd : dt E ≠ 0) : #(Zs t1 t2 E) = Fintype.card F - 1 :=
- Q_hyp hr (by rwa [dt_eq])
+theorem Zs_hyp (hr : rr t1 t2 E ≠ 0) (hd : dt E ≠ 0) : #(Zs t1 t2 E) = Fintype.card F - 1 := Q_hyp hr (by rwa [dt_eq])
 theorem rigid_Zs {x0 x1 x2 : F} (hr : rr t1 t2 E ≠ 0) (hd : dt E ≠ 0) (h01 : x0 ≠ x1)
    (h02 : x0 ≠ x2) (h12 : x1 ≠ x2) : Rigid x0 x1 x2 (Zs t1 t2 E) :=
  rigid_Q hr (by rwa [dt_eq]) h01 h02 h12
-theorem Zs_pair (hr : rr t1 t2 E ≠ 0) (hd : dt E = 0) : 2 * Fintype.card F - 1 ≤ #(Zs t1 t2 E) :=
- Q_pair hr (by rwa [dt_eq])
-theorem Zs_line (hr : rr t1 t2 E = 0) (hmn : E 2 + t1 * E 3 ≠ 0 ∨ E 1 + t2 * E 3 ≠ 0) :
-   #(Zs t1 t2 E) = Fintype.card F := by
+theorem Zs_pair (hr : rr t1 t2 E ≠ 0) (hd : dt E = 0) : 2 * Fintype.card F - 1 ≤ #(Zs t1 t2 E) := Q_pair hr (by rwa [dt_eq])
+theorem Zs_line (hr : rr t1 t2 E = 0) (hmn : E 2 + t1 * E 3 ≠ 0 ∨ E 1 + t2 * E 3 ≠ 0) : #(Zs t1 t2 E) = Fintype.card F := by
  rw [Zs, hr]
  rcases hmn with h | h
  · rw [Q_swap]; exact Q_line h
  · exact Q_line h
 theorem emp_dt (h : Emp t1 t2 E) : dt E = 0 := by
  rw [← dt_eq t1 t2 E, h.1, h.2.1, h.2.2]; ring
-theorem edge_type (t1 t2 : F) (E : Fin 4 → F) :
-   (rr t1 t2 E ≠ 0 ∧ dt E ≠ 0) ∨ Fintype.card F ≤ #(Zs t1 t2 E) ∨ Emp t1 t2 E := by
+theorem edge_type (t1 t2 : F) (E : Fin 4 → F) : (rr t1 t2 E ≠ 0 ∧ dt E ≠ 0) ∨ Fintype.card F ≤ #(Zs t1 t2 E) ∨ Emp t1 t2 E := by
  by_cases hr : rr t1 t2 E = 0
  · by_cases hmn : E 2 + t1 * E 3 ≠ 0 ∨ E 1 + t2 * E 3 ≠ 0
    · exact Or.inr (Or.inl (Zs_line hr hmn).ge)
@@ -316,13 +283,11 @@ theorem forms_eq {s : F} (h3 : E' 3 = s * E 3) (h2 : E' 2 + t1 * E' 3 = s * (E 2
  · linear_combination h1 - t2 * h3
  · linear_combination h2 - t1 * h3
  · linear_combination h3
-theorem Zs_BL (hd : dt E ≠ 0) (hind : ∀ s : F, E' ≠ s • E) (t1 t2 : F) :
-   #(Zs t1 t2 E ∩ Zs t1 t2 E') ≤ 2 :=
+theorem Zs_BL (hd : dt E ≠ 0) (hind : ∀ s : F, E' ≠ s • E) (t1 t2 : F) : #(Zs t1 t2 E ∩ Zs t1 t2 E') ≤ 2 :=
  BL (by rwa [dt_eq]) fun ⟨s, h3, h2, h1, h0⟩ => hind s (forms_eq h3 h2 h1 h0)
 end Edge
 section ThetaCount
-theorem card_rr_zero (E : Fin 4 → F) (hE : E ≠ 0) :
-   #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) ≤
+theorem card_rr_zero (E : Fin 4 → F) (hE : E ≠ 0) : #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) ≤
      Fintype.card F + (if dt E = 0 then Fintype.card F else 0) := by
  set bad := univ.filter fun t : F => E 2 + t * E 3 = 0 ∧ E 0 + t * E 1 = 0
  have hbad : #bad ≤ if dt E = 0 then 1 else 0 := by
@@ -356,8 +321,7 @@ theorem card_rr_zero (E : Fin 4 → F) (hE : E ≠ 0) :
  refine add_le_add card_image_le ?_
  split_ifs at hbad ⊢ <;> nlinarith
 open Classical in
-theorem card_emp (E : Fin 4 → F) (hE : E ≠ 0) :
-   #(univ.filter fun θ : F × F => Emp θ.1 θ.2 E) ≤ 1 := by
+theorem card_emp (E : Fin 4 → F) (hE : E ≠ 0) : #(univ.filter fun θ : F × F => Emp θ.1 θ.2 E) ≤ 1 := by
  refine card_le_one.mpr fun θ hθ θ' hθ' => ?_
  have ha : Emp θ.1 θ.2 E := (mem_filter.mp hθ).2
  have hc : Emp θ'.1 θ'.2 E := (mem_filter.mp hθ').2
@@ -373,8 +337,7 @@ theorem card_emp (E : Fin 4 → F) (hE : E ≠ 0) :
    · exact e3
  · have h1 : (θ.1 - θ'.1) * E 3 = 0 := by linear_combination ha.1 - hc.1
    have h2 : (θ.2 - θ'.2) * E 3 = 0 := by linear_combination ha.2.1 - hc.2.1
-   exact Prod.ext (sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_right e3))
-     (sub_eq_zero.mp ((mul_eq_zero.mp h2).resolve_right e3))
+   exact Prod.ext (sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_right e3)) (sub_eq_zero.mp ((mul_eq_zero.mp h2).resolve_right e3))
 theorem sum_helper (f : F × F → ℕ) (S : Finset (F × F)) (s B L : ℤ) (hS : (#S : ℤ) ≤ s)
    (hLB : L ≤ B) (h1 : ∀ θ ∉ S, B ≤ f θ) (h2 : ∀ θ ∈ S, L ≤ f θ) :
    ((Fintype.card F : ℤ) ^ 2 - s) * B + s * L ≤ ∑ θ, (f θ : ℤ) := by
@@ -401,10 +364,8 @@ theorem card_sigma_filter {A B : Type*} [Fintype A] [Fintype B] [DecidableEq B] 
  simp
 theorem card_challenges : Fintype.card (Fin 2 → F × F × F) = Fintype.card F ^ 6 := by
  simp [Fintype.card_prod]; ring
-theorem foldWords_eq {ι : Type*} (domain : ι ↪ F) (c : Fin 2 → F × F × F)
-   (f : Fin (2 ^ 2) → ι → F) (i : ι) :
-   ReedSolomon.foldWords domain 2 c f i =
-     gv (chEquiv c).1.1 (chEquiv c).1.2 (fun k => f k i) (pt (chEquiv c).2 (domain i)).1
+theorem foldWords_eq {ι : Type*} (domain : ι ↪ F) (c : Fin 2 → F × F × F) (f : Fin (2 ^ 2) → ι → F) (i : ι) :
+   ReedSolomon.foldWords domain 2 c f i = gv (chEquiv c).1.1 (chEquiv c).1.2 (fun k => f k i) (pt (chEquiv c).2 (domain i)).1
        (pt (chEquiv c).2 (domain i)).2 :=
  foldWords_two domain c f i
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -416,8 +377,7 @@ def famB (domain : ι ↪ F) (d : ℕ) : Fin (2 ^ 2) → ι → F := fun k i => 
 theorem gv_B0 (t1 t2 p p' : F) : gv t1 t2 B0 p p' = p + p' + (t1 + t2) * p * p' := by
  simp [gv, B0]; ring
 theorem exc_B (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) (c : Fin 2 → F × F × F)
-   (h : #(univ.filter fun i => pt (chEquiv c).2 (domain i) ∈
-     Zs (chEquiv c).1.1 (chEquiv c).1.2 B0) ≤ 1) :
+   (h : #(univ.filter fun i => pt (chEquiv c).2 (domain i) ∈ Zs (chEquiv c).1.1 (chEquiv c).1.2 B0) ≤ 1) :
    ReedSolomon.IsFoldingExceptional domain d (d + 1) 2 c (famB domain d) := by
  set θ := (chEquiv c).1
  set ℓ := (chEquiv c).2
@@ -429,8 +389,7 @@ theorem exc_B (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) (c : 
  have hPe : ∀ i, P.eval (domain i) = ReedSolomon.foldWords domain 2 c (famB domain d) i :=
    fun i => Lagrange.eval_interpolate_at_node _ inj (mem_univ i)
  refine ⟨P, ?_, univ, fun i _ => hPe i, by rw [card_univ, hn], ?_⟩
- · have := Lagrange.degree_interpolate_lt
-     (fun i => ReedSolomon.foldWords domain 2 c (famB domain d) i) inj
+ · have := Lagrange.degree_interpolate_lt (fun i => ReedSolomon.foldWords domain 2 c (famB domain d) i) inj
    rw [card_univ, hn] at this
    exact Order.le_of_lt_succ this
  rintro ⟨W, hWdeg, hWP, hloss⟩
@@ -447,20 +406,16 @@ theorem exc_B (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) (c : 
    fun p hp h => eq_zero_of_degree_lt_of_eval_finset_eq_zero (K.map domain)
      (lt_of_le_of_lt hp (by rw [card_map]; exact_mod_cast (by omega : d < #K)))
      fun y hy => by obtain ⟨i, hi, rfl⟩ := mem_map.mp hy; exact h i hi
- have hKv : ∀ i ∈ K, ∀ k, (W k).eval (domain i) = famB domain d k i :=
-   fun i hi => (mem_filter.mp hi).2
+ have hKv : ∀ i ∈ K, ∀ k, (W k).eval (domain i) = famB domain d k i := fun i hi => (mem_filter.mp hi).2
  have hW0 : W 0 = 0 := hz _ (hWdeg 0) fun i hi => by rw [hKv i hi 0]; simp [famB, B0]
  have hW3 : W 3 = 0 := hz _ (hWdeg 3) fun i hi => by rw [hKv i hi 3]; simp [famB, B0]
- have hW2 : W 2 = W 1 := sub_eq_zero.mp (hz _ ((degree_sub_le _ _).trans
-   (max_le (hWdeg 2) (hWdeg 1))) fun i hi => by
+ have hW2 : W 2 = W 1 := sub_eq_zero.mp (hz _ ((degree_sub_le _ _).trans (max_le (hWdeg 2) (hWdeg 1))) fun i hi => by
      rw [eval_sub, hKv i hi 2, hKv i hi 1]; simp [famB, B0])
- have hroot : ∀ i, pt ℓ (domain i) ∉ Zs θ.1 θ.2 B0 →
-     (W 1 - X ^ (d + 1)).eval (domain i) = 0 := fun i hi => by
+ have hroot : ∀ i, pt ℓ (domain i) ∉ Zs θ.1 θ.2 B0 → (W 1 - X ^ (d + 1)).eval (domain i) = 0 := fun i hi => by
    rw [mem_Zs] at hi
    have e1 := hPe i
    rw [← hWP, eval_foldPolynomials_two, hfw] at e1
-   have e2 : gv (c 0).1 (c 1).1 (fun k => (W k).eval (domain i)) ((c 0).2.1 + (c 0).2.2 * domain i)
-       ((c 1).2.1 + (c 1).2.2 * domain i) =
+   have e2 : gv (c 0).1 (c 1).1 (fun k => (W k).eval (domain i)) ((c 0).2.1 + (c 0).2.2 * domain i) ((c 1).2.1 + (c 1).2.2 * domain i) =
        (W 1).eval (domain i) * gv θ.1 θ.2 B0 (pt ℓ (domain i)).1 (pt ℓ (domain i)).2 := by
      simp only [gv, B0, hW0, hW3, hW2, eval_zero]; simp [θ, ℓ, chEquiv, pt]; ring
    rw [e2] at e1
@@ -468,14 +423,12 @@ theorem exc_B (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) (c : 
    exact mul_right_cancel₀ hi e1
  set T := univ.filter fun i => pt ℓ (domain i) ∉ Zs θ.1 θ.2 B0
  have hT : d + 2 ≤ #T := by
-   have h1 : #(univ.filter fun i => pt ℓ (domain i) ∈ Zs θ.1 θ.2 B0) + #T = #(univ : Finset ι) :=
-     card_filter_add_card_filter_not _
+   have h1 : #(univ.filter fun i => pt ℓ (domain i) ∈ Zs θ.1 θ.2 B0) + #T = #(univ : Finset ι) := card_filter_add_card_filter_not _
    rw [card_univ, hn] at h1
    omega
  have hR : W 1 - X ^ (d + 1) = 0 := eq_zero_of_degree_lt_of_eval_finset_eq_zero (T.map domain) (by
      rw [card_map]
-     refine lt_of_le_of_lt ((degree_sub_le _ _).trans (max_le ((hWdeg 1).trans ?_)
-       (degree_X_pow_le _))) ?_
+     refine lt_of_le_of_lt ((degree_sub_le _ _).trans (max_le ((hWdeg 1).trans ?_) (degree_X_pow_le _))) ?_
      · exact_mod_cast (by omega : d ≤ d + 1)
      · exact_mod_cast (by omega : d + 1 < #T))
    fun y hy => by obtain ⟨i, hi, rfl⟩ := mem_map.mp hy; exact hroot i (mem_filter.mp hi).2
@@ -486,10 +439,8 @@ theorem exc_B (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) (c : 
 end PartIII
 section CountIII
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (domain : ι ↪ F)
-def Tb (θ : F × F) : Finset ((F × F) × (F × F)) :=
- univ.filter fun ℓ => 1 < #(univ.filter fun i => pt ℓ (domain i) ∈ Zs θ.1 θ.2 B0)
-theorem pt_ne (ℓ : (F × F) × (F × F)) {x y : F} (hxy : x ≠ y) (hnc : ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0)) :
-   pt ℓ x ≠ pt ℓ y := by
+def Tb (θ : F × F) : Finset ((F × F) × (F × F)) := univ.filter fun ℓ => 1 < #(univ.filter fun i => pt ℓ (domain i) ∈ Zs θ.1 θ.2 B0)
+theorem pt_ne (ℓ : (F × F) × (F × F)) {x y : F} (hxy : x ≠ y) (hnc : ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0)) : pt ℓ x ≠ pt ℓ y := by
  intro h
  simp only [pt, Prod.mk.injEq] at h
  refine hnc ⟨?_, ?_⟩
@@ -497,8 +448,7 @@ theorem pt_ne (ℓ : (F × F) × (F × F)) {x y : F} (hxy : x ≠ y) (hnc : ¬ (
    exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr hxy)
  · have : ℓ.2.2 * (x - y) = 0 := by linear_combination h.2
    exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr hxy)
-theorem Tb_hyp (θ : F × F) (hr : θ.1 + θ.2 ≠ 0) :
-   #(Tb domain θ) ≤ (Fintype.card F - 1) + (Fintype.card ι).choose 2 *
+theorem Tb_hyp (θ : F × F) (hr : θ.1 + θ.2 ≠ 0) : #(Tb domain θ) ≤ (Fintype.card F - 1) + (Fintype.card ι).choose 2 *
      ((Fintype.card F - 1) * (Fintype.card F - 1) - (Fintype.card F - 1)) := by
  set Z := Zs θ.1 θ.2 B0
  have hZ : #Z = qF - 1 := Zs_hyp (by simpa [rr, B0] using hr) (by simp [dt, B0])
@@ -521,19 +471,16 @@ theorem Tb_hyp (θ : F × F) (hr : θ.1 + θ.2 ≠ 0) :
      rcases mem_insert.mp hk with rfl | hk
      · exact hi
      · rw [mem_singleton.mp hk]; exact hj
- refine (card_le_card hsub).trans ((card_union_le _ _).trans
-   (add_le_add (card_image_le.trans hZ.le) (card_biUnion_le.trans ?_)))
+ refine (card_le_card hsub).trans ((card_union_le _ _).trans (add_le_add (card_image_le.trans hZ.le) (card_biUnion_le.trans ?_)))
  calc ∑ s ∈ powersetCard 2 univ, #(univ.filter fun ℓ : (F × F) × (F × F) =>
          ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0) ∧ ∀ i ∈ s, pt ℓ (domain i) ∈ Z)
      ≤ ∑ s ∈ powersetCard 2 (univ : Finset ι), #Z.offDiag := sum_le_sum fun s hs => by
        obtain ⟨i, j, hij, rfl⟩ := card_eq_two.mp (mem_powersetCard.mp hs).2
        refine card_line_le (domain.injective.ne hij) _ _ fun ℓ hℓ => ?_
-       simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, forall_eq_or_imp,
-         forall_eq] at hℓ
+       simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton, forall_eq_or_imp, forall_eq] at hℓ
        exact mem_offDiag.mpr ⟨hℓ.2.1, hℓ.2.2, pt_ne ℓ (domain.injective.ne hij) hℓ.1⟩
    _ = _ := by rw [sum_const, card_powersetCard, card_univ, smul_eq_mul, offDiag_card, hZ]
-theorem Tb_zero (θ : F × F) (hr : θ.1 + θ.2 = 0) :
-   #(Tb domain θ) ≤ Fintype.card F * Fintype.card F := by
+theorem Tb_zero (θ : F × F) (hr : θ.1 + θ.2 = 0) : #(Tb domain θ) ≤ Fintype.card F * Fintype.card F := by
  have hsub : Tb domain θ ⊆ univ.image fun P : F × F => ((P.1, P.2), (-P.1, -P.2)) := by
    intro ℓ hℓ
    obtain ⟨i, hi, j, hj, hij⟩ := one_lt_card.mp (mem_filter.mp hℓ).2
@@ -576,8 +523,7 @@ theorem sum_upper (g : F × F → ℕ) (S : Finset (F × F)) (hS : #S = Fintype.
  omega
 open Classical in
 theorem card_not_excB (d : ℕ) (hn : Fintype.card ι = d + 3) :
-   #{c : Fin 2 → F × F × F | ¬ ReedSolomon.IsFoldingExceptional domain d (d + 1) 2 c
-     (famB domain d)} ≤
+   #{c : Fin 2 → F × F × F | ¬ ReedSolomon.IsFoldingExceptional domain d (d + 1) 2 c (famB domain d)} ≤
      (Fintype.card F * Fintype.card F - Fintype.card F) * ((Fintype.card F - 1) +
        (Fintype.card ι).choose 2 * ((Fintype.card F - 1) * (Fintype.card F - 1) -
          (Fintype.card F - 1))) + Fintype.card F * (Fintype.card F * Fintype.card F) := by
@@ -588,13 +534,11 @@ theorem card_not_excB (d : ℕ) (hn : Fintype.card ι = d + 3) :
    exact hc (exc_B domain d hn c (by simpa [Tb] using hb))
  · rw [card_equiv chEquiv (t := univ.filter fun p : (F × F) × ((F × F) × (F × F)) =>
      p.2 ∈ Tb domain p.1) fun c => by simp, card_sigma_filter]
-   exact sum_upper _ _ card_S0 _ _ (fun θ h => Tb_hyp domain θ (by simpa using h))
-     fun θ h => Tb_zero domain θ (by simpa using h)
+   exact sum_upper _ _ card_S0 _ _ (fun θ h => Tb_hyp domain θ (by simpa using h)) fun θ h => Tb_zero domain θ (by simpa using h)
 end CountIII
 section Final
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F] {ι : Type*} [Fintype ι]
-theorem lower (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) :
-   ENNReal.ofReal (1 - ((Fintype.card F : ℝ) ^ 3 +
+theorem lower (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) : ENNReal.ofReal (1 - ((Fintype.card F : ℝ) ^ 3 +
      (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 +
      (Fintype.card F : ℝ) * ((d + 3).choose 2 : ℕ) * ((Fintype.card F : ℝ) - 1) ^ 2 *
        ((Fintype.card F : ℝ) - 2)) / (Fintype.card F : ℝ) ^ 6) ≤
@@ -605,8 +549,7 @@ theorem lower (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) :
  have htot := card_filter_add_card_filter_not (s := (univ : Finset (Fin 2 → F × F × F)))
    fun c => ReedSolomon.IsFoldingExceptional domain d (d + 1) 2 c (famB domain d)
  rw [card_univ, card_challenges] at htot
- refine le_trans (ENNReal.ofReal_le_ofReal ?_)
-   (ReedSolomon.le_foldingMcaError domain 2 d (d + 1) (famB domain d))
+ refine le_trans (ENNReal.ofReal_le_ofReal ?_) (ReedSolomon.le_foldingMcaError domain 2 d (d + 1) (famB domain d))
  have hq0 : (0 : ℝ) < (qF : ℝ) ^ 6 := by positivity
  rw [show 3 * 2 = 6 from rfl, le_div_iff₀ hq0, sub_mul, div_mul_cancel₀ _ hq0.ne', one_mul]
  rw [hn] at hnot
@@ -619,49 +562,40 @@ theorem lower (domain : ι ↪ F) (d : ℕ) (hn : Fintype.card ι = d + 3) :
 end Final
 end Bridge
 section GvLinear
-theorem gv_add (t1 t2 : F) (A B : Fin 4 → F) (p p' : F) :
-   gv t1 t2 (A + B) p p' = gv t1 t2 A p p' + gv t1 t2 B p p' := by
+theorem gv_add (t1 t2 : F) (A B : Fin 4 → F) (p p' : F) : gv t1 t2 (A + B) p p' = gv t1 t2 A p p' + gv t1 t2 B p p' := by
  unfold gv; simp only [Pi.add_apply]; ring
-theorem gv_smul (t1 t2 : F) (s : F) (A : Fin 4 → F) (p p' : F) :
-   gv t1 t2 (s • A) p p' = s * gv t1 t2 A p p' := by
+theorem gv_smul (t1 t2 : F) (s : F) (A : Fin 4 → F) (p p' : F) : gv t1 t2 (s • A) p p' = s * gv t1 t2 A p p' := by
  unfold gv; simp only [Pi.smul_apply, smul_eq_mul]; ring
 theorem gv_zero (t1 t2 : F) (p p' : F) : gv t1 t2 (0 : Fin 4 → F) p p' = 0 := by
  unfold gv; simp
-theorem natDegree_foldPolynomials_le (c : Fin 2 → F × F × F) (W : Fin (2 ^ 2) → F[X])
-   (hW : ∀ k, (W k).natDegree ≤ 1) :
+theorem natDegree_foldPolynomials_le (c : Fin 2 → F × F × F) (W : Fin (2 ^ 2) → F[X]) (hW : ∀ k, (W k).natDegree ≤ 1) :
    (ReedSolomon.foldPolynomials 2 c W).natDegree ≤ 3 := by
- have hround : ∀ (x : F × F × F) {m : ℕ} (U : Fin (2 ^ (m + 1)) → F[X]) (d : ℕ)
-     (hU : ∀ k, (U k).natDegree ≤ d) (i : Fin (2 ^ m)),
+ have hround : ∀ (x : F × F × F) {m : ℕ} (U : Fin (2 ^ (m + 1)) → F[X]) (d : ℕ) (hU : ∀ k, (U k).natDegree ≤ d) (i : Fin (2 ^ m)),
      (ReedSolomon.foldRoundPolynomials x U i).natDegree ≤ d + 1 := by
    intro x m U d hU i
    unfold ReedSolomon.foldRoundPolynomials
    refine (natDegree_add_le _ _).trans (max_le ((hU _).trans (by omega)) ?_)
    refine natDegree_mul_le.trans ?_
    have h1 := ReedSolomon.natDegree_affineMultiplier_le x.2.1 x.2.2
-   have h2 : (Fin.evens U i + C x.1 * Fin.odds U i).natDegree ≤ d :=
-     (natDegree_add_le _ _).trans (max_le (hU _)
+   have h2 : (Fin.evens U i + C x.1 * Fin.odds U i).natDegree ≤ d := (natDegree_add_le _ _).trans (max_le (hU _)
        (natDegree_mul_le.trans (by simp only [natDegree_C, zero_add]; exact hU _)))
    omega
- have hform : ReedSolomon.foldPolynomials 2 c W = ReedSolomon.foldRoundPolynomials (c 1)
-       (ReedSolomon.foldRoundPolynomials (c 0) W) 0 := by
+ have hform : ReedSolomon.foldPolynomials 2 c W = ReedSolomon.foldRoundPolynomials (c 1) (ReedSolomon.foldRoundPolynomials (c 0) W) 0 := by
    delta ReedSolomon.foldPolynomials
    simp only [ReedSolomon.foldRows_succ, ReedSolomon.foldRows_zero, Fin.tail]
    rfl
  rw [hform]
  exact hround _ _ 2 (fun k => hround _ _ 1 hW k) 0
-theorem foldPolynomials_add (c : Fin 2 → F × F × F) (W Q : Fin (2 ^ 2) → F[X]) :
-   ReedSolomon.foldPolynomials 2 c (W + Q) =
+theorem foldPolynomials_add (c : Fin 2 → F × F × F) (W Q : Fin (2 ^ 2) → F[X]) : ReedSolomon.foldPolynomials 2 c (W + Q) =
      ReedSolomon.foldPolynomials 2 c W + ReedSolomon.foldPolynomials 2 c Q := by
  delta ReedSolomon.foldPolynomials
  simp only [ReedSolomon.foldRows_succ, ReedSolomon.foldRows_zero,
    ReedSolomon.foldRoundPolynomials, Fin.evens, Fin.odds, Fin.tail, Pi.add_apply]
  ring
 theorem foldPolynomials_smul (c : Fin 2 → F × F × F) (s : F) (W : Fin (2 ^ 2) → F[X]) :
-   ReedSolomon.foldPolynomials 2 c (fun k => C s * W k) =
-     C s * ReedSolomon.foldPolynomials 2 c W := by
+   ReedSolomon.foldPolynomials 2 c (fun k => C s * W k) = C s * ReedSolomon.foldPolynomials 2 c W := by
  delta ReedSolomon.foldPolynomials
- simp only [ReedSolomon.foldRows_succ, ReedSolomon.foldRows_zero,
-   ReedSolomon.foldRoundPolynomials, Fin.evens, Fin.odds, Fin.tail]
+ simp only [ReedSolomon.foldRows_succ, ReedSolomon.foldRows_zero, ReedSolomon.foldRoundPolynomials, Fin.evens, Fin.odds, Fin.tail]
  ring
 end GvLinear
 section Invariance
@@ -684,8 +618,7 @@ theorem exc_add_codeword (domain : ι ↪ F) (c : Fin 2 → F × F × F)
  rintro f Q hQ ⟨P, hP, S, hS, hA, hno⟩
  have hfoldQ : (ReedSolomon.foldPolynomials 2 c Q).degree ≤ 3 := degree_le_of_natDegree_le
    (natDegree_foldPolynomials_le c Q fun k => natDegree_le_of_degree_le (by exact_mod_cast hQ k))
- refine ⟨P + ReedSolomon.foldPolynomials 2 c Q,
-   (degree_add_le _ _).trans (max_le hP (by exact_mod_cast hfoldQ)), S, fun i hi => ?_, hA, ?_⟩
+ refine ⟨P + ReedSolomon.foldPolynomials 2 c Q, (degree_add_le _ _).trans (max_le hP (by exact_mod_cast hfoldQ)), S, fun i hi => ?_, hA, ?_⟩
  · rw [eval_add, hS i hi, foldWords_two, foldWords_two, eval_foldPolynomials_two]; unfold gv; ring
  rintro ⟨W, hW, hfold, hloss⟩
  refine hno ⟨W - Q, fun k => (degree_sub_le _ _).trans (max_le (hW k) (hQ k)), ?_, ?_⟩
@@ -694,12 +627,9 @@ theorem exc_add_codeword (domain : ι ↪ F) (c : Fin 2 → F × F × F)
  obtain ⟨hiS, k, hk⟩ := mem_filter.mp hi
  refine mem_filter.mpr ⟨hiS, k, fun h => hk ?_⟩
  simp only [Pi.sub_apply, eval_sub] at h ⊢; linear_combination h
-theorem exc_smul (domain : ι ↪ F) (c : Fin 2 → F × F × F)
-   (f : Fin (2 ^ 2) → ι → F) {s : F} (hs : s ≠ 0) :
-   ReedSolomon.IsFoldingExceptional domain 1 2 2 c (fun k i => s * f k i) ↔
-     ReedSolomon.IsFoldingExceptional domain 1 2 2 c f := by
- suffices H : ∀ (f : Fin (2 ^ 2) → ι → F) (s : F), s ≠ 0 →
-     ReedSolomon.IsFoldingExceptional domain 1 2 2 c f →
+theorem exc_smul (domain : ι ↪ F) (c : Fin 2 → F × F × F) (f : Fin (2 ^ 2) → ι → F) {s : F} (hs : s ≠ 0) :
+   ReedSolomon.IsFoldingExceptional domain 1 2 2 c (fun k i => s * f k i) ↔ ReedSolomon.IsFoldingExceptional domain 1 2 2 c f := by
+ suffices H : ∀ (f : Fin (2 ^ 2) → ι → F) (s : F), s ≠ 0 → ReedSolomon.IsFoldingExceptional domain 1 2 2 c f →
      ReedSolomon.IsFoldingExceptional domain 1 2 2 c (fun k i => s * f k i) by
    refine ⟨fun h => ?_, H f s hs⟩
    simpa [← mul_assoc, inv_mul_cancel₀ hs] using H _ s⁻¹ (inv_ne_zero hs) h
@@ -725,22 +655,19 @@ theorem fin4_eq_or_of_ne {t i j m n : Fin 4} (hti : t ≠ i) (htj : t ≠ j)
    (hmn : m ≠ n) : t = m ∨ t = n := by
  revert t i j m n; decide
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq F]
-theorem exists_alpha_beta (domain : ι ↪ F) (e : Fin 4 ≃ ι) (f : Fin (2 ^ 2) → ι → F) :
-   ∃ u v α β : Fin 4 → F, ∀ (k : Fin 4) (j : Fin 4),
+theorem exists_alpha_beta (domain : ι ↪ F) (e : Fin 4 ≃ ι) (f : Fin (2 ^ 2) → ι → F) : ∃ u v α β : Fin 4 → F, ∀ (k : Fin 4) (j : Fin 4),
      f k (e j) = u k + v k * domain (e j) + α k * domain (e j) ^ 2 + β k * domain (e j) ^ 3 := by
  classical
  have hcard : Fintype.card ι = 4 := by
    rw [← Fintype.card_fin 4]; exact Fintype.card_congr e.symm
  set P : Fin 4 → F[X] := fun k => Lagrange.interpolate univ domain (fun i => f k i)
  have hPdeg : ∀ k, (P k).degree < 4 := fun k => by
-   have h := Lagrange.degree_interpolate_lt (s := univ) (v := domain)
-     (r := fun i => f k i) (fun a _ b _ h => domain.injective h)
+   have h := Lagrange.degree_interpolate_lt (s := univ) (v := domain) (r := fun i => f k i) (fun a _ b _ h => domain.injective h)
    rwa [card_univ, hcard] at h
  have hPeval : ∀ (k : Fin 4) (j : Fin 4), (P k).eval (domain (e j)) = f k (e j) :=
    fun k j => Lagrange.eval_interpolate_at_node (s := univ) (v := domain)
      (r := fun i => f k i) (fun a _ b _ h => domain.injective h) (mem_univ (e j))
- refine ⟨fun k => (P k).coeff 0, fun k => (P k).coeff 1, fun k => (P k).coeff 2,
-   fun k => (P k).coeff 3, fun k j => ?_⟩
+ refine ⟨fun k => (P k).coeff 0, fun k => (P k).coeff 1, fun k => (P k).coeff 2, fun k => (P k).coeff 3, fun k j => ?_⟩
  have hnat : (P k).natDegree ≤ 3 := by
    by_cases hP0 : P k = 0
    · simp [hP0]
@@ -748,120 +675,66 @@ theorem exists_alpha_beta (domain : ι ↪ F) (e : Fin 4 ≃ ι) (f : Fin (2 ^ 2
  have hev := hPeval k j
  rw [← hev, Polynomial.eval_eq_sum_range' (by omega : (P k).natDegree < 4)]
  simp [sum_range_succ]
-def pairGood (x : Fin 4 → F) (α β : Fin 4 → F) (θ : F × F)
-   (ℓ : (F × F) × (F × F)) (i j m n : Fin 4) : Prop :=
- pt ℓ (x m) ∈ Zs θ.1 θ.2 (α + (x m + x i + x j) • β) ∧
-   pt ℓ (x n) ∈ Zs θ.1 θ.2 (α + (x n + x i + x j) • β)
+def pairGood (x : Fin 4 → F) (α β : Fin 4 → F) (θ : F × F) (ℓ : (F × F) × (F × F)) (i j m n : Fin 4) : Prop :=
+ pt ℓ (x m) ∈ Zs θ.1 θ.2 (α + (x m + x i + x j) • β) ∧ pt ℓ (x n) ∈ Zs θ.1 θ.2 (α + (x n + x i + x j) • β)
 attribute [local instance] Classical.propDecidable
-noncomputable def goodUnion (x : Fin 4 → F) (α β : Fin 4 → F) (θ : F × F) :
-   Finset ((F × F) × (F × F)) :=
- Finset.univ.filter fun ℓ => ∃ i j m n : Fin 4,
-   i ≠ j ∧ i ≠ m ∧ i ≠ n ∧ j ≠ m ∧ j ≠ n ∧ m ≠ n ∧ pairGood x α β θ ℓ i j m n
-theorem not_exc_of_pairGood (domain : ι ↪ F) (e : Fin 4 ≃ ι)
-   (f : Fin (2 ^ 2) → ι → F) {u v α β : Fin 4 → F}
-   (hf : ∀ (k : Fin 4) (j : Fin 4), f k (e j) =
-     u k + v k * domain (e j) + α k * domain (e j) ^ 2 + β k * domain (e j) ^ 3)
+noncomputable def goodUnion (x : Fin 4 → F) (α β : Fin 4 → F) (θ : F × F) : Finset ((F × F) × (F × F)) :=
+ Finset.univ.filter fun ℓ => ∃ i j m n : Fin 4, i ≠ j ∧ i ≠ m ∧ i ≠ n ∧ j ≠ m ∧ j ≠ n ∧ m ≠ n ∧ pairGood x α β θ ℓ i j m n
+theorem not_exc_of_pairGood (domain : ι ↪ F) (e : Fin 4 ≃ ι) (f : Fin (2 ^ 2) → ι → F) {u v α β : Fin 4 → F}
+   (hf : ∀ (k : Fin 4) (j : Fin 4), f k (e j) = u k + v k * domain (e j) + α k * domain (e j) ^ 2 + β k * domain (e j) ^ 3)
    (c : Fin 2 → F × F × F) {i j m n : Fin 4}
    (hij : i ≠ j) (him : i ≠ m) (hin : i ≠ n) (hjm : j ≠ m) (hjn : j ≠ n) (hmn : m ≠ n)
    (hgood : pairGood (fun t => domain (e t)) α β (chEquiv c).1 (chEquiv c).2 i j m n) :
    ¬ ReedSolomon.IsFoldingExceptional domain 1 2 2 c f := by
  classical
  set x : Fin 4 → F := fun t => domain (e t) with hx
- have hxne : ∀ a b : Fin 4, a ≠ b → x a ≠ x b := fun a b h h' =>
-   h (e.injective (domain.injective h'))
- set W : Fin (2 ^ 2) → F[X] := fun k => C (f k (e i)) +
-   C ((f k (e j) - f k (e i)) / (x j - x i)) * (X - C (x i)) with hW
- have hWdeg : ∀ k, (W k).degree ≤ 1 := by
-   intro k
-   refine (degree_add_le _ _).trans (max_le (degree_C_le.trans (by norm_num)) ?_)
-   refine (degree_mul_le _ _).trans ?_
-   have h1 : (X - C (x i) : F[X]).degree ≤ 1 :=
-     (degree_sub_le _ _).trans (max_le degree_X_le (degree_C_le.trans (by norm_num)))
-   calc (C ((f k (e j) - f k (e i)) / (x j - x i))).degree +
-         (X - C (x i)).degree ≤ 0 + 1 := add_le_add degree_C_le h1
-     _ = 1 := by simp
- have hWeval : ∀ (k : Fin 4) (t : Fin 4), (W k).eval (x t) =
-     f k (e i) + (f k (e j) - f k (e i)) / (x j - x i) * (x t - x i) := by
-   intro k t; simp [hW]
- have hWij : ∀ (k : Fin 4) (t : Fin 4), t = i ∨ t = j → (W k).eval (x t) = f k (e t) := by
-   intro k t ht
-   have hji : j ≠ i := Ne.symm hij
-   rw [hWeval]
-   rcases ht with rfl | rfl
+ have hxne : ∀ a b : Fin 4, a ≠ b → x a - x b ≠ 0 := fun a b h h' =>
+   h (e.injective (domain.injective (sub_eq_zero.1 h')))
+ set W : Fin (2 ^ 2) → F[X] := fun k => C ((f k (e j) - f k (e i)) / (x j - x i)) * X +
+   C (f k (e i) - (f k (e j) - f k (e i)) / (x j - x i) * x i)
+ have hWeval : ∀ k t, (W k).eval (x t) = f k (e i) + (f k (e j) - f k (e i)) / (x j - x i) * (x t - x i) := fun k t => by simp [W]; ring
+ have hWij : ∀ k t, t = i ∨ t = j → (W k).eval (x t) = f k (e t) := by
+   rintro k t (rfl | rfl) <;> rw [hWeval]
    · simp
-   · rw [div_mul_cancel₀ _ (sub_ne_zero.mpr (hxne t i hji))]
-     simp
- have herr : ∀ (k : Fin 4) (t : Fin 4), f k (e t) - (W k).eval (x t) =
-       (x t - x i) * (x t - x j) * (α k + (x t + x i + x j) * β k) := by
-   intro k t
-   rw [hWeval, hf k t, hf k i, hf k j]
-   field_simp [sub_ne_zero.mpr (hxne j i (Ne.symm hij))]
-   ring
+   · rw [div_mul_cancel₀ _ (hxne _ _ hij.symm)]; simp
+ have hmn' : ∀ t, ¬ (t = i ∨ t = j) → t = m ∨ t = n := fun t ht => by
+   push Not at ht; exact fin4_eq_or_of_ne ht.1 ht.2 hij him hin hjm hjn hmn
  rintro ⟨P, hP, S, hS, hA, hno⟩
- have hcard : Fintype.card ι = 4 := by
-   rw [← Fintype.card_fin 4]; exact Fintype.card_congr e.symm
- have hSu : S = univ := eq_univ_of_card S (by
-   have h1 := card_le_univ S; omega)
- subst hSu
- refine hno ⟨W, hWdeg, ?_, ?_⟩
- · refine Polynomial.eq_of_degree_sub_lt_of_eval_finset_eq (univ.map domain) ?_ ?_
+ have hcard : Fintype.card ι = 4 := by rw [← Fintype.card_fin 4]; exact Fintype.card_congr e.symm
+ obtain rfl : S = univ := eq_univ_of_card S (by have := card_le_univ S; omega)
+ refine hno ⟨W, fun k => degree_linear_le, ?_, ?_⟩
+ · refine Polynomial.eq_of_degree_sub_lt_of_eval_finset_eq (univ.map domain) ?_ fun y hy => ?_
    · rw [card_map, card_univ, hcard]
-     refine lt_of_le_of_lt (degree_sub_le _ _) (max_lt ?_ ?_)
-     · exact lt_of_le_of_lt (degree_le_of_natDegree_le (natDegree_foldPolynomials_le c W
-           (fun k => natDegree_le_of_degree_le (by exact_mod_cast hWdeg k))))
-         (by exact_mod_cast (by norm_num : 3 < 4))
-     · exact lt_of_le_of_lt hP (by exact_mod_cast (by norm_num : 1 + 2 < 4))
-   · intro y hy
-     obtain ⟨i', -, rfl⟩ := mem_map.mp hy
-     obtain ⟨t, rfl⟩ := e.surjective i'
-     rw [hS (e t) (mem_univ _), foldWords_eq, eval_foldPolynomials_two]
-     have hdiff : gv (chEquiv c).1.1 (chEquiv c).1.2 (fun k => f k (e t))
-           (pt (chEquiv c).2 (x t)).1 (pt (chEquiv c).2 (x t)).2 -
-         gv (chEquiv c).1.1 (chEquiv c).1.2 (fun k => (W k).eval (x t))
-           (pt (chEquiv c).2 (x t)).1 (pt (chEquiv c).2 (x t)).2 = 0 := by
-       rw [← gv_sub]
-       by_cases ht : t = i ∨ t = j
-       · convert gv_zero (chEquiv c).1.1 (chEquiv c).1.2
-             (pt (chEquiv c).2 (x t)).1 (pt (chEquiv c).2 (x t)).2 using 2
-         funext k
-         simp [hWij k t ht]
-       · push Not at ht
-         have ht' : t = m ∨ t = n := fin4_eq_or_of_ne ht.1 ht.2 hij him hin hjm hjn hmn
-         have htab : (fun k => f k (e t)) - (fun k => (W k).eval (x t)) =
-             ((x t - x i) * (x t - x j)) • (α + (x t + x i + x j) • β) := by
-           funext k
-           simp only [Pi.sub_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
-           rw [herr k t]
-         have hgv : gv (chEquiv c).1.1 (chEquiv c).1.2
-               ((fun k => f k (e t)) - (fun k => (W k).eval (x t)))
-               (pt (chEquiv c).2 (x t)).1 (pt (chEquiv c).2 (x t)).2 =
-             ((x t - x i) * (x t - x j)) * gv (chEquiv c).1.1 (chEquiv c).1.2
-               (α + (x t + x i + x j) • β)
-               (pt (chEquiv c).2 (x t)).1 (pt (chEquiv c).2 (x t)).2 := by
-           rw [htab, gv_smul]
-         refine hgv.trans ?_
-         rcases ht' with rfl | rfl
-         · simp [mem_Zs.mp hgood.1]
-         · simp [mem_Zs.mp hgood.2]
-     exact (sub_eq_zero.mp hdiff).symm
- · refine (card_le_card (t := {e m, e n}) fun i' hi' => ?_).trans ?_
-   · obtain ⟨-, k, hk⟩ := mem_filter.mp hi'
-     obtain ⟨t, rfl⟩ := e.surjective i'
-     by_cases ht : t = i ∨ t = j
-     · exact absurd (hWij k t ht) hk
-     · push Not at ht
-       have ht' : t = m ∨ t = n := fin4_eq_or_of_ne ht.1 ht.2 hij him hin hjm hjn hmn
-       rcases ht' with rfl | rfl <;> simp
-   · rw [card_pair (fun h => hmn (e.injective h))]
+     refine lt_of_le_of_lt (degree_sub_le _ _) (max_lt ?_ (lt_of_le_of_lt hP (by norm_num)))
+     exact lt_of_le_of_lt (degree_le_of_natDegree_le (natDegree_foldPolynomials_le c W
+       fun k => natDegree_le_of_degree_le (degree_linear_le.trans (by norm_num)))) (by norm_num)
+   obtain ⟨i', -, rfl⟩ := mem_map.mp hy
+   obtain ⟨t, rfl⟩ := e.surjective i'
+   rw [hS (e t) (mem_univ _), foldWords_eq, eval_foldPolynomials_two]
+   change gv (chEquiv c).1.1 (chEquiv c).1.2 (fun k => (W k).eval (x t)) (pt (chEquiv c).2 (x t)).1 (pt (chEquiv c).2 (x t)).2 = _
+   rw [← sub_eq_zero, ← gv_sub]
+   by_cases ht : t = i ∨ t = j
+   · convert gv_zero (chEquiv c).1.1 (chEquiv c).1.2 _ _ using 2
+     funext k; simp [hWij k t ht]
+   have h : pt (chEquiv c).2 (x t) ∈ Zs (chEquiv c).1.1 (chEquiv c).1.2 (α + (x t + x i + x j) • β) := by
+     rcases hmn' t ht with rfl | rfl; exacts [hgood.1, hgood.2]
+   erw [show ((fun k => (W k).eval (x t)) - fun k => f k (e t) : Fin 4 → F) =
+     ((x i - x t) * (x t - x j)) • (α + (x t + x i + x j) • β) from funext fun k => by
+       simp only [Pi.sub_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul, hWeval, hf]
+       field_simp [hxne j i hij.symm]; ring, gv_smul, mem_Zs.1 h, mul_zero]
+ refine (card_le_card (t := {e m, e n}) fun i' hi' => ?_).trans (card_le_two)
+ obtain ⟨-, k, hk⟩ := mem_filter.mp hi'
+ obtain ⟨t, rfl⟩ := e.surjective i'
+ by_cases ht : t = i ∨ t = j
+ · exact absurd (hWij k t ht) hk
+ rcases hmn' t ht with rfl | rfl <;> simp
 end Normalise
 section Sandwich
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq F] [Fintype F]
 def Gq (q : ℕ) : ℕ := q ^ 3 + q * (q - 1) ^ 2 + 6 * q * (q - 1) ^ 2 * (q - 2)
 attribute [local instance] Classical.propDecidable in
-theorem card_exc_add_good_le (domain : ι ↪ F) (e : Fin 4 ≃ ι)
-   (f : Fin (2 ^ 2) → ι → F) {u v α β : Fin 4 → F}
-   (hf : ∀ (k : Fin 4) (j : Fin 4), f k (e j) =
-     u k + v k * domain (e j) + α k * domain (e j) ^ 2 + β k * domain (e j) ^ 3) :
+theorem card_exc_add_good_le (domain : ι ↪ F) (e : Fin 4 ≃ ι) (f : Fin (2 ^ 2) → ι → F) {u v α β : Fin 4 → F}
+   (hf : ∀ (k : Fin 4) (j : Fin 4), f k (e j) = u k + v k * domain (e j) + α k * domain (e j) ^ 2 + β k * domain (e j) ^ 3) :
    #{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} +
      ∑ θ : F × F, #(goodUnion (fun t => domain (e t)) α β θ) ≤ Fintype.card F ^ 6 := by
  classical
@@ -870,8 +743,7 @@ theorem card_exc_add_good_le (domain : ι ↪ F) (e : Fin 4 ≃ ι)
        (chEquiv c).2 ∈ T (chEquiv c).1) = ∑ θ, #(T θ) := by
    rw [← card_sigma_filter]
    exact card_equiv chEquiv fun c => by simp
- have hdisj : #{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} +
-     #(univ.filter fun c : Fin 2 → F × F × F =>
+ have hdisj : #{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} + #(univ.filter fun c : Fin 2 → F × F × F =>
        (chEquiv c).2 ∈ T (chEquiv c).1) ≤ qF ^ 6 := by
    rw [← card_union_of_disjoint (disjoint_filter.mpr fun c _ h h' => ?_), ← card_challenges]
    · exact card_le_univ _
@@ -881,14 +753,12 @@ theorem card_exc_add_good_le (domain : ι ↪ F) (e : Fin 4 ≃ ι)
      exact not_exc_of_pairGood domain e f hf c hij him hin hjm hjn hmn hpair h
  rwa [hgood] at hdisj
 theorem upper_of_good_count (domain : ι ↪ F) (hn : Fintype.card ι = 4) (hq : 4 ≤ Fintype.card F)
-   (hgood : ∀ (e : Fin 4 ≃ ι) (f : Fin (2 ^ 2) → ι → F) (u v α β : Fin 4 → F),
-     (∀ (k : Fin 4) (j : Fin 4), f k (e j) =
+   (hgood : ∀ (e : Fin 4 ≃ ι) (f : Fin (2 ^ 2) → ι → F) (u v α β : Fin 4 → F), (∀ (k : Fin 4) (j : Fin 4), f k (e j) =
        u k + v k * domain (e j) + α k * domain (e j) ^ 2 + β k * domain (e j) ^ 3) →
      Gq (Fintype.card F) ≤ ∑ θ : F × F, #(goodUnion (fun t => domain (e t)) α β θ)) :
    ReedSolomon.foldingMcaError domain 2 1 2 ≤ ENNReal.ofReal (((Fintype.card F : ℝ) ^ 6 -
        ((Fintype.card F : ℝ) ^ 3 + (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 +
-         6 * (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 *
-           ((Fintype.card F : ℝ) - 2))) / (Fintype.card F : ℝ) ^ 6) := by
+         6 * (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 * ((Fintype.card F : ℝ) - 2))) / (Fintype.card F : ℝ) ^ 6) := by
  classical
  unfold ReedSolomon.foldingMcaError
  refine iSup_le fun f => ENNReal.ofReal_le_ofReal ?_
@@ -897,35 +767,26 @@ theorem upper_of_good_count (domain : ι ↪ F) (hn : Fintype.card ι = 4) (hq :
  have hg := hgood _ f u v α β hf
  have hq0 : (0 : ℝ) < (qF : ℝ) ^ 6 := by positivity
  rw [show 3 * 2 = 6 from rfl, div_le_div_iff_of_pos_right hq0]
- have h1 : (#{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} : ℝ) ≤
-     (qF : ℝ) ^ 6 - Gq (qF) := by
-   have h2 : (#{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} : ℝ) +
-       Gq (qF) ≤ (qF : ℝ) ^ 6 := by
+ have h1 : (#{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} : ℝ) ≤ (qF : ℝ) ^ 6 - Gq (qF) := by
+   have h2 : (#{c : Fin 2 → F × F × F | ReedSolomon.IsFoldingExceptional domain 1 2 2 c f} : ℝ) + Gq (qF) ≤ (qF : ℝ) ^ 6 := by
      exact_mod_cast le_trans (Nat.add_le_add_left hg _) hcount
    linarith
  refine h1.trans_eq ?_
  unfold Gq
- push_cast [Nat.cast_sub (by omega : 1 ≤ qF),
-   Nat.cast_sub (by omega : 2 ≤ qF)]
+ push_cast [Nat.cast_sub (by omega : 1 ≤ qF), Nat.cast_sub (by omega : 2 ≤ qF)]
  ring
 end Sandwich
-theorem result_of_interfaces
-   (hdep : ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (x : Fin 4 → F),
+theorem result_of_interfaces (hdep : ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (x : Fin 4 → F),
      Function.Injective x → 4 ≤ Fintype.card F →
-     ∀ α β : Fin 4 → F, (∃ (E : Fin 4 → F) (a b : F), E ≠ 0 ∧ α = a • E ∧ β = b • E) ∨
-       (α = 0 ∧ β = 0) →
+     ∀ α β : Fin 4 → F, (∃ (E : Fin 4 → F) (a b : F), E ≠ 0 ∧ α = a • E ∧ β = b • E) ∨ (α = 0 ∧ β = 0) →
      Gq (Fintype.card F) ≤ ∑ θ : F × F, #(goodUnion x α β θ))
-   (h4 : ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (x : Fin 4 → F),
-     Function.Injective x → 4 ≤ Fintype.card F →
-     ∀ α β : Fin 4 → F, ¬ ((∃ (E : Fin 4 → F) (a b : F), E ≠ 0 ∧ α = a • E ∧ β = b • E) ∨
-       (α = 0 ∧ β = 0)) →
+   (h4 : ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (x : Fin 4 → F), Function.Injective x → 4 ≤ Fintype.card F →
+     ∀ α β : Fin 4 → F, ¬ ((∃ (E : Fin 4 → F) (a b : F), E ≠ 0 ∧ α = a • E ∧ β = b • E) ∨ (α = 0 ∧ β = 0)) →
      Gq (Fintype.card F) ≤ ∑ θ : F × F, #(goodUnion x α β θ)) :
-   ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (ι : Type) [Fintype ι]
-     (domain : ι ↪ F), Fintype.card ι = 4 → 4 ≤ Fintype.card F →
+   ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (ι : Type) [Fintype ι] (domain : ι ↪ F), Fintype.card ι = 4 → 4 ≤ Fintype.card F →
      ReedSolomon.foldingMcaError domain 2 1 2 = ENNReal.ofReal (((Fintype.card F : ℝ) ^ 6 -
          ((Fintype.card F : ℝ) ^ 3 + (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 +
-           6 * (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 *
-             ((Fintype.card F : ℝ) - 2))) / (Fintype.card F : ℝ) ^ 6) := by
+           6 * (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 * ((Fintype.card F : ℝ) - 2))) / (Fintype.card F : ℝ) ^ 6) := by
  intro F _ _ _ ι _ domain hn hq
  classical
  refine le_antisymm (upper_of_good_count domain hn hq fun e f u v α β _ => ?_) ?_
@@ -953,19 +814,14 @@ theorem emp_e3 {t1 t2 : F} {E : Fin 4 → F} (h : Emp t1 t2 E) (e3 : E 3 = 0) : 
 section Dependent
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
 variable {x : Fin 4 → F} {E : Fin 4 → F} {θ : F × F}
-def PairEv (Z : Finset (F × F)) (a b : F) : Finset ((F × F) × (F × F)) :=
- univ.filter fun ℓ => pt ℓ a ∈ Z ∧ pt ℓ b ∈ Z
-def constLines (Z : Finset (F × F)) : Finset ((F × F) × (F × F)) :=
- Z.image fun P => ((P.1, 0), (P.2, 0))
-def TripleEv (Z : Finset (F × F)) (a b c : F) : Finset ((F × F) × (F × F)) :=
- univ.filter fun ℓ => pt ℓ a ∈ Z ∧ pt ℓ b ∈ Z ∧ pt ℓ c ∈ Z
+def PairEv (Z : Finset (F × F)) (a b : F) : Finset ((F × F) × (F × F)) := univ.filter fun ℓ => pt ℓ a ∈ Z ∧ pt ℓ b ∈ Z
+def constLines (Z : Finset (F × F)) : Finset ((F × F) × (F × F)) := Z.image fun P => ((P.1, 0), (P.2, 0))
+def TripleEv (Z : Finset (F × F)) (a b c : F) : Finset ((F × F) × (F × F)) := univ.filter fun ℓ => pt ℓ a ∈ Z ∧ pt ℓ b ∈ Z ∧ pt ℓ c ∈ Z
 def pairs4 : Finset (Fin 4 × Fin 4) := univ.filter fun p => p.1 < p.2
-def Good (x : Fin 4 → F) (E : Fin 4 → F) (θ : F × F) : Finset ((F × F) × (F × F)) :=
- univ.filter fun ℓ =>
+def Good (x : Fin 4 → F) (E : Fin 4 → F) (θ : F × F) : Finset ((F × F) × (F × F)) := univ.filter fun ℓ =>
    2 ≤ #(univ.filter fun i : Fin 4 => pt ℓ (x i) ∈ Zs θ.1 θ.2 E)
 theorem card_pairs4 : #pairs4 = 6 := by decide
-theorem card_pairEv {Z : Finset (F × F)} {a b : F} (h : a ≠ b) : #(PairEv Z a b) = #Z * #Z :=
- card_line_prod h Z Z
+theorem card_pairEv {Z : Finset (F × F)} {a b : F} (h : a ≠ b) : #(PairEv Z a b) = #Z * #Z := card_line_prod h Z Z
 theorem card_constLines {Z : Finset (F × F)} : #(constLines Z) = #Z := by
  refine card_image_of_injective _ fun P Q h => ?_
  have h1 := congrArg (fun ℓ : (F × F) × (F × F) => ℓ.1.1) h
@@ -979,13 +835,11 @@ theorem constLines_subset_pairEv {Z : Finset (F × F)} {a b : F} : constLines Z 
  refine mem_filter.mpr ⟨mem_univ _, ?_⟩
  simp only [pt, zero_mul, add_zero]
  exact ⟨hP, hP⟩
-theorem pairEv_subset_good (hx : Function.Injective x) {i j : Fin 4} (hij : i ≠ j) :
-   PairEv (Zs θ.1 θ.2 E) (x i) (x j) ⊆ Good x E θ := by
+theorem pairEv_subset_good (hx : Function.Injective x) {i j : Fin 4} (hij : i ≠ j) : PairEv (Zs θ.1 θ.2 E) (x i) (x j) ⊆ Good x E θ := by
  intro ℓ hℓ
  simp only [PairEv, mem_filter, mem_univ, true_and] at hℓ
  refine mem_filter.mpr ⟨mem_univ _, ?_⟩
- have hsub : ({i, j} : Finset (Fin 4)) ⊆
-     univ.filter (fun k : Fin 4 => pt ℓ (x k) ∈ Zs θ.1 θ.2 E) := by
+ have hsub : ({i, j} : Finset (Fin 4)) ⊆ univ.filter (fun k : Fin 4 => pt ℓ (x k) ∈ Zs θ.1 θ.2 E) := by
    intro k hk
    simp only [mem_insert, mem_singleton] at hk
    rcases hk with rfl | rfl
@@ -993,8 +847,7 @@ theorem pairEv_subset_good (hx : Function.Injective x) {i j : Fin 4} (hij : i �
    · exact mem_filter.mpr ⟨mem_univ _, hℓ.2⟩
  have hcard := card_le_card hsub
  rwa [card_pair hij] at hcard
-theorem good_eq_biUnion (hx : Function.Injective x) : Good x E θ = pairs4.biUnion
-     (fun p => PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2)) := by
+theorem good_eq_biUnion (hx : Function.Injective x) : Good x E θ = pairs4.biUnion (fun p => PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2)) := by
  ext ℓ
  constructor
  · intro hℓ
@@ -1012,8 +865,7 @@ theorem good_eq_biUnion (hx : Function.Injective x) : Good x E θ = pairs4.biUni
    have hp_lt : p.1 < p.2 := by
      simpa only [pairs4, mem_filter, mem_univ, true_and] using hp
    exact pairEv_subset_good hx (ne_of_lt hp_lt) hℓp
-theorem card_biUnion_common {ι α : Type*} [DecidableEq α] {s : Finset ι}
-   {A : ι → Finset α} {C : Finset α} (hs : s.Nonempty)
+theorem card_biUnion_common {ι α : Type*} [DecidableEq α] {s : Finset ι} {A : ι → Finset α} {C : Finset α} (hs : s.Nonempty)
    (hC : ∀ i ∈ s, C ⊆ A i)
    (hinter : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → A i ∩ A j = C) :
    #(s.biUnion A) = #C + ∑ i ∈ s, (#(A i) - #C) := by
@@ -1055,21 +907,17 @@ theorem eq_const_of_pt_eq {ℓ : (F × F) × (F × F)} {a b : F} (hab : a ≠ b)
    have h' : b2 * (a - b) = 0 := by linear_combination h.2
    exact (mul_eq_zero.mp h').resolve_right (sub_ne_zero.mpr hab)
  exact ⟨⟨by rw [hb1]; ring, hb1⟩, by rw [hb2]; ring, hb2⟩
-theorem const_of_three_hits (hx : Function.Injective x)
-   (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E ≠ 0) {ℓ : (F × F) × (F × F)}
+theorem const_of_three_hits (hx : Function.Injective x) (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E ≠ 0) {ℓ : (F × F) × (F × F)}
    (h : 3 ≤ #(univ.filter fun i : Fin 4 => pt ℓ (x i) ∈ Zs θ.1 θ.2 E)) :
    ℓ ∈ constLines (Zs θ.1 θ.2 E) := by
- obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ := two_lt_card.mp (by omega : 2 < #(univ.filter
-     fun i : Fin 4 => pt ℓ (x i) ∈ Zs θ.1 θ.2 E))
+ obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ := two_lt_card.mp (by omega : 2 < #(univ.filter fun i : Fin 4 => pt ℓ (x i) ∈ Zs θ.1 θ.2 E))
  simp only [mem_filter, mem_univ, true_and] at ha hb hc
  obtain ⟨h1, -⟩ := rigid_Zs hr hd (hx.ne hab) (hx.ne hac) (hx.ne hbc) ℓ ha hb hc
  refine mem_image.mpr ⟨pt ℓ (x a), ha, ?_⟩
  exact (eq_const_of_pt_eq (hx.ne hab) h1).symm
-theorem inter_pairEv_eq_const (hx : Function.Injective x)
-   (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E ≠ 0) {p q : Fin 4 × Fin 4}
+theorem inter_pairEv_eq_const (hx : Function.Injective x) (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E ≠ 0) {p q : Fin 4 × Fin 4}
    (hp : p ∈ pairs4) (hq : q ∈ pairs4) (hpq : p ≠ q) :
-   PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2) ∩ PairEv (Zs θ.1 θ.2 E) (x q.1) (x q.2)
-     = constLines (Zs θ.1 θ.2 E) := by
+   PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2) ∩ PairEv (Zs θ.1 θ.2 E) (x q.1) (x q.2) = constLines (Zs θ.1 θ.2 E) := by
  have hp_lt : p.1 < p.2 := by
    simpa only [pairs4, mem_filter, mem_univ, true_and] using hp
  have hq_lt : q.1 < q.2 := by
@@ -1092,8 +940,7 @@ theorem inter_pairEv_eq_const (hx : Function.Injective x)
      rcases hthird with h | h <;> simp only [mem_insert, mem_singleton, not_or] at h
      · exact ⟨q.1, hℓq.1, h.1, h.2⟩
      · exact ⟨q.2, hℓq.2, h.1, h.2⟩
-   have hsub : ({p.1, p.2, r} : Finset (Fin 4)) ⊆
-       univ.filter (fun i : Fin 4 => pt ℓ (x i) ∈ Zs θ.1 θ.2 E) := by
+   have hsub : ({p.1, p.2, r} : Finset (Fin 4)) ⊆ univ.filter (fun i : Fin 4 => pt ℓ (x i) ∈ Zs θ.1 θ.2 E) := by
      intro i hi
      simp only [mem_insert, mem_singleton] at hi
      rcases hi with rfl | rfl | rfl
@@ -1101,24 +948,20 @@ theorem inter_pairEv_eq_const (hx : Function.Injective x)
      · exact mem_filter.mpr ⟨mem_univ _, hℓp.2⟩
      · exact mem_filter.mpr ⟨mem_univ _, hr_hit⟩
    have hcard : #({p.1, p.2, r} : Finset (Fin 4)) = 3 := by
-     rw [card_insert_of_notMem (by simp [ne_of_lt hp_lt, hr1.symm]),
-       card_insert_of_notMem (by simp [hr2.symm]), card_singleton]
+     rw [card_insert_of_notMem (by simp [ne_of_lt hp_lt, hr1.symm]), card_insert_of_notMem (by simp [hr2.symm]), card_singleton]
    have := card_le_card hsub
    omega
  · intro ℓ hℓ
    exact mem_inter.mpr ⟨constLines_subset_pairEv hℓ, constLines_subset_pairEv hℓ⟩
-theorem good_card_hyp (hx : Function.Injective x) (hq : 4 ≤ Fintype.card F)
-   (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E ≠ 0) :
+theorem good_card_hyp (hx : Function.Injective x) (hq : 4 ≤ Fintype.card F) (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E ≠ 0) :
    #(Good x E θ) = 6 * (Fintype.card F - 1) ^ 2 - 5 * (Fintype.card F - 1) := by
  have hZ : #(Zs θ.1 θ.2 E) = qF - 1 := Zs_hyp hr hd
- rw [good_eq_biUnion hx, card_biUnion_common (s := pairs4)
-     (A := fun p => PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2))
+ rw [good_eq_biUnion hx, card_biUnion_common (s := pairs4) (A := fun p => PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2))
      (C := constLines (Zs θ.1 θ.2 E))
      ⟨(0, 1), mem_filter.mpr ⟨mem_univ _, by decide⟩⟩
      (fun p _ => constLines_subset_pairEv)
      (fun p hp q hq hpq => inter_pairEv_eq_const hx hr hd hp hq hpq)]
- have hsum : (∑ p ∈ pairs4, (#(PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2)) -
-         #(constLines (Zs θ.1 θ.2 E))))
+ have hsum : (∑ p ∈ pairs4, (#(PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2)) - #(constLines (Zs θ.1 θ.2 E))))
      = 6 * ((qF - 1) * (qF - 1) - (qF - 1)) := by
    calc (∑ p ∈ pairs4, (#(PairEv (Zs θ.1 θ.2 E) (x p.1) (x p.2)) - #(constLines (Zs θ.1 θ.2 E))))
        = ∑ _p ∈ pairs4, ((qF - 1) * (qF - 1) - (qF - 1)) := by
@@ -1131,8 +974,7 @@ theorem good_card_hyp (hx : Function.Injective x) (hq : 4 ≤ Fintype.card F)
  rw [hsum, card_constLines, hZ, pow_two]
  have hle : qF - 1 ≤ (qF - 1) * (qF - 1) := Nat.le_mul_self _
  omega
-theorem mem_Zs_of_two_of_rr_zero {t1 t2 : F} {ℓ : (F × F) × (F × F)}
-   {a b c : F} (hr : rr t1 t2 E = 0) (hab : a ≠ b)
+theorem mem_Zs_of_two_of_rr_zero {t1 t2 : F} {ℓ : (F × F) × (F × F)} {a b c : F} (hr : rr t1 t2 E = 0) (hab : a ≠ b)
    (ha : pt ℓ a ∈ Zs t1 t2 E) (hb : pt ℓ b ∈ Zs t1 t2 E) :
    pt ℓ c ∈ Zs t1 t2 E := by
  simp only [Zs, mem_Q, pt, hr, zero_mul, add_zero] at ha hb ⊢
@@ -1143,33 +985,28 @@ theorem mem_Zs_of_two_of_rr_zero {t1 t2 : F} {ℓ : (F × F) × (F × F)}
      ((E 2 + t1 * E 3) * ℓ.1.2 + (E 1 + t2 * E 3) * ℓ.2.2) * b = 0 := by
    linear_combination hb
  have hB : (E 2 + t1 * E 3) * ℓ.1.2 + (E 1 + t2 * E 3) * ℓ.2.2 = 0 := by
-   have h' : ((E 2 + t1 * E 3) * ℓ.1.2 + (E 1 + t2 * E 3) * ℓ.2.2) *
-       (a - b) = 0 := by linear_combination ha' - hb'
+   have h' : ((E 2 + t1 * E 3) * ℓ.1.2 + (E 1 + t2 * E 3) * ℓ.2.2) * (a - b) = 0 := by linear_combination ha' - hb'
    exact (mul_eq_zero.mp h').resolve_right (sub_ne_zero.mpr hab)
  have hK : E 3 + (E 2 + t1 * E 3) * ℓ.1.1 + (E 1 + t2 * E 3) * ℓ.2.1 = 0 := by
    linear_combination ha' - a * hB
  linear_combination hK + c * hB
-theorem good_eq_pairEv_of_rr_zero (hx : Function.Injective x) (hr : rr θ.1 θ.2 E = 0) :
-   Good x E θ = PairEv (Zs θ.1 θ.2 E) (x 0) (x 1) := by
+theorem good_eq_pairEv_of_rr_zero (hx : Function.Injective x) (hr : rr θ.1 θ.2 E = 0) : Good x E θ = PairEv (Zs θ.1 θ.2 E) (x 0) (x 1) := by
  ext ℓ
  constructor
  · intro hℓ
    obtain ⟨i, hi, j, hj, hij⟩ := one_lt_card.mp (mem_filter.mp hℓ).2
    simp only [mem_filter, mem_univ, true_and] at hi hj
    simp only [PairEv, mem_filter, mem_univ, true_and]
-   exact ⟨mem_Zs_of_two_of_rr_zero hr (hx.ne hij) hi hj,
-     mem_Zs_of_two_of_rr_zero hr (hx.ne hij) hi hj⟩
+   exact ⟨mem_Zs_of_two_of_rr_zero hr (hx.ne hij) hi hj, mem_Zs_of_two_of_rr_zero hr (hx.ne hij) hi hj⟩
  · intro hℓ
    exact pairEv_subset_good hx (by decide : (0 : Fin 4) ≠ 1) hℓ
-theorem good_card_rr_zero_of_nonemp (hx : Function.Injective x)
-   (hr : rr θ.1 θ.2 E = 0) (hEmp : ¬ Emp θ.1 θ.2 E) :
+theorem good_card_rr_zero_of_nonemp (hx : Function.Injective x) (hr : rr θ.1 θ.2 E = 0) (hEmp : ¬ Emp θ.1 θ.2 E) :
    #(Good x E θ) = Fintype.card F * Fintype.card F := by
  have hmn : E 2 + θ.1 * E 3 ≠ 0 ∨ E 1 + θ.2 * E 3 ≠ 0 := by
    by_contra h
    push_neg at h
    exact hEmp ⟨h.1, h.2, hr⟩
- rw [good_eq_pairEv_of_rr_zero hx hr,
-   card_pairEv (hx.ne (by decide : (0 : Fin 4) ≠ 1)), Zs_line hr hmn]
+ rw [good_eq_pairEv_of_rr_zero hx hr, card_pairEv (hx.ne (by decide : (0 : Fin 4) ≠ 1)), Zs_line hr hmn]
 theorem good_card_emp (hE : E ≠ 0) (hEmp : Emp θ.1 θ.2 E) : #(Good x E θ) = 0 := by
  have hZ : Zs θ.1 θ.2 E = ∅ := by
    ext P
@@ -1184,22 +1021,19 @@ theorem good_card_rr_zero_cases (hx : Function.Injective x) (hE : E ≠ 0) (hr :
  by_cases hEmp : Emp θ.1 θ.2 E
  · exact Or.inr (good_card_emp hE hEmp)
  · exact Or.inl (good_card_rr_zero_of_nonemp hx hr hEmp)
-theorem Zs_eq_pair_union (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E = 0) :
-   ∃ u v : F, Zs θ.1 θ.2 E = (univ ×ˢ {v}) ∪ ({u} ×ˢ univ) := by
+theorem Zs_eq_pair_union (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E = 0) : ∃ u v : F, Zs θ.1 θ.2 E = (univ ×ˢ {v}) ∪ ({u} ×ˢ univ) := by
  refine ⟨-(E 1 + θ.2 * E 3) / rr θ.1 θ.2 E, -(E 2 + θ.1 * E 3) / rr θ.1 θ.2 E, ?_⟩
  have hdt : E 3 * rr θ.1 θ.2 E - (E 2 + θ.1 * E 3) * (E 1 + θ.2 * E 3) = 0 := by
    have h := dt_eq θ.1 θ.2 E
    rwa [hd] at h
  ext ⟨p, p'⟩
  simp only [Zs, mem_Q, mem_union, mem_product, mem_univ, mem_singleton, true_and, and_true]
- have key : (rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3)) * (rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3))
-     = rr θ.1 θ.2 E * (E 3 + (E 2 + θ.1 * E 3) * p +
+ have key : (rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3)) * (rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3)) = rr θ.1 θ.2 E * (E 3 + (E 2 + θ.1 * E 3) * p +
          (E 1 + θ.2 * E 3) * p' + rr θ.1 θ.2 E * p * p') := by
    linear_combination -hdt
  constructor
  · intro h
-   have h0 : (rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3)) *
-       (rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3)) = 0 := by
+   have h0 : (rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3)) * (rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3)) = 0 := by
      rw [key, h, mul_zero]
    rcases mul_eq_zero.mp h0 with h1 | h1
    · right
@@ -1208,25 +1042,21 @@ theorem Zs_eq_pair_union (hr : rr θ.1 θ.2 E ≠ 0) (hd : dt E = 0) :
    · left
      rw [eq_div_iff hr]
      linear_combination h1
- · have hcancel : ∀ y : F, rr θ.1 θ.2 E * (y / rr θ.1 θ.2 E) = y :=
-     fun y => by rw [mul_comm, div_mul_cancel₀ _ hr]
+ · have hcancel : ∀ y : F, rr θ.1 θ.2 E * (y / rr θ.1 θ.2 E) = y := fun y => by rw [mul_comm, div_mul_cancel₀ _ hr]
    rintro (h | h)
    · have h1 : rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3) = 0 := by
        rw [h, hcancel]; ring
-     have h0 : (rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3)) *
-         (rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3)) = 0 := by
+     have h0 : (rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3)) * (rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3)) = 0 := by
        rw [h1, mul_zero]
      rw [key] at h0
      exact (mul_eq_zero.mp h0).resolve_left hr
    · have h1 : rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3) = 0 := by
        rw [h, hcancel]; ring
-     have h0 : (rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3)) *
-         (rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3)) = 0 := by
+     have h0 : (rr θ.1 θ.2 E * p + (E 1 + θ.2 * E 3)) * (rr θ.1 θ.2 E * p' + (E 2 + θ.1 * E 3)) = 0 := by
        rw [h1, zero_mul]
      rw [key] at h0
      exact (mul_eq_zero.mp h0).resolve_left hr
-theorem mem_image_const_fst {ℓ : (F × F) × (F × F)} {u a b : F} (hab : a ≠ b)
-   (ha : (pt ℓ a).1 = u) (hb : (pt ℓ b).1 = u) :
+theorem mem_image_const_fst {ℓ : (F × F) × (F × F)} {u a b : F} (hab : a ≠ b) (ha : (pt ℓ a).1 = u) (hb : (pt ℓ b).1 = u) :
    ℓ ∈ univ.image (fun w : F × F => ((u, 0), w)) := by
  obtain ⟨⟨a1, b1⟩, a2, b2⟩ := ℓ
  simp only [pt] at ha hb
@@ -1237,8 +1067,7 @@ theorem mem_image_const_fst {ℓ : (F × F) × (F × F)} {u a b : F} (hab : a �
  subst ha1
  subst hb1
  exact mem_image.mpr ⟨(a2, b2), mem_univ _, rfl⟩
-theorem mem_image_const_snd {ℓ : (F × F) × (F × F)} {v a b : F} (hab : a ≠ b)
-   (ha : (pt ℓ a).2 = v) (hb : (pt ℓ b).2 = v) :
+theorem mem_image_const_snd {ℓ : (F × F) × (F × F)} {v a b : F} (hab : a ≠ b) (ha : (pt ℓ a).2 = v) (hb : (pt ℓ b).2 = v) :
    ℓ ∈ univ.image (fun w : F × F => (w, (v, 0))) := by
  obtain ⟨⟨a1, b1⟩, a2, b2⟩ := ℓ
  simp only [pt] at ha hb
@@ -1249,12 +1078,10 @@ theorem mem_image_const_snd {ℓ : (F × F) × (F × F)} {v a b : F} (hab : a �
  subst ha2
  subst hb2
  exact mem_image.mpr ⟨(a1, b1), mem_univ _, rfl⟩
-theorem card_tripleEv_le_of_pair_union {Z : Finset (F × F)} {u v a b c : F}
-   (hZ : Z = (univ ×ˢ {v}) ∪ ({u} ×ˢ univ))
+theorem card_tripleEv_le_of_pair_union {Z : Finset (F × F)} {u v a b c : F} (hZ : Z = (univ ×ˢ {v}) ∪ ({u} ×ˢ univ))
    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
    #(TripleEv Z a b c) ≤ 2 * Fintype.card F * Fintype.card F := by
- have hsub : TripleEv Z a b c ⊆ univ.image (fun w : F × F => ((u, 0), w)) ∪
-       univ.image (fun w : F × F => (w, (v, 0))) := by
+ have hsub : TripleEv Z a b c ⊆ univ.image (fun w : F × F => ((u, 0), w)) ∪ univ.image (fun w : F × F => (w, (v, 0))) := by
    intro ℓ hℓ
    simp only [TripleEv, mem_filter, mem_univ, true_and] at hℓ
    have key : ∀ y : F, pt ℓ y ∈ Z → (pt ℓ y).1 = u ∨ (pt ℓ y).2 = v := by
@@ -1266,37 +1093,31 @@ theorem card_tripleEv_le_of_pair_union {Z : Finset (F × F)} {u v a b c : F}
    have ha := key a hℓ.1
    have hb := key b hℓ.2.1
    have hc := key c hℓ.2.2
-   by_cases hfst : ((pt ℓ a).1 = u ∧ (pt ℓ b).1 = u) ∨ ((pt ℓ a).1 = u ∧ (pt ℓ c).1 = u) ∨
-       ((pt ℓ b).1 = u ∧ (pt ℓ c).1 = u)
+   by_cases hfst : ((pt ℓ a).1 = u ∧ (pt ℓ b).1 = u) ∨ ((pt ℓ a).1 = u ∧ (pt ℓ c).1 = u) ∨ ((pt ℓ b).1 = u ∧ (pt ℓ c).1 = u)
    · rcases hfst with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
      · exact mem_union_left _ (mem_image_const_fst hab h1 h2)
      · exact mem_union_left _ (mem_image_const_fst hac h1 h2)
      · exact mem_union_left _ (mem_image_const_fst hbc h1 h2)
-   · have hsnd : ((pt ℓ a).2 = v ∧ (pt ℓ b).2 = v) ∨ ((pt ℓ a).2 = v ∧ (pt ℓ c).2 = v) ∨
-         ((pt ℓ b).2 = v ∧ (pt ℓ c).2 = v) := by tauto
+   · have hsnd : ((pt ℓ a).2 = v ∧ (pt ℓ b).2 = v) ∨ ((pt ℓ a).2 = v ∧ (pt ℓ c).2 = v) ∨ ((pt ℓ b).2 = v ∧ (pt ℓ c).2 = v) := by tauto
      rcases hsnd with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
      · exact mem_union_right _ (mem_image_const_snd hab h1 h2)
      · exact mem_union_right _ (mem_image_const_snd hac h1 h2)
      · exact mem_union_right _ (mem_image_const_snd hbc h1 h2)
  refine (card_le_card hsub).trans ?_
  calc #(univ.image (fun w : F × F => ((u, 0), w)) ∪ univ.image (fun w : F × F => (w, (v, 0))))
-       ≤ #(univ.image (fun w : F × F => ((u, 0), w))) +
-         #(univ.image (fun w : F × F => (w, (v, 0)))) :=
+       ≤ #(univ.image (fun w : F × F => ((u, 0), w))) + #(univ.image (fun w : F × F => (w, (v, 0)))) :=
        card_union_le _ _
-     _ ≤ qF * qF + qF * qF := add_le_add
-         (card_image_le.trans (by rw [card_univ, Fintype.card_prod]))
+     _ ≤ qF * qF + qF * qF := add_le_add (card_image_le.trans (by rw [card_univ, Fintype.card_prod]))
          (card_image_le.trans (by rw [card_univ, Fintype.card_prod]))
      _ = 2 * qF * qF := by ring
-theorem good_lb_of_dt_zero_rr_ne (hx : Function.Injective x)
-   (hq : 4 ≤ Fintype.card F) (hd : dt E = 0) (hr : rr θ.1 θ.2 E ≠ 0) :
+theorem good_lb_of_dt_zero_rr_ne (hx : Function.Injective x) (hq : 4 ≤ Fintype.card F) (hd : dt E = 0) (hr : rr θ.1 θ.2 E ≠ 0) :
    8 * (Fintype.card F : ℤ) ^ 2 - 12 * Fintype.card F + 3 ≤ #(Good x E θ) := by
  set Z := Zs θ.1 θ.2 E with hZdef
  set A := PairEv Z (x 0) (x 1) with hA
  set B := PairEv Z (x 0) (x 2) with hB
  set C := PairEv Z (x 1) (x 2) with hC
  set T := TripleEv Z (x 0) (x 1) (x 2) with hT
- have hsub : A ∪ B ∪ C ⊆ Good x E θ := union_subset
-     (union_subset (pairEv_subset_good hx (by decide : (0 : Fin 4) ≠ 1))
+ have hsub : A ∪ B ∪ C ⊆ Good x E θ := union_subset (union_subset (pairEv_subset_good hx (by decide : (0 : Fin 4) ≠ 1))
        (pairEv_subset_good hx (by decide : (0 : Fin 4) ≠ 2)))
      (pairEv_subset_good hx (by decide : (1 : Fin 4) ≠ 2))
  have hAB : A ∩ B = T := by
@@ -1323,14 +1144,12 @@ theorem good_lb_of_dt_zero_rr_ne (hx : Function.Injective x)
  have hieN : #(A ∪ B ∪ C) + 2 * #T = 3 * (#Z * #Z) := by omega
  have hZlb : 2 * qF - 1 ≤ #Z := Zs_pair hr hd
  obtain ⟨u, v, hZeq⟩ := Zs_eq_pair_union hr hd
- have hTle : #T ≤ 2 * qF * qF :=
-   card_tripleEv_le_of_pair_union hZeq (hx.ne (by decide : (0 : Fin 4) ≠ 1))
+ have hTle : #T ≤ 2 * qF * qF := card_tripleEv_le_of_pair_union hZeq (hx.ne (by decide : (0 : Fin 4) ≠ 1))
      (hx.ne (by decide : (0 : Fin 4) ≠ 2)) (hx.ne (by decide : (1 : Fin 4) ≠ 2))
  have hGood : #(A ∪ B ∪ C) ≤ #(Good x E θ) := card_le_card hsub
  have hq' : (4 : ℤ) ≤ qF := by exact_mod_cast hq
  have hZ' : 2 * (qF : ℤ) - 1 ≤ (#Z : ℤ) := by omega
- have hprod : (2 * (qF : ℤ) - 1) * (2 * qF - 1) ≤ (#Z : ℤ) * (#Z : ℤ) :=
-   mul_le_mul hZ' hZ' (by linarith) (Nat.cast_nonneg _)
+ have hprod : (2 * (qF : ℤ) - 1) * (2 * qF - 1) ≤ (#Z : ℤ) * (#Z : ℤ) := mul_le_mul hZ' hZ' (by linarith) (Nat.cast_nonneg _)
  have hieZ : (#(A ∪ B ∪ C) : ℤ) + 2 * (#T : ℤ) = 3 * ((#Z : ℤ) * (#Z : ℤ)) := by
    exact_mod_cast hieN
  have hTleZ : (#T : ℤ) ≤ 2 * (qF : ℤ) * qF := by
@@ -1348,8 +1167,7 @@ theorem card_rr_zero_exact (hd : dt E ≠ 0) : #(univ.filter fun θ : F × F => 
        apply hd
        simp [dt, h3, h]
      exact ⟨fun h => hprod (by rw [h, zero_mul]), fun h => hprod (by rw [h, mul_zero])⟩
-   have hEq : (univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0)
-       = univ.image (fun t : F => (t, -(E 0 + t * E 1) / E 2)) := by
+   have hEq : (univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) = univ.image (fun t : F => (t, -(E 0 + t * E 1) / E 2)) := by
      ext ⟨a, b⟩
      simp only [mem_filter, mem_univ, true_and, mem_image, Prod.mk.injEq]
      constructor
@@ -1396,10 +1214,8 @@ theorem card_rr_zero_exact (hd : dt E ≠ 0) : #(univ.filter fun θ : F × F => 
        unfold rr
        field_simp [hden]
        ring
-   rw [hEq, card_image_of_injective _ (fun a b h => (Prod.mk.inj h).1),
-     card_erase_of_mem (mem_univ _), card_univ]
-theorem Gq_cast {q : ℕ} (hq : 4 ≤ q) :
-   ((Gq q : ℕ) : ℤ) = 6 * (q : ℤ) ^ 4 - 22 * q ^ 3 + 28 * q ^ 2 - 11 * q := by
+   rw [hEq, card_image_of_injective _ (fun a b h => (Prod.mk.inj h).1), card_erase_of_mem (mem_univ _), card_univ]
+theorem Gq_cast {q : ℕ} (hq : 4 ≤ q) : ((Gq q : ℕ) : ℤ) = 6 * (q : ℤ) ^ 4 - 22 * q ^ 3 + 28 * q ^ 2 - 11 * q := by
  have h1 : (1 : ℕ) ≤ q := by omega
  have h2 : (2 : ℕ) ≤ q := by omega
  unfold Gq
@@ -1409,8 +1225,7 @@ theorem arith_R {q : ℤ} (hq : 4 ≤ q) : q ^ 2 ≤ 6 * (q - 1) ^ 2 - 5 * (q - 
  obtain ⟨t, rfl⟩ : ∃ t : ℤ, q = t + 4 := ⟨q - 4, by ring⟩
  have ht : 0 ≤ t := by linarith
  nlinarith [mul_nonneg ht ht]
-theorem arith_dt_ne {q : ℤ} : 6 * q ^ 4 - 22 * q ^ 3 + 28 * q ^ 2 - 11 * q
-     ≤ (q ^ 2 - q) * (6 * (q - 1) ^ 2 - 5 * (q - 1)) + q * q ^ 2 :=
+theorem arith_dt_ne {q : ℤ} : 6 * q ^ 4 - 22 * q ^ 3 + 28 * q ^ 2 - 11 * q ≤ (q ^ 2 - q) * (6 * (q - 1) ^ 2 - 5 * (q - 1)) + q * q ^ 2 :=
  le_of_eq (by ring)
 theorem arith_dt_zero {q : ℤ} (hq : 4 ≤ q) : 6 * q ^ 4 - 22 * q ^ 3 + 28 * q ^ 2 - 11 * q
      ≤ (q ^ 2 - 2 * q) * (8 * q ^ 2 - 12 * q + 3) + 2 * q * 0 := by
@@ -1427,8 +1242,7 @@ theorem dependent_total_ge (hx : Function.Injective x) (hE : E ≠ 0) (hq : 4 �
  rw [Gq_cast hq]
  by_cases hd : dt E = 0
  · refine (arith_dt_zero hq').trans ?_
-   refine sum_helper (fun θ => #(Good x E θ)) (univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0)
-     (2 * qF) (8 * (qF : ℤ) ^ 2 - 12 * qF + 3)
+   refine sum_helper (fun θ => #(Good x E θ)) (univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) (2 * qF) (8 * (qF : ℤ) ^ 2 - 12 * qF + 3)
      0 ?_ ?_ ?_ ?_
    · have h := card_rr_zero E hE
      rw [if_pos hd] at h
@@ -1464,10 +1278,8 @@ theorem dependent_total_ge (hx : Function.Injective x) (hE : E ≠ 0) (hq : 4 �
      push_cast
      ring_nf
      exact le_rfl
-theorem dependent_total_eq_of_dt_ne (hx : Function.Injective x)
-   (hq : 4 ≤ Fintype.card F) (hd : dt E ≠ 0) :
-   ((∑ θ, #(Good x E θ) : ℕ) : ℤ) = ((Fintype.card F : ℤ) ^ 2 -
-           #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0)) *
+theorem dependent_total_eq_of_dt_ne (hx : Function.Injective x) (hq : 4 ≤ Fintype.card F) (hd : dt E ≠ 0) :
+   ((∑ θ, #(Good x E θ) : ℕ) : ℤ) = ((Fintype.card F : ℤ) ^ 2 - #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0)) *
          (6 * ((Fintype.card F : ℤ) - 1) ^ 2 - 5 * ((Fintype.card F : ℤ) - 1)) +
        #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) * (Fintype.card F : ℤ) ^ 2 := by
  set S := univ.filter (fun θ : F × F => rr θ.1 θ.2 E = 0) with hSdef
@@ -1480,12 +1292,8 @@ theorem dependent_total_eq_of_dt_ne (hx : Function.Injective x)
    intro θ hθ
    have hr : rr θ.1 θ.2 E ≠ 0 := by simpa [hSdef] using hθ
    exact good_card_hyp hx hq hr hd
- have hsum : (∑ θ, #(Good x E θ))
-     = #Sᶜ * (6 * (qF - 1) ^ 2 - 5 * (qF - 1)) +
-       #S * (qF * qF) := by
-   rw [← sum_add_sum_compl S (fun θ => #(Good x E θ)),
-     sum_congr rfl hS, sum_congr rfl hSc, sum_const, sum_const,
-     smul_eq_mul, smul_eq_mul]
+ have hsum : (∑ θ, #(Good x E θ)) = #Sᶜ * (6 * (qF - 1) ^ 2 - 5 * (qF - 1)) + #S * (qF * qF) := by
+   rw [← sum_add_sum_compl S (fun θ => #(Good x E θ)), sum_congr rfl hS, sum_congr rfl hSc, sum_const, sum_const, smul_eq_mul, smul_eq_mul]
    ring
  have hcard : #Sᶜ = qF * qF - #S := by
    rw [card_compl, Fintype.card_prod]
@@ -1500,8 +1308,7 @@ theorem dependent_total_eq_of_dt_ne (hx : Function.Injective x)
  rw [hsum, hcard]
  push_cast [Nat.cast_sub hSle, Nat.cast_sub h1, Nat.cast_sub hRle]
  ring
-theorem dependent_total_eq_Gq_iff (hx : Function.Injective x)
-   (hq : 4 ≤ Fintype.card F) (hd : dt E ≠ 0) :
+theorem dependent_total_eq_Gq_iff (hx : Function.Injective x) (hq : 4 ≤ Fintype.card F) (hd : dt E ≠ 0) :
    (∑ θ, #(Good x E θ)) = Gq (Fintype.card F) ↔ E 3 = 0 := by
  have htot := dependent_total_eq_of_dt_ne hx hq hd
  have hN := card_rr_zero_exact (E := E) hd
@@ -1512,15 +1319,12 @@ theorem dependent_total_eq_Gq_iff (hx : Function.Injective x)
    by_contra h3
    rw [if_neg h3] at hN
    have h1 : (1 : ℕ) ≤ qF := by omega
-   have hN' : ((#(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) : ℕ) : ℤ)
-       = (qF : ℤ) - 1 := by
+   have hN' : ((#(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) : ℕ) : ℤ) = (qF : ℤ) - 1 := by
      rw [hN, Nat.cast_sub h1, Nat.cast_one]
-   have hsum' : ((∑ θ, #(Good x E θ) : ℕ) : ℤ)
-       = ((Gq (qF) : ℕ) : ℤ) := by exact_mod_cast hsum
+   have hsum' : ((∑ θ, #(Good x E θ) : ℕ) : ℤ) = ((Gq (qF) : ℕ) : ℤ) := by exact_mod_cast hsum
    rw [htot, hG, hN'] at hsum'
    have hpos : 0 < 5 * (qF : ℤ) ^ 2 - 17 * qF + 11 := by
-     nlinarith [mul_nonneg (show (0 : ℤ) ≤ (qF : ℤ) - 4 by linarith)
-       (show (0 : ℤ) ≤ (qF : ℤ) - 4 by linarith), hq']
+     nlinarith [mul_nonneg (show (0 : ℤ) ≤ (qF : ℤ) - 4 by linarith) (show (0 : ℤ) ≤ (qF : ℤ) - 4 by linarith), hq']
    nlinarith [hsum', hpos]
  · intro h3
    rw [if_pos h3] at hN
@@ -1532,16 +1336,13 @@ theorem dependent_total_eq_Gq_iff (hx : Function.Injective x)
 end Dependent
 section DependentGlue
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
-theorem exists_complement_pair (m n : Fin 4) (h : m ≠ n) :
-   ∃ i j : Fin 4, i ≠ j ∧ i ≠ m ∧ i ≠ n ∧ j ≠ m ∧ j ≠ n := by
+theorem exists_complement_pair (m n : Fin 4) (h : m ≠ n) : ∃ i j : Fin 4, i ≠ j ∧ i ≠ m ∧ i ≠ n ∧ j ≠ m ∧ j ≠ n := by
  revert m n; decide
-theorem good_subset_goodUnion {x : Fin 4 → F} {E : Fin 4 → F} {a b : F} (θ : F × F) :
-   Good x E θ ⊆ goodUnion x (a • E) (b • E) θ := by
+theorem good_subset_goodUnion {x : Fin 4 → F} {E : Fin 4 → F} {a b : F} (θ : F × F) : Good x E θ ⊆ goodUnion x (a • E) (b • E) θ := by
  classical
  intro ℓ hℓ
  simp only [Good, mem_filter, mem_univ, true_and] at hℓ
- obtain ⟨m, hm, n, hn, hmn⟩ := one_lt_card.mp (by omega : 1 <
-   #(univ.filter fun i : Fin 4 => pt ℓ (x i) ∈ Zs θ.1 θ.2 E))
+ obtain ⟨m, hm, n, hn, hmn⟩ := one_lt_card.mp (by omega : 1 < #(univ.filter fun i : Fin 4 => pt ℓ (x i) ∈ Zs θ.1 θ.2 E))
  simp only [mem_filter, mem_univ, true_and] at hm hn
  obtain ⟨i, j, hij, him, hin, hjm, hjn⟩ := exists_complement_pair m n hmn
  refine mem_filter.mpr ⟨mem_univ ℓ, i, j, m, n, hij, him, hin, hjm, hjn, hmn, ?_, ?_⟩
@@ -1566,39 +1367,30 @@ theorem dependent_interface (F : Type) [Field F] [Fintype F] [DecidableEq F]
    Gq (Fintype.card F) ≤ ∑ θ : F × F, #(goodUnion x α β θ) := by
  classical
  rcases hdep with ⟨E, a, b, hE, rfl, rfl⟩ | ⟨rfl, rfl⟩
- · exact le_trans (dependent_total_ge hx hE hq)
-     (sum_le_sum fun θ _ => card_le_card (good_subset_goodUnion θ))
+ · exact le_trans (dependent_total_ge hx hE hq) (sum_le_sum fun θ _ => card_le_card (good_subset_goodUnion θ))
  · have hunion : ∀ θ : F × F, goodUnion x 0 0 θ = univ := by
      intro θ
      apply eq_univ_of_forall
      intro ℓ
      refine mem_filter.mpr ⟨mem_univ ℓ, 0, 1, 2, 3, by decide, by decide,
-       by decide, by decide, by decide, by decide, ?_, ?_⟩ <;> simp [pairGood, Zs_zero]
+       by decide, by decide, by decide, by decide, ?_, ?_⟩ <;> simp [Zs_zero]
    rw [sum_congr rfl (fun θ _ => congrArg card (hunion θ))]
    simp only [card_univ, Fintype.card_prod]
    rw [sum_const, card_univ, Fintype.card_prod, smul_eq_mul]
    unfold Gq
    have hq' : (4 : ℤ) ≤ qF := by exact_mod_cast hq
-   have hcast : ((qF ^ 3 + qF * (qF - 1) ^ 2 +
-       6 * qF * (qF - 1) ^ 2 * (qF - 2) : ℕ) : ℤ) ≤
-       (qF * qF) * (qF * qF *
-         (qF * qF)) := by
-     push_cast [Nat.cast_sub (by omega : 1 ≤ qF),
-       Nat.cast_sub (by omega : 2 ≤ qF)]
+   have hcast : ((qF ^ 3 + qF * (qF - 1) ^ 2 + 6 * qF * (qF - 1) ^ 2 * (qF - 2) : ℕ) : ℤ) ≤ (qF * qF) * (qF * qF * (qF * qF)) := by
+     push_cast [Nat.cast_sub (by omega : 1 ≤ qF), Nat.cast_sub (by omega : 2 ≤ qF)]
      nlinarith [sq_nonneg ((qF : ℤ) - 4), hq']
    exact_mod_cast hcast
 end DependentGlue
-theorem result_of_h4 (h4 : ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (x : Fin 4 → F),
-     Function.Injective x → 4 ≤ Fintype.card F →
-     ∀ α β : Fin 4 → F, ¬ ((∃ (E : Fin 4 → F) (a b : F), E ≠ 0 ∧ α = a • E ∧ β = b • E) ∨
-       (α = 0 ∧ β = 0)) →
+theorem result_of_h4 (h4 : ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (x : Fin 4 → F), Function.Injective x → 4 ≤ Fintype.card F →
+     ∀ α β : Fin 4 → F, ¬ ((∃ (E : Fin 4 → F) (a b : F), E ≠ 0 ∧ α = a • E ∧ β = b • E) ∨ (α = 0 ∧ β = 0)) →
      Gq (Fintype.card F) ≤ ∑ θ : F × F, #(goodUnion x α β θ)) :
-   ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (ι : Type) [Fintype ι]
-     (domain : ι ↪ F), Fintype.card ι = 4 → 4 ≤ Fintype.card F →
+   ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (ι : Type) [Fintype ι] (domain : ι ↪ F), Fintype.card ι = 4 → 4 ≤ Fintype.card F →
      ReedSolomon.foldingMcaError domain 2 1 2 = ENNReal.ofReal (((Fintype.card F : ℝ) ^ 6 -
          ((Fintype.card F : ℝ) ^ 3 + (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 +
-           6 * (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 *
-             ((Fintype.card F : ℝ) - 2))) / (Fintype.card F : ℝ) ^ 6) :=
+           6 * (Fintype.card F : ℝ) * ((Fintype.card F : ℝ) - 1) ^ 2 * ((Fintype.card F : ℝ) - 2))) / (Fintype.card F : ℝ) ^ 6) :=
  result_of_interfaces (fun F _ _ _ x hx hq α β h => dependent_interface F x hx hq α β h) h4
 section S4
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
@@ -1610,8 +1402,7 @@ private def Bc (θ : F × F) (E : Fin 4 → F) : F := E 1 + θ.2 * E 3
 private def BLs (θ : F × F) (α β : Fin 4 → F) : Finset (F × F) := Zs θ.1 θ.2 α ∩ Zs θ.1 θ.2 β
 private def Ev (x α β : Fin 4 → F) (θ : F × F) (m n : Fin 4) : Finset ((F × F) × (F × F)) :=
  univ.filter fun ℓ => pt ℓ (x m) ∈ Zs θ.1 θ.2 (tab x α β n) ∧ pt ℓ (x n) ∈ Zs θ.1 θ.2 (tab x α β m)
-private theorem mem_Ev {ℓ : (F × F) × (F × F)} {m n : Fin 4} :
-   ℓ ∈ Ev x α β θ m n ↔ pt ℓ (x m) ∈ Zs θ.1 θ.2 (tab x α β n) ∧
+private theorem mem_Ev {ℓ : (F × F) × (F × F)} {m n : Fin 4} : ℓ ∈ Ev x α β θ m n ↔ pt ℓ (x m) ∈ Zs θ.1 θ.2 (tab x α β n) ∧
      pt ℓ (x n) ∈ Zs θ.1 θ.2 (tab x α β m) := by
  simp [Ev]
 private theorem Ev_symm (m n : Fin 4) : Ev x α β θ m n = Ev x α β θ n m := by
@@ -1621,8 +1412,7 @@ private theorem Ind.ne_zero_right (h : Ind α β) : β ≠ 0 := by
 private theorem Ind.combo_ne_zero (h : Ind α β) {a b : F} (hab : a ≠ 0 ∨ b ≠ 0) : a • α + b • β ≠ 0 := by
  intro h0; rcases h a b h0 with ⟨rfl, rfl⟩; simp at hab
 private theorem tab_ne_zero (h : Ind α β) (k : Fin 4) : tab x α β k ≠ 0 := by
- rw [tab, show α + ((x 0 + x 1 + x 2 + x 3) - x k) • β =
-   (1 : F) • α + ((x 0 + x 1 + x 2 + x 3) - x k) • β by simp]
+ rw [tab, show α + ((x 0 + x 1 + x 2 + x 3) - x k) • β = (1 : F) • α + ((x 0 + x 1 + x 2 + x 3) - x k) • β by simp]
  exact h.combo_ne_zero (Or.inl one_ne_zero)
 private theorem tau_ne (hx : Function.Injective x) {k l : Fin 4} (hkl : k ≠ l) :
    (x 0 + x 1 + x 2 + x 3) - x k ≠ (x 0 + x 1 + x 2 + x 3) - x l := by
@@ -1630,10 +1420,8 @@ private theorem tau_ne (hx : Function.Injective x) {k l : Fin 4} (hkl : k ≠ l)
 private theorem tab_not_prop (hx : Function.Injective x) (h : Ind α β)
    {k l : Fin 4} (hkl : k ≠ l) (s : F) : tab x α β l ≠ s • tab x α β k := by
  intro heq
- have h0 : (1 - s) • α + (((x 0 + x 1 + x 2 + x 3) - x l) -
-     s * ((x 0 + x 1 + x 2 + x 3) - x k)) • β = 0 := by
-   have hid : (1 - s) • α + (((x 0 + x 1 + x 2 + x 3) - x l) -
-       s * ((x 0 + x 1 + x 2 + x 3) - x k)) • β =
+ have h0 : (1 - s) • α + (((x 0 + x 1 + x 2 + x 3) - x l) - s * ((x 0 + x 1 + x 2 + x 3) - x k)) • β = 0 := by
+   have hid : (1 - s) • α + (((x 0 + x 1 + x 2 + x 3) - x l) - s * ((x 0 + x 1 + x 2 + x 3) - x k)) • β =
        tab x α β l - s • tab x α β k := by rw [tab, tab]; module
    rw [hid, heq, sub_self]
  obtain ⟨h1, h2⟩ := h _ _ h0
@@ -1643,8 +1431,7 @@ private theorem tab_not_prop (hx : Function.Injective x) (h : Ind α β)
 private theorem gv_expand (θ : F × F) (E : Fin 4 → F) (p p' : F) :
    gv θ.1 θ.2 E p p' = rr θ.1 θ.2 E * p * p' + Ac θ E * p + Bc θ E * p' + E 3 := by
  unfold gv rr Ac Bc; ring
-private theorem rr_combo (θ : F × F) (a b : F) :
-   rr θ.1 θ.2 (a • α + b • β) = a * rr θ.1 θ.2 α + b * rr θ.1 θ.2 β := by
+private theorem rr_combo (θ : F × F) (a b : F) : rr θ.1 θ.2 (a • α + b • β) = a * rr θ.1 θ.2 α + b * rr θ.1 θ.2 β := by
  unfold rr; simp; ring
 private theorem Ac_combo (θ : F × F) (a b : F) : Ac θ (a • α + b • β) = a * Ac θ α + b * Ac θ β := by
  unfold Ac; simp; ring
@@ -1652,10 +1439,8 @@ private theorem Bc_combo (θ : F × F) (a b : F) : Bc θ (a • α + b • β) =
  unfold Bc; simp; ring
 private theorem rr_tab (θ : F × F) (k : Fin 4) : rr θ.1 θ.2 (tab x α β k) =
      rr θ.1 θ.2 α + ((x 0 + x 1 + x 2 + x 3) - x k) * rr θ.1 θ.2 β := by
- rw [tab, show α + ((x 0 + x 1 + x 2 + x 3) - x k) • β =
-   (1 : F) • α + ((x 0 + x 1 + x 2 + x 3) - x k) • β by simp, rr_combo]; ring
-private theorem mem_BLs {P : F × F} :
-   P ∈ BLs θ α β ↔ gv θ.1 θ.2 α P.1 P.2 = 0 ∧ gv θ.1 θ.2 β P.1 P.2 = 0 := by
+ rw [tab, show α + ((x 0 + x 1 + x 2 + x 3) - x k) • β = (1 : F) • α + ((x 0 + x 1 + x 2 + x 3) - x k) • β by simp, rr_combo]; ring
+private theorem mem_BLs {P : F × F} : P ∈ BLs θ α β ↔ gv θ.1 θ.2 α P.1 P.2 = 0 ∧ gv θ.1 θ.2 β P.1 P.2 = 0 := by
  simp [BLs, mem_Zs]
 private theorem BLs_subset_tab (k : Fin 4) : BLs θ α β ⊆ Zs θ.1 θ.2 (tab x α β k) := by
  intro P hP
@@ -1670,23 +1455,18 @@ private theorem tab_inter_eq_BLs (hx : Function.Injective x) {k l : Fin 4} (hkl 
  obtain ⟨hk, hl⟩ := mem_inter.mp hP
  rw [mem_Zs] at hk hl
  rw [mem_BLs]
- have hτ : ((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k) ≠ 0 :=
-   sub_ne_zero.mpr (tau_ne hx (Ne.symm hkl))
- have hgv : ∀ τ : F, gv θ.1 θ.2 (α + τ • β) P.1 P.2 =
-     gv θ.1 θ.2 α P.1 P.2 + τ * gv θ.1 θ.2 β P.1 P.2 := fun τ => by
+ have hτ : ((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k) ≠ 0 := sub_ne_zero.mpr (tau_ne hx (Ne.symm hkl))
+ have hgv : ∀ τ : F, gv θ.1 θ.2 (α + τ • β) P.1 P.2 = gv θ.1 θ.2 α P.1 P.2 + τ * gv θ.1 θ.2 β P.1 P.2 := fun τ => by
    unfold gv; simp; ring
  rw [tab, hgv] at hk
  rw [tab, hgv] at hl
  constructor
- · have : (((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k)) *
-       gv θ.1 θ.2 α P.1 P.2 = 0 := by
+ · have : (((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k)) * gv θ.1 θ.2 α P.1 P.2 = 0 := by
      linear_combination ((x 0 + x 1 + x 2 + x 3) - x l) * hk - ((x 0 + x 1 + x 2 + x 3) - x k) * hl
    exact (mul_eq_zero.mp this).resolve_left hτ
- · have : (((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k)) *
-       gv θ.1 θ.2 β P.1 P.2 = 0 := by linear_combination hl - hk
+ · have : (((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k)) * gv θ.1 θ.2 β P.1 P.2 = 0 := by linear_combination hl - hk
    exact (mul_eq_zero.mp this).resolve_left hτ
-private theorem card_BLs_le (hx : Function.Injective x) (h : Ind α β)
-   {k : Fin 4} (hk : dt (tab x α β k) ≠ 0) : #(BLs θ α β) ≤ 2 := by
+private theorem card_BLs_le (hx : Function.Injective x) (h : Ind α β) {k : Fin 4} (hk : dt (tab x α β k) ≠ 0) : #(BLs θ α β) ≤ 2 := by
  obtain ⟨l, hkl⟩ : ∃ l : Fin 4, k ≠ l := by
    by_cases h0 : k = 0
    · exact ⟨1, by rw [h0]; decide⟩
@@ -1711,13 +1491,11 @@ private theorem Zs_tab_lb (h : Ind α β) (k : Fin 4) : (if Emp θ.1 θ.2 (tab x
    · rw [if_neg hcross]
      by_cases hrr : rr θ.1 θ.2 (tab x α β k) = 0
      · rw [if_pos hrr]
-       have hmn : (tab x α β k) 2 + θ.1 * (tab x α β k) 3 ≠ 0 ∨
-           (tab x α β k) 1 + θ.2 * (tab x α β k) 3 ≠ 0 := by
+       have hmn : (tab x α β k) 2 + θ.1 * (tab x α β k) 3 ≠ 0 ∨ (tab x α β k) 1 + θ.2 * (tab x α β k) 3 ≠ 0 := by
          by_contra hc; push Not at hc; exact hEmp ⟨hc.1, hc.2, hrr⟩
        exact (Zs_line hrr hmn).ge
      · rw [if_neg hrr]; exact Zs_nonemp hEmp
-private theorem Zs_emp_card (h : Ind α β) {k : Fin 4}
-   (hEmp : Emp θ.1 θ.2 (tab x α β k)) : #(Zs θ.1 θ.2 (tab x α β k)) = 0 := by
+private theorem Zs_emp_card (h : Ind α β) {k : Fin 4} (hEmp : Emp θ.1 θ.2 (tab x α β k)) : #(Zs θ.1 θ.2 (tab x α β k)) = 0 := by
  rw [card_eq_zero, eq_empty_iff_forall_notMem]
  intro P hP
  rw [mem_Zs, gv_expand] at hP
@@ -1728,8 +1506,7 @@ private theorem Zs_emp_card (h : Ind α β) {k : Fin 4}
  exact tab_ne_zero h k (emp_e3 hEmp' hP)
 private theorem emp_unique (hx : Function.Injective x) (h : Ind α β) {k l : Fin 4} (hkl : k ≠ l)
    (hk : Emp θ.1 θ.2 (tab x α β k)) (hl : Emp θ.1 θ.2 (tab x α β l)) : False := by
- have hform : ∀ (E : Fin 4 → F), Emp θ.1 θ.2 E → E ≠ 0 →
-     E = (E 3) • ![θ.1 * θ.2, -θ.2, -θ.1, 1] := by
+ have hform : ∀ (E : Fin 4 → F), Emp θ.1 θ.2 E → E ≠ 0 → E = (E 3) • ![θ.1 * θ.2, -θ.2, -θ.1, 1] := by
    intro E hE hE0
    have hE' := hE
    obtain ⟨h1, h2, h3⟩ := hE
@@ -1746,19 +1523,16 @@ private theorem emp_unique (hx : Function.Injective x) (h : Ind α β) {k l : Fi
  exact tab_not_prop hx h hkl _ hprop
 private def R0 (θ : F × F) (α β : Fin 4 → F) : Prop := rr θ.1 θ.2 α = 0 ∧ rr θ.1 θ.2 β = 0
 private def ndt0 (x α β : Fin 4 → F) : ℕ := #(univ.filter fun k : Fin 4 => dt (tab x α β k) = 0)
-private theorem sum_x_of_distinct {i j m n : Fin 4} (hij : i ≠ j) (him : i ≠ m)
-   (hin : i ≠ n) (hjm : j ≠ m) (hjn : j ≠ n) (hmn : m ≠ n) :
+private theorem sum_x_of_distinct {i j m n : Fin 4} (hij : i ≠ j) (him : i ≠ m) (hin : i ≠ n) (hjm : j ≠ m) (hjn : j ≠ n) (hmn : m ≠ n) :
    x i + x j + x m + x n = x 0 + x 1 + x 2 + x 3 := by
  have hcard : #({i, j, m, n} : Finset (Fin 4)) = 4 := by
-   rw [card_insert_of_notMem (by simp [hij, him, hin]),
-     card_insert_of_notMem (by simp [hjm, hjn]), card_pair hmn]
+   rw [card_insert_of_notMem (by simp [hij, him, hin]), card_insert_of_notMem (by simp [hjm, hjn]), card_pair hmn]
  have huniv : ({i, j, m, n} : Finset (Fin 4)) = univ := eq_univ_of_card _ (by rw [hcard]; simp)
  have hsum := congrArg (fun s : Finset (Fin 4) => ∑ k ∈ s, x k) huniv
  rw [Fin.sum_univ_four] at hsum
  rw [sum_insert (by simp [hij, him, hin]), sum_insert (by simp [hjm, hjn]), sum_pair hmn] at hsum
  linear_combination hsum
-private theorem goodUnion_eq_biUnion :
- goodUnion x α β θ = pairs4.biUnion (fun p => Ev x α β θ p.1 p.2) := by
+private theorem goodUnion_eq_biUnion : goodUnion x α β θ = pairs4.biUnion (fun p => Ev x α β θ p.1 p.2) := by
  classical
  ext ℓ
  have key : ∀ {i j m n : Fin 4}, i ≠ j → i ≠ m → i ≠ n → j ≠ m → j ≠ n → m ≠ n →
@@ -1780,22 +1554,18 @@ private theorem R0_of_rr_tab (hx : Function.Injective x) {k l : Fin 4} (hkl : k 
    (hk : rr θ.1 θ.2 (tab x α β k) = 0) (hl : rr θ.1 θ.2 (tab x α β l) = 0) :
    R0 θ α β := by
  rw [rr_tab θ] at hk hl
- have hτ : ((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k) ≠ 0 :=
-   sub_ne_zero.mpr (tau_ne hx (Ne.symm hkl))
+ have hτ : ((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k) ≠ 0 := sub_ne_zero.mpr (tau_ne hx (Ne.symm hkl))
  constructor
- · have h1 : (((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k)) *
-       rr θ.1 θ.2 α = 0 := by
+ · have h1 : (((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k)) * rr θ.1 θ.2 α = 0 := by
      linear_combination ((x 0 + x 1 + x 2 + x 3) - x l) * hk - ((x 0 + x 1 + x 2 + x 3) - x k) * hl
    exact (mul_eq_zero.mp h1).resolve_left hτ
- · have h1 : (((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k)) *
-       rr θ.1 θ.2 β = 0 := by linear_combination hl - hk
+ · have h1 : (((x 0 + x 1 + x 2 + x 3) - x l) - ((x 0 + x 1 + x 2 + x 3) - x k)) * rr θ.1 θ.2 β = 0 := by linear_combination hl - hk
    exact (mul_eq_zero.mp h1).resolve_left hτ
 private theorem rr_tab_ne_of_ne (hx : Function.Injective x) (hR0 : ¬ R0 θ α β)
    {k l : Fin 4} (hkl : k ≠ l) (hk : rr θ.1 θ.2 (tab x α β k) = 0) :
    rr θ.1 θ.2 (tab x α β l) ≠ 0 :=
  fun hl => hR0 (R0_of_rr_tab hx hkl hk hl)
-private theorem exists_two_dt_ne (h : ndt0 x α β ≤ 2) :
-   ∃ k l : Fin 4, k ≠ l ∧ dt (tab x α β k) ≠ 0 ∧ dt (tab x α β l) ≠ 0 := by
+private theorem exists_two_dt_ne (h : ndt0 x α β ≤ 2) : ∃ k l : Fin 4, k ≠ l ∧ dt (tab x α β k) ≠ 0 ∧ dt (tab x α β l) ≠ 0 := by
  classical
  have hcard : 2 ≤ #(univ.filter fun k : Fin 4 => ¬ dt (tab x α β k) = 0) := by
    have h1 := card_filter_add_card_filter_not (s := (univ : Finset (Fin 4))) (p := fun k : Fin 4 => dt (tab x α β k) = 0)
@@ -1804,8 +1574,7 @@ private theorem exists_two_dt_ne (h : ndt0 x α β ≤ 2) :
    omega
  obtain ⟨k, hk, l, hl, hkl⟩ := one_lt_card.mp (show 1 < #(univ.filter fun k : Fin 4 => ¬ dt (tab x α β k) = 0) by omega)
  exact ⟨k, l, hkl, (mem_filter.mp hk).2, (mem_filter.mp hl).2⟩
-private theorem exists_dt_rr (hx : Function.Injective x) (hR0 : ¬ R0 θ α β)
-   {k l : Fin 4} (hkl : k ≠ l) (hk : dt (tab x α β k) ≠ 0)
+private theorem exists_dt_rr (hx : Function.Injective x) (hR0 : ¬ R0 θ α β) {k l : Fin 4} (hkl : k ≠ l) (hk : dt (tab x α β k) ≠ 0)
    (hl : dt (tab x α β l) ≠ 0) :
    ∃ m : Fin 4, dt (tab x α β m) ≠ 0 ∧ rr θ.1 θ.2 (tab x α β m) ≠ 0 := by
  by_cases hrr : rr θ.1 θ.2 (tab x α β k) = 0
@@ -1819,102 +1588,53 @@ private theorem card_quad_roots_le {c0 c1 c2 : F} (h : ¬ (c0 = 0 ∧ c1 = 0 ∧
  obtain ⟨h2, h1, h0⟩ := three_roots hab hac hbc ha hb hc'
  exact h ⟨h0, h1, h2⟩
 attribute [local instance] Classical.propDecidable in
-private theorem card_R0_le (hx : Function.Injective x) (h : Ind α β)
-   {k : Fin 4} (hk : dt (tab x α β k) ≠ 0) :
+private theorem card_R0_le (hx : Function.Injective x) (h : Ind α β) {k : Fin 4} (hk : dt (tab x α β k) ≠ 0) :
    #(univ.filter fun θ : F × F => R0 θ α β) ≤ 2 := by
- obtain ⟨l, hkl⟩ : ∃ l : Fin 4, k ≠ l := by
-   by_cases h0 : k = 0
-   · exact ⟨1, by rw [h0]; decide⟩
-   · exact ⟨0, h0⟩
- set E := tab x α β k with hE
- set E' := tab x α β l with hE'
- set c0 : F := E 0 * E' 2 - E 2 * E' 0 with hc0
- set c1 : F := E 0 * E' 3 + E 1 * E' 2 - E 2 * E' 1 - E 3 * E' 0 with hc1
- set c2 : F := E 1 * E' 3 - E 3 * E' 1 with hc2
- have hquad : ¬ (c0 = 0 ∧ c1 = 0 ∧ c2 = 0) := by
-   rintro ⟨h0, h1, h2⟩
-   set s : F := E 3 * E' 0 - E 1 * E' 2 with hs
-   simp only [hc0, hc1, hc2, hs] at h0 h1 h2
-   have hentry : ∀ i : Fin 4, dt E * E' i = E i * s := by
-     intro i
-     fin_cases i
-     · show dt E * E' 0 = E 0 * s
-       unfold dt; rw [hs]; linear_combination E 1 * h0
-     · show dt E * E' 1 = E 1 * s
-       unfold dt; rw [hs]; linear_combination E 1 * h1 - E 0 * h2
-     · show dt E * E' 2 = E 2 * s
-       unfold dt; rw [hs]; linear_combination E 3 * h0
-     · show dt E * E' 3 = E 3 * s
-       unfold dt; rw [hs]; linear_combination E 3 * h1 - E 2 * h2
-   have hprop : E' = (s / dt E) • E := by
-     funext i
-     have hi := hentry i
-     simp only [Pi.smul_apply, smul_eq_mul]
-     rw [div_mul_eq_mul_div, eq_div_iff hk]
-     linear_combination hi
-   exact tab_not_prop hx h hkl (s / dt E) hprop
- refine (card_le_card_of_injOn Prod.fst ?_ ?_).trans (card_quad_roots_le hquad)
- · rintro ⟨t1, t2⟩ hθ
-   have hθ := (mem_filter.mp hθ).2
-   refine mem_filter.mpr ⟨mem_univ _, ?_⟩
-   show c0 + c1 * t1 + c2 * t1 ^ 2 = 0
-   have hrr : rr t1 t2 E = 0 := by
-     rw [hE, rr_tab (t1, t2), hθ.1, hθ.2]; ring
-   have hrr' : rr t1 t2 E' = 0 := by
-     rw [hE', rr_tab (t1, t2), hθ.1, hθ.2]; ring
-   unfold rr at hrr hrr'
-   have hcross : (E 0 + t1 * E 1) * (E' 2 + t1 * E' 3) -
-       (E 2 + t1 * E 3) * (E' 0 + t1 * E' 1) = 0 := by
-     linear_combination (E' 2 + t1 * E' 3) * hrr - (E 2 + t1 * E 3) * hrr'
-   linear_combination hcross
- · rintro ⟨t1, t2⟩ hθ ⟨t1', t2'⟩ hθ' hfst
-   have hθ := (mem_filter.mp hθ).2
-   have hθ' := (mem_filter.mp hθ').2
-   change t1 = t1' at hfst
-   subst hfst
-   have hrr : rr t1 t2 E = 0 := by
-     rw [hE, rr_tab (t1, t2), hθ.1, hθ.2]; ring
-   have hrr' : rr t1 t2' E = 0 := by
-     rw [hE, rr_tab (t1, t2'), hθ'.1, hθ'.2]; ring
-   unfold rr at hrr hrr'
-   have hcoeff : E 2 + t1 * E 3 ≠ 0 := by
-     intro hc
-     apply hk
-     have hconst : E 0 + t1 * E 1 = 0 := by linear_combination hrr - t2 * hc
-     unfold dt
-     linear_combination E 3 * hconst - E 1 * hc
-   have h1 : (t2 - t2') * (E 2 + t1 * E 3) = 0 := by linear_combination hrr - hrr'
-   have h2 : t2 = t2' := sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_right hcoeff)
-   rw [h2]
+ obtain ⟨l, hkl⟩ := exists_ne k
+ have hz : ∀ θ ∈ univ.filter fun θ : F × F => R0 θ α β, ∀ j, rr θ.1 θ.2 (tab x α β j) = 0 :=
+   fun θ hθ j => by rw [rr_tab, (mem_filter.1 hθ).2.1, (mem_filter.1 hθ).2.2]; ring
+ set E := tab x α β k
+ set E' := tab x α β l
+ have hq : ¬ (E 0 * E' 2 - E 2 * E' 0 = 0 ∧ E 0 * E' 3 + E 1 * E' 2 - E 2 * E' 1 - E 3 * E' 0 = 0 ∧
+     E 1 * E' 3 - E 3 * E' 1 = 0) := fun ⟨h0, h1, h2⟩ =>
+   tab_not_prop hx h hkl.symm ((E 3 * E' 0 - E 1 * E' 2) / dt E) (funext fun i => by
+     change E' i = ((E 3 * E' 0 - E 1 * E' 2) / dt E) * E i
+     rw [div_mul_eq_mul_div, eq_div_iff hk]; unfold dt
+     match i with
+     | 0 => linear_combination E 1 * h0
+     | 1 => linear_combination E 1 * h1 - E 0 * h2
+     | 2 => linear_combination E 3 * h0
+     | 3 => linear_combination E 3 * h1 - E 2 * h2)
+ refine (card_le_card_of_injOn Prod.fst (fun θ hθ => mem_filter.2 ⟨mem_univ _, ?_⟩)
+   fun θ hθ θ' hθ' (e : θ.1 = θ'.1) => ?_).trans (card_quad_roots_le hq)
+ · have h1 := hz θ hθ k; have h2 := hz θ hθ l; unfold rr at h1 h2
+   linear_combination (E' 2 + θ.1 * E' 3) * h1 - (E 2 + θ.1 * E 3) * h2
+ have h1 := hz θ hθ k; have h2 := hz θ' hθ' k; rw [← e] at h2; unfold rr at h1 h2
+ refine Prod.ext e (sub_eq_zero.1 ((mul_eq_zero.1 (by linear_combination h1 - h2 :
+   (θ.2 - θ'.2) * (E 2 + θ.1 * E 3) = 0)).resolve_right fun hc => hk ?_))
+ unfold dt; linear_combination E 3 * h1 - (E 1 + θ.2 * E 3) * hc
 attribute [local instance] Classical.propDecidable in
-private theorem card_emp_le (h : Ind α β) :
-   #(univ.filter fun θ : F × F => ∃ k : Fin 4, Emp θ.1 θ.2 (tab x α β k)) ≤ ndt0 x α β := by
+private theorem card_emp_le (h : Ind α β) : #(univ.filter fun θ : F × F => ∃ k : Fin 4, Emp θ.1 θ.2 (tab x α β k)) ≤ ndt0 x α β := by
  classical
  have hsub : (univ.filter fun θ : F × F => ∃ k : Fin 4, Emp θ.1 θ.2 (tab x α β k)) ⊆
-     (univ.filter fun k : Fin 4 => dt (tab x α β k) = 0).biUnion
-       (fun k => univ.filter fun θ : F × F => Emp θ.1 θ.2 (tab x α β k)) := by
+     (univ.filter fun k : Fin 4 => dt (tab x α β k) = 0).biUnion (fun k => univ.filter fun θ : F × F => Emp θ.1 θ.2 (tab x α β k)) := by
    intro θ hθ
    simp only [mem_filter, mem_univ, true_and] at hθ
    obtain ⟨k, hk⟩ := hθ
-   refine mem_biUnion.mpr ⟨k, mem_filter.mpr ⟨mem_univ _, emp_dt hk⟩,
-     mem_filter.mpr ⟨mem_univ _, hk⟩⟩
+   refine mem_biUnion.mpr ⟨k, mem_filter.mpr ⟨mem_univ _, emp_dt hk⟩, mem_filter.mpr ⟨mem_univ _, hk⟩⟩
  refine (card_le_card hsub).trans (card_biUnion_le.trans ?_)
  unfold ndt0
  refine (sum_le_sum fun k _ => card_emp (tab x α β k) (tab_ne_zero h k)).trans ?_
  simp
 private def gvCoeff (θ : F × F) (E : Fin 4 → F) (ℓ : (F × F) × (F × F)) : F × F × F :=
- (gv θ.1 θ.2 E ℓ.1.1 ℓ.2.1, (rr θ.1 θ.2 E * ℓ.2.1 + Ac θ E) * ℓ.1.2 +
-    (rr θ.1 θ.2 E * ℓ.1.1 + Bc θ E) * ℓ.2.2,
-  rr θ.1 θ.2 E * ℓ.1.2 * ℓ.2.2)
-private theorem gv_pt (θ : F × F) (E : Fin 4 → F) (ℓ : (F × F) × (F × F)) (t : F) :
-   gv θ.1 θ.2 E (pt ℓ t).1 (pt ℓ t).2 =
+ (gv θ.1 θ.2 E ℓ.1.1 ℓ.2.1, (rr θ.1 θ.2 E * ℓ.2.1 + Ac θ E) * ℓ.1.2 + (rr θ.1 θ.2 E * ℓ.1.1 + Bc θ E) * ℓ.2.2, rr θ.1 θ.2 E * ℓ.1.2 * ℓ.2.2)
+private theorem gv_pt (θ : F × F) (E : Fin 4 → F) (ℓ : (F × F) × (F × F)) (t : F) : gv θ.1 θ.2 E (pt ℓ t).1 (pt ℓ t).2 =
      (gvCoeff θ E ℓ).1 + (gvCoeff θ E ℓ).2.1 * t + (gvCoeff θ E ℓ).2.2 * t ^ 2 := by
  unfold gvCoeff pt
  rw [gv_expand]
  unfold Ac Bc rr gv
  ring
-private theorem pt_inj_of_nonconst {ℓ : (F × F) × (F × F)} {a b : F} (hab : a ≠ b)
-   (hnc : ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0)) : pt ℓ a ≠ pt ℓ b := by
+private theorem pt_inj_of_nonconst {ℓ : (F × F) × (F × F)} {a b : F} (hab : a ≠ b) (hnc : ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0)) : pt ℓ a ≠ pt ℓ b := by
  intro h
  apply hnc
  have h1 : ℓ.1.2 * (a - b) = 0 := by
@@ -1925,8 +1645,7 @@ private theorem pt_inj_of_nonconst {ℓ : (F × F) × (F × F)} {a b : F} (hab :
    have := congrArg Prod.snd h
    simp only [pt] at this
    linear_combination this
- exact ⟨(mul_eq_zero.mp h1).resolve_right (sub_ne_zero.mpr hab),
-   (mul_eq_zero.mp h2).resolve_right (sub_ne_zero.mpr hab)⟩
+ exact ⟨(mul_eq_zero.mp h1).resolve_right (sub_ne_zero.mpr hab), (mul_eq_zero.mp h2).resolve_right (sub_ne_zero.mpr hab)⟩
 private theorem three_pt_le (hx : Function.Injective x) {ℓ : (F × F) × (F × F)}
    (hnc : ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0)) {Z : Finset (F × F)} {a b c : Fin 4} (hab : a ≠ b)
    (hac : a ≠ c) (hbc : b ≠ c) (ha : pt ℓ (x a) ∈ Z) (hb : pt ℓ (x b) ∈ Z) (hc : pt ℓ (x c) ∈ Z) :
@@ -1936,21 +1655,18 @@ private theorem three_pt_le (hx : Function.Injective x) {ℓ : (F × F) × (F ×
  rwa [card_insert_of_notMem (by simp [pt_inj_of_nonconst (hx.ne hab) hnc, pt_inj_of_nonconst
    (hx.ne hac) hnc]), card_insert_of_notMem (by simp [pt_inj_of_nonconst (hx.ne hbc) hnc]),
    card_singleton] at this
-private theorem star_of_adjacent (hx : Function.Injective x)
-   (hBL : #(BLs θ α β) ≤ 2) {ℓ : (F × F) × (F × F)} {m n p r : Fin 4}
+private theorem star_of_adjacent (hx : Function.Injective x) (hBL : #(BLs θ α β) ≤ 2) {ℓ : (F × F) × (F × F)} {m n p r : Fin 4}
    (hmn : m ≠ n) (hmp : m ≠ p) (hmr : m ≠ r) (hnp : n ≠ p) (hnr : n ≠ r)
    (hpr : p ≠ r) (h1 : ℓ ∈ Ev x α β θ m n) (h2 : ℓ ∈ Ev x α β θ m p)
    (hnc : ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0)) :
-   ℓ ∈ Ev x α β θ m r ∧ pt ℓ (x m) ∈ BLs θ α β ∧
-     (∀ j : Fin 4, pt ℓ (x j) ∈ Zs θ.1 θ.2 (tab x α β m)) ∧
+   ℓ ∈ Ev x α β θ m r ∧ pt ℓ (x m) ∈ BLs θ α β ∧ (∀ j : Fin 4, pt ℓ (x j) ∈ Zs θ.1 θ.2 (tab x α β m)) ∧
      (∀ a b : Fin 4, a ≠ m → b ≠ m → a ≠ b → ℓ ∉ Ev x α β θ a b) := by
  rw [mem_Ev] at h1 h2
  have hmBL : pt ℓ (x m) ∈ BLs θ α β := tab_inter_eq_BLs hx hnp ▸ mem_inter.2 ⟨h1.1, h2.1⟩
  have hall : ∀ j : Fin 4, pt ℓ (x j) ∈ Zs θ.1 θ.2 (tab x α β m) := fun j => by
    have hr := fun {t} (h : pt ℓ t ∈ Zs θ.1 θ.2 (tab x α β m)) =>
      (gv_pt θ (tab x α β m) ℓ t).symm.trans (mem_Zs.1 h)
-   obtain ⟨c2, c1, c0⟩ := three_roots (hx.ne hmn) (hx.ne hmp) (hx.ne hnp)
-     (hr (BLs_subset_tab m hmBL)) (hr h1.2) (hr h2.2)
+   obtain ⟨c2, c1, c0⟩ := three_roots (hx.ne hmn) (hx.ne hmp) (hx.ne hnp) (hr (BLs_subset_tab m hmBL)) (hr h1.2) (hr h2.2)
    rw [mem_Zs, gv_pt, c0, c1, c2]; ring
  refine ⟨mem_Ev.2 ⟨BLs_subset_tab r hmBL, hall r⟩, hmBL, hall, fun a b ham hbm hab h => ?_⟩
  rw [mem_Ev] at h
@@ -1958,8 +1674,7 @@ private theorem star_of_adjacent (hx : Function.Injective x)
    (tab_inter_eq_BLs hx (Ne.symm hbm) ▸ mem_inter.2 ⟨hall a, h.1⟩ : pt ℓ (x a) ∈ BLs θ α β)
    (tab_inter_eq_BLs hx (Ne.symm ham) ▸ mem_inter.2 ⟨hall b, h.2⟩ : pt ℓ (x b) ∈ BLs θ α β)
  omega
-private def mult (x α β : Fin 4 → F) (θ : F × F) (ℓ : (F × F) × (F × F)) : ℕ :=
- ∑ p ∈ pairs4, if ℓ ∈ Ev x α β θ p.1 p.2 then 1 else 0
+private def mult (x α β : Fin 4 → F) (θ : F × F) (ℓ : (F × F) × (F × F)) : ℕ := ∑ p ∈ pairs4, if ℓ ∈ Ev x α β θ p.1 p.2 then 1 else 0
 private def matching (x α β : Fin 4 → F) (θ : F × F) (ℓ : (F × F) × (F × F)) : ℕ :=
  (if ℓ ∈ Ev x α β θ 0 1 ∧ ℓ ∈ Ev x α β θ 2 3 then 1 else 0) +
  (if ℓ ∈ Ev x α β θ 0 2 ∧ ℓ ∈ Ev x α β θ 1 3 then 1 else 0) +
@@ -1970,11 +1685,9 @@ private theorem mult_eq (ℓ : (F × F) × (F × F)) : mult x α β θ ℓ =
      (if ℓ ∈ Ev x α β θ 1 3 then 1 else 0) + (if ℓ ∈ Ev x α β θ 2 3 then 1 else 0) := by
  unfold mult
  rw [show pairs4 = {(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)} from by decide]
- rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
-   sum_insert (by decide), sum_singleton]
+ rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_singleton]
  ring
-private theorem Ev_const (hx : Function.Injective x) {ℓ : (F × F) × (F × F)}
-   (hc : ℓ.1.2 = 0 ∧ ℓ.2.2 = 0) {m n : Fin 4} (h : m ≠ n) :
+private theorem Ev_const (hx : Function.Injective x) {ℓ : (F × F) × (F × F)} (hc : ℓ.1.2 = 0 ∧ ℓ.2.2 = 0) {m n : Fin 4} (h : m ≠ n) :
    ℓ ∈ Ev x α β θ m n ↔ pt ℓ (x 0) ∈ BLs θ α β := by
  rw [mem_Ev, ← tab_inter_eq_BLs hx h.symm, mem_inter]
  simp only [pt, hc.1, hc.2, zero_mul, add_zero]
@@ -1995,11 +1708,9 @@ private theorem mc_aux (E : Fin 4 → Fin 4 → Prop) [DecidableRel E] (hS : ∀
  have := hS 3 0 1 2 (by decide); have := hS 3 0 2 1 (by decide); have := hS 3 1 2 0 (by decide)
  simp only [hE 1 0, hE 2 0, hE 2 1, hE 3 0, hE 3 1, hE 3 2] at *
  clear hS hE
- by_cases E 0 1 <;> by_cases E 0 2 <;> by_cases E 0 3 <;> by_cases E 1 2 <;> by_cases E 1 3 <;>
-   by_cases E 2 3 <;> simp_all
+ by_cases E 0 1 <;> by_cases E 0 2 <;> by_cases E 0 3 <;> by_cases E 1 2 <;> by_cases E 1 3 <;> by_cases E 2 3 <;> simp_all
 private theorem mult_classify (hx : Function.Injective x) (hBL : #(BLs θ α β) ≤ 2) (ℓ : (F × F) × (F × F)) :
-   (mult x α β θ ℓ : ℤ) - (if 1 ≤ mult x α β θ ℓ then 1 else 0) =
-     matching x α β θ ℓ + 2 * (if mult x α β θ ℓ = 3 then 1 else 0) +
+   (mult x α β θ ℓ : ℤ) - (if 1 ≤ mult x α β θ ℓ then 1 else 0) = matching x α β θ ℓ + 2 * (if mult x α β θ ℓ = 3 then 1 else 0) +
        2 * (if ℓ ∈ constLines (BLs θ α β) then 1 else 0) := by
  rw [mult_eq, matching]
  by_cases hconst : ℓ.1.2 = 0 ∧ ℓ.2.2 = 0
@@ -2008,8 +1719,7 @@ private theorem mult_classify (hx : Function.Injective x) (hBL : #(BLs θ α β)
      simp only [constLines, mem_image]
      refine ⟨fun ⟨P, hP, e⟩ => ?_, fun h => ⟨_, h, ?_⟩⟩
      · subst e; simpa [pt] using hP
-     · exact Prod.ext (Prod.ext (by simp [pt, hconst.1]) hconst.1.symm)
-         (Prod.ext (by simp [pt, hconst.2]) hconst.2.symm)
+     · exact Prod.ext (Prod.ext (by simp [pt, hconst.1]) hconst.1.symm) (Prod.ext (by simp [pt, hconst.2]) hconst.2.symm)
    simp only [hEv (by decide : (0 : Fin 4) ≠ 1), hEv (by decide : (0 : Fin 4) ≠ 2),
      hEv (by decide : (0 : Fin 4) ≠ 3), hEv (by decide : (1 : Fin 4) ≠ 2),
      hEv (by decide : (1 : Fin 4) ≠ 3), hEv (by decide : (2 : Fin 4) ≠ 3), hcl]
@@ -2023,22 +1733,19 @@ private theorem mult_classify (hx : Function.Injective x) (hBL : #(BLs θ α β)
      exact ⟨this.1, this.2.2.2 n p h.1.symm h.2.1.symm h.2.2.2.1⟩
  rw [if_neg hcl, mul_zero, add_zero]
  exact mc_aux (fun m n => ℓ ∈ Ev x α β θ m n) S fun m n => by rw [Ev_symm]
-private def Isum (x α β : Fin 4 → F) (θ : F × F) : ℕ :=
- #(Ev x α β θ 0 1 ∩ Ev x α β θ 2 3) + #(Ev x α β θ 0 2 ∩ Ev x α β θ 1 3) +
+private def Isum (x α β : Fin 4 → F) (θ : F × F) : ℕ := #(Ev x α β θ 0 1 ∩ Ev x α β θ 2 3) + #(Ev x α β θ 0 2 ∩ Ev x α β θ 1 3) +
    #(Ev x α β θ 0 3 ∩ Ev x α β θ 1 2)
-private def starSet (x α β : Fin 4 → F) (θ : F × F) : Finset ((F × F) × (F × F)) :=
- univ.filter fun ℓ => mult x α β θ ℓ = 3
+private def starSet (x α β : Fin 4 → F) (θ : F × F) : Finset ((F × F) × (F × F)) := univ.filter fun ℓ => mult x α β θ ℓ = 3
 private theorem card_eq_sum_indicator {α : Type*} [Fintype α] [DecidableEq α]
    (t : Finset α) : (#t : ℤ) = ∑ ℓ : α, if ℓ ∈ t then (1 : ℤ) else 0 := by
  rw [sum_boole, filter_mem_eq_inter, univ_inter]
 private theorem deficit_eq (hx : Function.Injective x) (hBL : #(BLs θ α β) ≤ 2) :
-   (∑ p ∈ pairs4, (#(Ev x α β θ p.1 p.2) : ℤ)) - #(goodUnion x α β θ) =
-     Isum x α β θ + 2 * #(starSet x α β θ) + 2 * #(BLs θ α β) := by
+   (∑ p ∈ pairs4, (#(Ev x α β θ p.1 p.2) : ℤ)) - #(goodUnion x α β θ) = Isum x α β θ + 2 * #(starSet x α β θ) + 2 * #(BLs θ α β) := by
  classical
  have hI := @card_eq_sum_indicator ((F × F) × (F × F)) _ _
  have h := sum_congr rfl fun ℓ (_ : ℓ ∈ univ) => mult_classify hx hBL ℓ
  have hm : ∀ ℓ, 1 ≤ mult x α β θ ℓ ↔ ℓ ∈ goodUnion x α β θ := fun ℓ => by
-   simp [mult, goodUnion_eq_biUnion, Nat.one_le_iff_ne_zero, sum_eq_zero_iff]
+   simp [mult, goodUnion_eq_biUnion, Nat.one_le_iff_ne_zero]
  simp only [hm] at h
  simp only [sum_sub_distrib, sum_add_distrib, ← mul_sum, mult, matching, Nat.cast_sum,
    Nat.cast_add, Nat.cast_ite, Nat.cast_one, Nat.cast_zero] at h
@@ -2046,8 +1753,7 @@ private theorem deficit_eq (hx : Function.Injective x) (hBL : #(BLs θ α β) �
  rw [← card_constLines (Z := BLs θ α β), Isum, starSet, card_filter]; push_cast
  simp only [hI, mem_inter, mult]
  linarith
-private def centre (x α β : Fin 4 → F) (θ : F × F) (m : Fin 4) : Finset ((F × F) × (F × F)) :=
- univ.filter fun ℓ => pt ℓ (x m) ∈ BLs θ α β ∧
+private def centre (x α β : Fin 4 → F) (θ : F × F) (m : Fin 4) : Finset ((F × F) × (F × F)) := univ.filter fun ℓ => pt ℓ (x m) ∈ BLs θ α β ∧
    (∀ j : Fin 4, pt ℓ (x j) ∈ Zs θ.1 θ.2 (tab x α β m)) ∧
    ¬ (ℓ.1.2 = 0 ∧ ℓ.2.2 = 0)
 private theorem exists_two_ne (m : Fin 4) : ∃ n p : Fin 4, n ≠ m ∧ p ≠ m ∧ n ≠ p := by
@@ -2056,17 +1762,14 @@ private theorem exists_two_ne (m : Fin 4) : ∃ n p : Fin 4, n ≠ m ∧ p ≠ m
  · exact ⟨0, 2, by decide, by decide, by decide⟩
  · exact ⟨0, 1, by decide, by decide, by decide⟩
  · exact ⟨0, 1, by decide, by decide, by decide⟩
-private theorem card_vline {a b : F} (h : a ≠ 0 ∨ b ≠ 0) :
-   #(univ.filter fun v : F × F => v ≠ 0 ∧ a * v.1 + b * v.2 = 0) ≤ qF - 1 := by
+private theorem card_vline {a b : F} (h : a ≠ 0 ∨ b ≠ 0) : #(univ.filter fun v : F × F => v ≠ 0 ∧ a * v.1 + b * v.2 = 0) ≤ qF - 1 := by
  rcases h with h | h
- · refine (card_le_card_of_injOn Prod.snd (t := univ.erase 0) (fun v hv => ?_) (fun v hv w hw e => ?_)).trans
-     (by simp [card_erase_of_mem])
+ · refine (card_le_card_of_injOn Prod.snd (t := univ.erase 0) (fun v hv => ?_) (fun v hv w hw e => ?_)).trans (by simp [card_erase_of_mem])
    · have hv := (mem_filter.1 hv).2
      exact mem_erase.2 ⟨fun h2 => hv.1 (Prod.ext (by simpa [h2, h] using hv.2) h2), mem_univ _⟩
    · have hv := (mem_filter.1 hv).2; have hw := (mem_filter.1 hw).2
      exact Prod.ext (mul_left_cancel₀ h (by linear_combination hv.2 - hw.2 - b * e)) e
- · refine (card_le_card_of_injOn Prod.fst (t := univ.erase 0) (fun v hv => ?_) (fun v hv w hw e => ?_)).trans
-     (by simp [card_erase_of_mem])
+ · refine (card_le_card_of_injOn Prod.fst (t := univ.erase 0) (fun v hv => ?_) (fun v hv w hw e => ?_)).trans (by simp [card_erase_of_mem])
    · have hv := (mem_filter.1 hv).2
      exact mem_erase.2 ⟨fun h1 => hv.1 (Prod.ext h1 (by simpa [h1, h] using hv.2)), mem_univ _⟩
    · have hv := (mem_filter.1 hv).2; have hw := (mem_filter.1 hw).2
@@ -2078,8 +1781,7 @@ private theorem card_centre_le (hx : Function.Injective x) (h : Ind α β) (m : 
         then 1 else 0) * #(BLs θ α β) * (qF - 1) := by
  classical
  set E := tab x α β m
- have key : ∀ V : Finset (F × F), (∀ ℓ ∈ centre x α β θ m, (ℓ.1.2, ℓ.2.2) ∈ V) →
-     #(centre x α β θ m) ≤ #(BLs θ α β) * #V := fun V hV =>
+ have key : ∀ V : Finset (F × F), (∀ ℓ ∈ centre x α β θ m, (ℓ.1.2, ℓ.2.2) ∈ V) → #(centre x α β θ m) ≤ #(BLs θ α β) * #V := fun V hV =>
    (card_le_card_of_injOn (fun ℓ => (pt ℓ (x m), (ℓ.1.2, ℓ.2.2)))
      (fun ℓ hℓ => mem_product.2 ⟨(mem_filter.1 hℓ).2.1, hV ℓ hℓ⟩) fun ℓ _ ℓ' _ e => by
        obtain ⟨⟨a1, b1⟩, a2, b2⟩ := ℓ; obtain ⟨⟨a1', b1'⟩, a2', b2'⟩ := ℓ'
@@ -2097,15 +1799,13 @@ private theorem card_centre_le (hx : Function.Injective x) (h : Ind α β) (m : 
      (univ.filter fun v : F × F => v ≠ 0 ∧ 0 * v.1 + 1 * v.2 = 0)
    refine (key _ fun ℓ hℓ => ?_).trans ((Nat.mul_le_mul_left _ (hV.trans (add_le_add
      (card_vline (by simp)) (card_vline (by simp))))).trans (by ring_nf; rfl))
-   obtain ⟨h2, -, -⟩ := three_roots (hx.ne hnm.symm) (hx.ne hpm.symm) (hx.ne hnp)
-     (hroot ℓ hℓ m) (hroot ℓ hℓ n) (hroot ℓ hℓ p)
+   obtain ⟨h2, -, -⟩ := three_roots (hx.ne hnm.symm) (hx.ne hpm.symm) (hx.ne hnp) (hroot ℓ hℓ m) (hroot ℓ hℓ n) (hroot ℓ hℓ p)
    simp only [gvCoeff, mul_assoc, mul_eq_zero, hc.2, false_or] at h2
    rcases h2 with h2 | h2
    · exact mem_union_left _ (mem_filter.2 ⟨mem_univ _, hnz ℓ hℓ, by simp [h2]⟩)
    · exact mem_union_right _ (mem_filter.2 ⟨mem_univ _, hnz ℓ hℓ, by simp [h2]⟩)
  · refine (key (univ.filter fun v : F × F => v ≠ 0 ∧ Ac θ E * v.1 + Bc θ E * v.2 = 0)
-     fun ℓ hℓ => mem_filter.2 ⟨mem_univ _, hnz ℓ hℓ, ?_⟩).trans ((Nat.mul_le_mul_left _
-       (card_vline ?_)).trans (by ring_nf; rfl))
+     fun ℓ hℓ => mem_filter.2 ⟨mem_univ _, hnz ℓ hℓ, ?_⟩).trans ((Nat.mul_le_mul_left _ (card_vline ?_)).trans (by ring_nf; rfl))
    · have h1 := hroot ℓ hℓ m; have h2 := hroot ℓ hℓ n
      simp only [gvCoeff, hl.1, zero_mul, add_zero, zero_add] at h1 h2
      exact mul_right_cancel₀ (sub_ne_zero.2 (hx.ne hnm.symm)) (by linear_combination h1 - h2)
@@ -2119,8 +1819,7 @@ private theorem card_centre_le (hx : Function.Injective x) (h : Ind α β) (m : 
    exact pt_inj_of_nonconst (hx.ne (by decide : (0 : Fin 4) ≠ 1)) hℓ.2.2 (rigid_Zs hrr
      (fun hdt => hc ⟨hdt, hrr⟩) (hx.ne (by decide : (0 : Fin 4) ≠ 1)) (hx.ne (by decide : (0 : Fin 4) ≠ 2))
      (hx.ne (by decide : (1 : Fin 4) ≠ 2)) ℓ (hℓ.2.1 0) (hℓ.2.1 1) (hℓ.2.1 2)).1
-private theorem star_centre_exists (hx : Function.Injective x)
-   (hBL : #(BLs θ α β) ≤ 2) {ℓ : (F × F) × (F × F)}
+private theorem star_centre_exists (hx : Function.Injective x) (hBL : #(BLs θ α β) ≤ 2) {ℓ : (F × F) × (F × F)}
    (hmult : mult x α β θ ℓ = 3) :
    ∃ m : Fin 4, ℓ ∈ centre x α β θ m := by
  rw [mult_eq] at hmult
@@ -2133,8 +1832,7 @@ private theorem star_centre_exists (hx : Function.Injective x)
  by_contra hne
  have S : ∀ m n p r : Fin 4, m ≠ n ∧ m ≠ p ∧ m ≠ r ∧ n ≠ p ∧ n ≠ r ∧ p ≠ r →
      ℓ ∈ Ev x α β θ m n → ℓ ∈ Ev x α β θ m p → False := fun m n p r h h1 h2 => by
-   obtain ⟨-, h3, h4, -⟩ := star_of_adjacent hx hBL h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2.1
-     h.2.2.2.2.2 h1 h2 hconst
+   obtain ⟨-, h3, h4, -⟩ := star_of_adjacent hx hBL h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2 h1 h2 hconst
    exact hne ⟨m, mem_filter.2 ⟨mem_univ _, h3, h4, hconst⟩⟩
  have := S 0 1 2 3 (by decide); have := S 0 1 3 2 (by decide); have := S 0 2 3 1 (by decide)
  have := S 1 0 2 3 (by decide); have := S 1 0 3 2 (by decide); have := S 1 2 3 0 (by decide)
@@ -2155,21 +1853,17 @@ private theorem gv_combo (θ : F × F) (a b : F) (p p' : F) : gv θ.1 θ.2 (a �
  unfold gv; simp; ring
 private theorem gv_tab (θ : F × F) (k : Fin 4) (p p' : F) : gv θ.1 θ.2 (tab x α β k) p p' =
      gv θ.1 θ.2 α p p' + ((x 0 + x 1 + x 2 + x 3) - x k) * gv θ.1 θ.2 β p p' := by
- rw [tab, show α + ((x 0 + x 1 + x 2 + x 3) - x k) • β =
-   (1 : F) • α + ((x 0 + x 1 + x 2 + x 3) - x k) • β by simp, gv_combo]
+ rw [tab, show α + ((x 0 + x 1 + x 2 + x 3) - x k) • β = (1 : F) • α + ((x 0 + x 1 + x 2 + x 3) - x k) • β by simp, gv_combo]
  ring
-private def pDeltaPar (x : Fin 4 → F) (m n r s : Fin 4) : F :=
- (x r * x s - x m * x n) / ((x m + x n) - (x r + x s))
+private def pDeltaPar (x : Fin 4 → F) (m n r s : Fin 4) : F := (x r * x s - x m * x n) / ((x m + x n) - (x r + x s))
 private def pDA (x : Fin 4 → F) (m n r s : Fin 4) : F := if x m + x n = x r + x s then 1
  else (x 0 + x 1 + x 2 + x 3) + pDeltaPar x m n r s
 private def pDB (x : Fin 4 → F) (m n r s : Fin 4) : F := if x m + x n = x r + x s then 0 else 1
 private def pCA (x : Fin 4 → F) (m n r s : Fin 4) : F := if x m + x n = x r + x s then -(x m + x n)
  else x m * x n - (x r + x s) * pDeltaPar x m n r s
-private def pCB (x : Fin 4 → F) (m n r s : Fin 4) : F :=
- if x m + x n = x r + x s then 1 else pDeltaPar x m n r s
+private def pCB (x : Fin 4 → F) (m n r s : Fin 4) : F := if x m + x n = x r + x s then 1 else pDeltaPar x m n r s
 private def pE (x α β : Fin 4 → F) (m n r s : Fin 4) : Fin 4 → F := pDB x m n r s • α + pDA x m n r s • β
-private theorem cubic_pair {C0 C1 C2 C3 u v : F} (huv : u ≠ v)
-   (hu : C0 + C1 * u + C2 * u ^ 2 + C3 * u ^ 3 = 0)
+private theorem cubic_pair {C0 C1 C2 C3 u v : F} (huv : u ≠ v) (hu : C0 + C1 * u + C2 * u ^ 2 + C3 * u ^ 3 = 0)
    (hv : C0 + C1 * v + C2 * v ^ 2 + C3 * v ^ 3 = 0) :
    C1 = C3 * (u * v) - (C2 + C3 * (u + v)) * (u + v) ∧ C0 = (C2 + C3 * (u + v)) * (u * v) := by
  have hC1 : C1 = C3 * (u * v) - (C2 + C3 * (u + v)) * (u + v) := by
@@ -2179,14 +1873,11 @@ private theorem cubic_pair {C0 C1 C2 C3 u v : F} (huv : u ≠ v)
    linear_combination this
  refine ⟨hC1, ?_⟩
  linear_combination hu - u * hC1
-private theorem factorisation (hx : Function.Injective x)
-   {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
+private theorem factorisation (hx : Function.Injective x) {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s)
    {ℓ : (F × F) × (F × F)}
    (h1 : ℓ ∈ Ev x α β θ m n) (h2 : ℓ ∈ Ev x α β θ r s) :
-   ∃ κ lam : F,
-     (gvCoeff θ α ℓ).1 = lam * pCA x m n r s ∧
-     (gvCoeff θ α ℓ).2.1 = κ * pCA x m n r s - lam * pDA x m n r s ∧
+   ∃ κ lam : F, (gvCoeff θ α ℓ).1 = lam * pCA x m n r s ∧ (gvCoeff θ α ℓ).2.1 = κ * pCA x m n r s - lam * pDA x m n r s ∧
      (gvCoeff θ α ℓ).2.2 = -κ * pDA x m n r s ∧
      (gvCoeff θ β ℓ).1 = lam * pCB x m n r s ∧
      (gvCoeff θ β ℓ).2.1 = κ * pCB x m n r s + lam * pDB x m n r s ∧
@@ -2214,10 +1905,8 @@ private theorem factorisation (hx : Function.Injective x)
      rcases mul_eq_zero.1 (by linear_combination hp + x m * hcol : (x m - x r) * (x m - x s) = 0) with h | h
      · exact hmr (hx (by linear_combination h))
      · exact hms (hx (by linear_combination h))
-   have hb2 := (mul_eq_zero.1 (by linear_combination F1 - G1 + (B.2.1 - Λ) * hcol :
-     B.2.2 * (x r * x s - x m * x n) = 0)).resolve_right hp
-   have hΛ0 := (mul_eq_zero.1 (by linear_combination F0 - G0 + B.1 * hcol :
-     Λ * (x r * x s - x m * x n) = 0)).resolve_right hp
+   have hb2 := (mul_eq_zero.1 (by linear_combination F1 - G1 + (B.2.1 - Λ) * hcol : B.2.2 * (x r * x s - x m * x n) = 0)).resolve_right hp
+   have hΛ0 := (mul_eq_zero.1 (by linear_combination F0 - G0 + B.1 * hcol : Λ * (x r * x s - x m * x n) = 0)).resolve_right hp
    refine ⟨B.2.1, B.1, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [pDA, pDB, pCA, pCB, if_pos hcol]
    · linear_combination F0 + (x m * x n) * hΛ0 + B.1 * hcol
    · linear_combination F1 + (x m * x n) * hb2 - (x m + x n) * hΛ0 + B.2.1 * hcol
@@ -2239,10 +1928,8 @@ private theorem factorisation (hx : Function.Injective x)
    · linear_combination hb0
    · linear_combination hb1
    · ring
-private def pDelta (x : Fin 4 → F) (m n r s : Fin 4) : F :=
- pDB x m n r s * pCA x m n r s + pDA x m n r s * pCB x m n r s
-private theorem pDelta_ne (hx : Function.Injective x)
-   {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
+private def pDelta (x : Fin 4 → F) (m n r s : Fin 4) : F := pDB x m n r s * pCA x m n r s + pDA x m n r s * pCB x m n r s
+private theorem pDelta_ne (hx : Function.Injective x) {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s) :
    pDelta x m n r s ≠ 0 := by
  by_cases hcol : x m + x n = x r + x s
@@ -2279,15 +1966,10 @@ private theorem pE_ne (h : Ind α β) {m n r s : Fin 4} : pE x α β m n r s ≠
  by_cases hcol : x m + x n = x r + x s
  · right; simp [pDA, hcol]
  · left; simp [pDB, hcol]
-private theorem rr_pE {m n r s : Fin 4} : rr θ.1 θ.2 (pE x α β m n r s) =
-     pDB x m n r s * rr θ.1 θ.2 α + pDA x m n r s * rr θ.1 θ.2 β :=
+private theorem rr_pE {m n r s : Fin 4} : rr θ.1 θ.2 (pE x α β m n r s) = pDB x m n r s * rr θ.1 θ.2 α + pDA x m n r s * rr θ.1 θ.2 β :=
  rr_combo θ _ _
-private theorem Ac_pE {m n r s : Fin 4} : Ac θ (pE x α β m n r s) =
-     pDB x m n r s * Ac θ α + pDA x m n r s * Ac θ β :=
- Ac_combo θ _ _
-private theorem Bc_pE {m n r s : Fin 4} : Bc θ (pE x α β m n r s) =
-     pDB x m n r s * Bc θ α + pDA x m n r s * Bc θ β :=
- Bc_combo θ _ _
+private theorem Ac_pE {m n r s : Fin 4} : Ac θ (pE x α β m n r s) = pDB x m n r s * Ac θ α + pDA x m n r s * Ac θ β := Ac_combo θ _ _
+private theorem Bc_pE {m n r s : Fin 4} : Bc θ (pE x α β m n r s) = pDB x m n r s * Bc θ α + pDA x m n r s * Bc θ β := Bc_combo θ _ _
 private theorem BLs_subset_pE {m n r s : Fin 4} : BLs θ α β ⊆ Zs θ.1 θ.2 (pE x α β m n r s) := by
  intro y hy
  rw [mem_BLs] at hy
@@ -2320,10 +2002,8 @@ private theorem conic_count {A B C : F} (hC : C ≠ 0) : #(univ.filter fun v : F
    refine (card_le_card_of_injOn Prod.fst (t := univ.erase 0) (fun v hv => mem_erase.2
      ⟨(hS hv).1, mem_univ _⟩) fun v hv w hw e => Prod.ext e ?_).trans (by simp [card_erase_of_mem])
    obtain ⟨h1, -, h3⟩ := hS hv; obtain ⟨-, -, h3'⟩ := hS hw
-   exact mul_left_cancel₀ (mul_ne_zero hC h1)
-     (by linear_combination -h3 + h3' + (A - C * w.2) * e + (v.2 - w.2) * hB)
- refine (card_le_card_of_injOn Prod.snd (t := (univ.erase 0).erase (A / C)) (fun v hv => ?_)
-   fun v hv w hw e => ?_).trans ?_
+   exact mul_left_cancel₀ (mul_ne_zero hC h1) (by linear_combination -h3 + h3' + (A - C * w.2) * e + (v.2 - w.2) * hB)
+ refine (card_le_card_of_injOn Prod.snd (t := (univ.erase 0).erase (A / C)) (fun v hv => ?_) fun v hv w hw e => ?_).trans ?_
  · obtain ⟨-, h2, h3⟩ := hS hv
    refine mem_erase.2 ⟨fun h => hB ?_, mem_erase.2 ⟨h2, mem_univ _⟩⟩
    rw [eq_div_iff hC] at h
@@ -2334,25 +2014,20 @@ private theorem conic_count {A B C : F} (hC : C ≠ 0) : #(univ.filter fun v : F
    exact Prod.ext (mul_left_cancel₀ this (by linear_combination -h3 + h3' + (B - C * w.1) * e)) e
  · by_cases hA : A = 0
    · simp [hA, hB, card_erase_of_mem]
-   · rw [if_pos ⟨hA, hB⟩, card_erase_of_mem (mem_erase.2 ⟨div_ne_zero hA hC, mem_univ _⟩),
-       card_erase_of_mem (mem_univ _), card_univ]; omega
-private def FactIds (x α β : Fin 4 → F) (θ : F × F) (m n r s : Fin 4)
-   (κ lam : F) (ℓ : (F × F) × (F × F)) : Prop :=
+   · rw [if_pos ⟨hA, hB⟩, card_erase_of_mem (mem_erase.2 ⟨div_ne_zero hA hC, mem_univ _⟩), card_erase_of_mem (mem_univ _), card_univ]; omega
+private def FactIds (x α β : Fin 4 → F) (θ : F × F) (m n r s : Fin 4) (κ lam : F) (ℓ : (F × F) × (F × F)) : Prop :=
  (gvCoeff θ α ℓ).1 = lam * pCA x m n r s ∧
  (gvCoeff θ α ℓ).2.1 = κ * pCA x m n r s - lam * pDA x m n r s ∧
  (gvCoeff θ α ℓ).2.2 = -κ * pDA x m n r s ∧
  (gvCoeff θ β ℓ).1 = lam * pCB x m n r s ∧
  (gvCoeff θ β ℓ).2.1 = κ * pCB x m n r s + lam * pDB x m n r s ∧
  (gvCoeff θ β ℓ).2.2 = κ * pDB x m n r s
-private def typeISet (x α β : Fin 4 → F) (θ : F × F) (m n r s : Fin 4)
-   (κf : (F × F) × (F × F) → F) : Finset ((F × F) × (F × F)) :=
+private def typeISet (x α β : Fin 4 → F) (θ : F × F) (m n r s : Fin 4) (κf : (F × F) × (F × F) → F) : Finset ((F × F) × (F × F)) :=
  (Ev x α β θ m n ∩ Ev x α β θ r s).filter fun ℓ => κf ℓ ≠ 0
-private def typeHSet (x α β : Fin 4 → F) (θ : F × F) (m n r s : Fin 4)
-   (κf lamf : (F × F) × (F × F) → F) : Finset ((F × F) × (F × F)) :=
+private def typeHSet (x α β : Fin 4 → F) (θ : F × F) (m n r s : Fin 4) (κf lamf : (F × F) × (F × F) → F) : Finset ((F × F) × (F × F)) :=
  (Ev x α β θ m n ∩ Ev x α β θ r s).filter fun ℓ =>
    κf ℓ = 0 ∧ lamf ℓ ≠ 0 ∧ ℓ.2.2 = 0
-private def typeVSet (x α β : Fin 4 → F) (θ : F × F) (m n r s : Fin 4)
-   (κf lamf : (F × F) × (F × F) → F) : Finset ((F × F) × (F × F)) :=
+private def typeVSet (x α β : Fin 4 → F) (θ : F × F) (m n r s : Fin 4) (κf lamf : (F × F) × (F × F) → F) : Finset ((F × F) × (F × F)) :=
  (Ev x α β θ m n ∩ Ev x α β θ r s).filter fun ℓ =>
    κf ℓ = 0 ∧ lamf ℓ ≠ 0 ∧ ℓ.1.2 = 0
 private theorem common_root {a b ra rb pa pb : F} (h1 : pb * ra + pa * rb = 0)
@@ -2368,18 +2043,15 @@ private theorem common_root {a b ra rb pa pb : F} (h1 : pb * ra + pa * rb = 0)
    have : pb * (ra * (-b / rb) + a) = 0 := by field_simp; linear_combination -b * h1 + rb * h2
    simpa [‹pb ≠ 0›] using this
 attribute [local instance] Classical.propDecidable in
-private theorem card_typeH_le (hx : Function.Injective x) (hInd : Ind α β)
-   (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem card_typeH_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
    {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s)
    (κf lamf : (F × F) × (F × F) → F)
    (hids : ∀ ℓ ∈ Ev x α β θ m n ∩ Ev x α β θ r s, FactIds x α β θ m n r s (κf ℓ) (lamf ℓ) ℓ) :
    #(typeHSet x α β θ m n r s κf lamf) ≤ qF - 1 ∧
    (rr θ.1 θ.2 (pE x α β m n r s) ≠ 0 → #(typeHSet x α β θ m n r s κf lamf) ≤ 1) ∧
-   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) ≠ 0 →
-     #(typeHSet x α β θ m n r s κf lamf) = 0) ∧
-   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) = 0 →
-     Bc θ (pE x α β m n r s) ≠ 0 → 1 ≤ #(BLs θ α β) →
+   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) ≠ 0 → #(typeHSet x α β θ m n r s κf lamf) = 0) ∧
+   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) ≠ 0 → 1 ≤ #(BLs θ α β) →
      #(typeHSet x α β θ m n r s κf lamf) ≤ qF - 2) := by
  classical
  set T := typeHSet x α β θ m n r s κf lamf
@@ -2389,8 +2061,7 @@ private theorem card_typeH_le (hx : Function.Injective x) (hInd : Ind α β)
  rw [rr_pE, Ac_pE, Bc_pE]
  set a := pDA x m n r s
  set b := pDB x m n r s
- have hf : ∀ ℓ ∈ T, ℓ.2.2 = 0 ∧ lamf ℓ ≠ 0 ∧ ℓ.1.2 ≠ 0 ∧
-     ℓ.1.2 * (rr θ.1 θ.2 α * ℓ.2.1 + Ac θ α) = -lamf ℓ * a ∧
+ have hf : ∀ ℓ ∈ T, ℓ.2.2 = 0 ∧ lamf ℓ ≠ 0 ∧ ℓ.1.2 ≠ 0 ∧ ℓ.1.2 * (rr θ.1 θ.2 α * ℓ.2.1 + Ac θ α) = -lamf ℓ * a ∧
      ℓ.1.2 * (rr θ.1 θ.2 β * ℓ.2.1 + Ac θ β) = lamf ℓ * b ∧
      ℓ.1.1 * (rr θ.1 θ.2 α * ℓ.2.1 + Ac θ α) + Bc θ α * ℓ.2.1 + α 3 = lamf ℓ * pCA x m n r s ∧
      ℓ.1.1 * (rr θ.1 θ.2 β * ℓ.2.1 + Ac θ β) + Bc θ β * ℓ.2.1 + β 3 = lamf ℓ * pCB x m n r s ∧
@@ -2419,10 +2090,8 @@ private theorem card_typeH_le (hx : Function.Injective x) (hInd : Ind α β)
    have : ℓ.1 = ℓ'.1 := by
      by_cases hα : rr θ.1 θ.2 α * ℓ.2.1 + Ac θ α = 0
      · have hβ := fun h => hD ⟨hα, h⟩
-       exact Prod.ext (mul_right_cancel₀ hβ (by linear_combination b0 - b0'))
-         (mul_right_cancel₀ hβ (by linear_combination b1 - b1'))
-     · exact Prod.ext (mul_right_cancel₀ hα (by linear_combination a0 - a0'))
-         (mul_right_cancel₀ hα (by linear_combination a1 - a1'))
+       exact Prod.ext (mul_right_cancel₀ hβ (by linear_combination b0 - b0')) (mul_right_cancel₀ hβ (by linear_combination b1 - b1'))
+     · exact Prod.ext (mul_right_cancel₀ hα (by linear_combination a0 - a0')) (mul_right_cancel₀ hα (by linear_combination a1 - a1'))
    exact Prod.ext this (Prod.ext hu (v.trans v'.symm))
  have hS : ∀ S : Finset F, (∀ ℓ ∈ T, ℓ.2.1 ∈ S) → #T ≤ #S := fun S h =>
    card_le_card_of_injOn _ h hinj
@@ -2439,8 +2108,7 @@ private theorem card_typeH_le (hx : Function.Injective x) (hInd : Ind α β)
  · by_cases hR : b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β = 0
    · by_cases hA : b * Ac θ α + a * Ac θ β = 0
      · obtain ⟨e, he⟩ := hex hR hA
-       refine (hS (univ.erase e) fun ℓ hℓ => mem_erase.2 ⟨fun h => ?_, mem_univ _⟩).trans
-         (by simp [card_erase_of_mem])
+       refine (hS (univ.erase e) fun ℓ hℓ => mem_erase.2 ⟨fun h => ?_, mem_univ _⟩).trans (by simp [card_erase_of_mem])
        exact (hf ℓ hℓ).2.2.2.2.2.2.2.2.2 (h ▸ he)
      · rw [hempty hR hA]; omega
    · have := hsmall hR; omega
@@ -2474,113 +2142,52 @@ private theorem card_typeH_le (hx : Function.Injective x) (hInd : Ind α β)
  refine mem_erase.2 ⟨fun h => hD (h ▸ ⟨he1, he2⟩), mem_erase.2 ⟨fun h => ?_, mem_univ _⟩⟩
  rw [h, he] at h3
  exact mul_ne_zero hl hΔ h3.symm
-private theorem card_typeV_le (hx : Function.Injective x) (hInd : Ind α β)
-   (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private def swE (E : Fin 4 → F) : Fin 4 → F := ![E 0, E 2, E 1, E 3]
+private theorem card_swap {X Y : Type*} {s : Finset (X × Y)} {t : Finset (Y × X)} (h : ∀ P, P ∈ s ↔ P.swap ∈ t) : #s = #t :=
+ card_nbij' Prod.swap Prod.swap (fun P hP => (h P).1 hP) (fun P hP => (h P.swap).2 hP) (fun _ _ => rfl) (fun _ _ => rfl)
+private theorem sw_Zs {t1 t2 : F} {E : Fin 4 → F} {P : F × F} : P ∈ Zs t2 t1 (swE E) ↔ P.swap ∈ Zs t1 t2 E := by
+ rw [mem_Zs, mem_Zs]; simp [gv, swE]; constructor <;> intro h <;> linear_combination h
+private theorem sw_rr (t1 t2 : F) (E : Fin 4 → F) : rr t2 t1 (swE E) = rr t1 t2 E := by
+ simp [rr, swE]; ring
+private theorem sw_dt (E : Fin 4 → F) : dt (swE E) = dt E := by simp [dt, swE]; ring
+private theorem sw_Ac (θ : F × F) (E : Fin 4 → F) : Ac θ.swap (swE E) = Bc θ E := by simp [Ac, Bc, swE]
+private theorem sw_Bc (θ : F × F) (E : Fin 4 → F) : Bc θ.swap (swE E) = Ac θ E := by simp [Ac, Bc, swE]
+private theorem sw_comb (a b : F) : swE (a • α + b • β) = a • swE α + b • swE β := by
+ funext i; fin_cases i <;> simp [swE]
+private theorem sw_tab (k : Fin 4) : tab x (swE α) (swE β) k = swE (tab x α β k) := by
+ funext i; fin_cases i <;> simp [tab, swE]
+private theorem sw_Ev {ℓ : (F × F) × (F × F)} {m n : Fin 4} : ℓ ∈ Ev x (swE α) (swE β) θ.swap m n ↔ ℓ.swap ∈ Ev x α β θ m n := by
+ simp only [mem_Ev, sw_tab, Prod.fst_swap, Prod.snd_swap, sw_Zs]; exact Iff.rfl
+private theorem sw_FactIds {m n r s : Fin 4} {κ lam : F} {ℓ : (F × F) × (F × F)} :
+   FactIds x (swE α) (swE β) θ.swap m n r s κ lam ℓ ↔ FactIds x α β θ m n r s κ lam ℓ.swap := by
+ have h : ∀ E, gvCoeff θ.swap (swE E) ℓ = gvCoeff θ E ℓ.swap := fun E => by
+   simp only [gvCoeff, Prod.fst_swap, Prod.snd_swap, sw_rr, sw_Ac, sw_Bc]
+   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp [gv, swE] <;> ring
+ simp only [FactIds, h]
+private theorem sw_BLs : #(BLs θ.swap (swE α) (swE β)) = #(BLs θ α β) := (card_swap fun P => by
+ simp only [BLs, mem_inter, Prod.fst_swap, Prod.snd_swap, sw_Zs, Prod.swap_swap]).symm
+private theorem sw_pE {m n r s : Fin 4} : pE x (swE α) (swE β) m n r s = swE (pE x α β m n r s) := by
+ rw [pE, pE, sw_comb]
+private theorem card_typeV_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
    {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s)
    (κf lamf : (F × F) × (F × F) → F)
    (hids : ∀ ℓ ∈ Ev x α β θ m n ∩ Ev x α β θ r s, FactIds x α β θ m n r s (κf ℓ) (lamf ℓ) ℓ) :
    #(typeVSet x α β θ m n r s κf lamf) ≤ qF - 1 ∧
    (rr θ.1 θ.2 (pE x α β m n r s) ≠ 0 → #(typeVSet x α β θ m n r s κf lamf) ≤ 1) ∧
-   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) ≠ 0 →
-     #(typeVSet x α β θ m n r s κf lamf) = 0) ∧
-   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) = 0 →
-     Ac θ (pE x α β m n r s) ≠ 0 → 1 ≤ #(BLs θ α β) →
+   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) ≠ 0 → #(typeVSet x α β θ m n r s κf lamf) = 0) ∧
+   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) ≠ 0 → 1 ≤ #(BLs θ α β) →
      #(typeVSet x α β θ m n r s κf lamf) ≤ qF - 2) := by
- classical
- set T := typeVSet x α β θ m n r s κf lamf
- have hΔ := pDelta_ne hx hmn hmr hms hnr hns hrs
- have hDD := pDA_pDB_ne (x := x) (m := m) (n := n) (r := r) (s := s)
- have hE3 : pE x α β m n r s 3 = pDB x m n r s * α 3 + pDA x m n r s * β 3 := by simp [pE]
- rw [rr_pE, Bc_pE, Ac_pE]
- set a := pDA x m n r s
- set b := pDB x m n r s
- have hf : ∀ ℓ ∈ T, ℓ.1.2 = 0 ∧ lamf ℓ ≠ 0 ∧ ℓ.2.2 ≠ 0 ∧
-     ℓ.2.2 * (rr θ.1 θ.2 α * ℓ.1.1 + Bc θ α) = -lamf ℓ * a ∧
-     ℓ.2.2 * (rr θ.1 θ.2 β * ℓ.1.1 + Bc θ β) = lamf ℓ * b ∧
-     ℓ.2.1 * (rr θ.1 θ.2 α * ℓ.1.1 + Bc θ α) + Ac θ α * ℓ.1.1 + α 3 = lamf ℓ * pCA x m n r s ∧
-     ℓ.2.1 * (rr θ.1 θ.2 β * ℓ.1.1 + Bc θ β) + Ac θ β * ℓ.1.1 + β 3 = lamf ℓ * pCB x m n r s ∧
-     (b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β) * ℓ.1.1 + (b * Bc θ α + a * Bc θ β) = 0 ∧
-     (b * Ac θ α + a * Ac θ β) * ℓ.1.1 + (b * α 3 + a * β 3) = lamf ℓ * pDelta x m n r s ∧
-     ¬ (rr θ.1 θ.2 α * ℓ.1.1 + Bc θ α = 0 ∧ rr θ.1 θ.2 β * ℓ.1.1 + Bc θ β = 0) := by
-   intro ℓ hℓ
-   obtain ⟨hI, hκ, hl, hv⟩ := mem_filter.1 hℓ
-   obtain ⟨a0, a1, -, b0, b1, -⟩ := hids ℓ hI
-   simp only [gvCoeff, gv_expand, hκ, hv, zero_mul, mul_zero, add_zero, zero_sub, zero_add] at a0 a1 b0 b1
-   have h1 : ℓ.2.2 ≠ 0 := fun h => hDD ⟨by simpa [h, hl] using a1, by simpa [h, hl] using b1⟩
-   have h2 : (b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β) * ℓ.1.1 + (b * Bc θ α + a * Bc θ β) = 0 :=
-     (mul_eq_zero.1 (by linear_combination b * a1 + a * b1 :
-       ((b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β) * ℓ.1.1 + (b * Bc θ α + a * Bc θ β)) * ℓ.2.2 = 0)).resolve_right h1
-   refine ⟨hv, hl, h1, by linear_combination a1, by linear_combination b1, by linear_combination a0,
-     by linear_combination b0, h2, by unfold pDelta; linear_combination b * a0 + a * b0 - ℓ.2.1 * h2,
-     fun ⟨h, h'⟩ => hDD ⟨?_, ?_⟩⟩
-   · simpa [h, hl] using a1
-   · simpa [h', hl] using b1
- have hinj : Set.InjOn (fun ℓ : (F × F) × (F × F) => ℓ.1.1) T := fun ℓ hℓ ℓ' hℓ' (hu : ℓ.1.1 = ℓ'.1.1) => by
-   obtain ⟨v, -, -, a1, b1, a0, b0, -, e, hD⟩ := hf ℓ hℓ
-   obtain ⟨v', -, -, a1', b1', a0', b0', -, e', -⟩ := hf ℓ' hℓ'
-   rw [← hu] at a1' b1' a0' b0'
-   have hl : lamf ℓ = lamf ℓ' := mul_right_cancel₀ hΔ (by rw [← e, ← e', hu])
-   rw [← hl] at a1' b1' a0' b0'
-   have : ℓ.2 = ℓ'.2 := by
-     by_cases hα : rr θ.1 θ.2 α * ℓ.1.1 + Bc θ α = 0
-     · have hβ := fun h => hD ⟨hα, h⟩
-       exact Prod.ext (mul_right_cancel₀ hβ (by linear_combination b0 - b0'))
-         (mul_right_cancel₀ hβ (by linear_combination b1 - b1'))
-     · exact Prod.ext (mul_right_cancel₀ hα (by linear_combination a0 - a0'))
-         (mul_right_cancel₀ hα (by linear_combination a1 - a1'))
-   exact Prod.ext (Prod.ext hu (v.trans v'.symm)) this
- have hS : ∀ S : Finset F, (∀ ℓ ∈ T, ℓ.1.1 ∈ S) → #T ≤ #S := fun S h =>
-   card_le_card_of_injOn _ h hinj
- have hex : b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β = 0 → b * Bc θ α + a * Bc θ β = 0 →
-     ∃ e, rr θ.1 θ.2 α * e + Bc θ α = 0 ∧ rr θ.1 θ.2 β * e + Bc θ β = 0 :=
-   fun h1 h2 => common_root h1 h2 hDD hR0
- have hsmall : b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β ≠ 0 → #T ≤ 1 := fun hR =>
-   (hS {-(b * Bc θ α + a * Bc θ β) / (b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β)} fun ℓ hℓ => by
-     rw [mem_singleton, eq_div_iff hR]; linear_combination (hf ℓ hℓ).2.2.2.2.2.2.2.1).trans (by simp)
- have hempty : b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β = 0 → b * Bc θ α + a * Bc θ β ≠ 0 → #T = 0 :=
-   fun hR hA => card_eq_zero.2 (eq_empty_of_forall_notMem fun ℓ hℓ =>
-     hA (by simpa [hR] using (hf ℓ hℓ).2.2.2.2.2.2.2.1))
- refine ⟨?_, hsmall, hempty, fun hR hA hB hb => ?_⟩
- · by_cases hR : b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β = 0
-   · by_cases hA : b * Bc θ α + a * Bc θ β = 0
-     · obtain ⟨e, he⟩ := hex hR hA
-       refine (hS (univ.erase e) fun ℓ hℓ => mem_erase.2 ⟨fun h => ?_, mem_univ _⟩).trans
-         (by simp [card_erase_of_mem])
-       exact (hf ℓ hℓ).2.2.2.2.2.2.2.2.2 (h ▸ he)
-     · rw [hempty hR hA]; omega
-   · have := hsmall hR; omega
- obtain ⟨e, he1, he2⟩ := hex hR hA
- set e1 := -(b * α 3 + a * β 3) / (b * Ac θ α + a * Ac θ β)
- have he : (b * Ac θ α + a * Ac θ β) * e1 + (b * α 3 + a * β 3) = 0 := by
-   simp only [e1]; field_simp; ring
- have hne : e1 ≠ e := by
-   rintro rfl
-   obtain ⟨y, hy⟩ := card_pos.1 (by omega : 0 < #(BLs θ α β))
-   have hyE := BLs_subset_pE (x := x) (m := m) (n := n) (r := r) (s := s) hy
-   rw [mem_Zs, gv_expand, rr_pE, Ac_pE, Bc_pE, hE3, hR, hA] at hyE
-   have hy2 : y.1 = e1 := mul_left_cancel₀ hB (by linear_combination hyE - he)
-   obtain ⟨hyα, hyβ⟩ := mem_BLs.1 hy
-   rw [gv_expand] at hyα hyβ
-   obtain ⟨k, l, hkl, hdtk, hdtl⟩ := exists_two_dt_ne hndt
-   obtain ⟨k, hkdt, hkrr⟩ := exists_dt_rr hx hR0 hkl hdtk hdtl
-   have hsub : univ.image (fun p : F => (e1, p)) ⊆ Zs θ.1 θ.2 (tab x α β k) := by
-     intro z hz
-     obtain ⟨p, -, rfl⟩ := mem_image.1 hz
-     rw [mem_Zs, gv_tab, gv_expand, gv_expand]
-     linear_combination hyα + ((x 0 + x 1 + x 2 + x 3) - x k) * hyβ + (p - y.2) * he1 +
-       ((x 0 + x 1 + x 2 + x 3) - x k) * (p - y.2) * he2 - (rr θ.1 θ.2 α * y.2 + Ac θ α +
-       ((x 0 + x 1 + x 2 + x 3) - x k) * (rr θ.1 θ.2 β * y.2 + Ac θ β)) * hy2
-   have := card_le_card hsub
-   rw [card_image_of_injective _ fun p q h => congrArg Prod.snd h, card_univ, Zs_hyp hkrr hkdt] at this
-   omega
- refine (hS ((univ.erase e1).erase e) fun ℓ hℓ => ?_).trans (by
-   rw [card_erase_of_mem (mem_erase.2 ⟨hne.symm, mem_univ _⟩), card_erase_of_mem (mem_univ _), card_univ]; omega)
- obtain ⟨-, hl, -, -, -, -, -, -, h3, hD⟩ := hf ℓ hℓ
- refine mem_erase.2 ⟨fun h => hD (h ▸ ⟨he1, he2⟩), mem_erase.2 ⟨fun h => ?_, mem_univ _⟩⟩
- rw [h, he] at h3
- exact mul_ne_zero hl hΔ h3.symm
-attribute [local instance] Classical.propDecidable in
+ have e : #(typeVSet x α β θ m n r s κf lamf) = #(typeHSet x (swE α) (swE β) θ.swap m n r s
+     (κf ∘ Prod.swap) (lamf ∘ Prod.swap)) := card_swap fun ℓ => by
+   simp only [typeVSet, typeHSet, mem_filter, mem_inter, sw_Ev, Function.comp, Prod.swap_swap, Prod.snd_swap]
+ have := card_typeH_le (α := swE α) (β := swE β) (θ := θ.swap) hx (fun a b h => hInd a b (by
+     rw [← sw_comb] at h; funext i; fin_cases i
+     exacts [congrFun h 0, congrFun h 2, congrFun h 1, congrFun h 3]))
+   (by simpa [R0, sw_rr] using hR0) (by simpa only [ndt0, sw_tab, sw_dt] using hndt) hq
+   hmn hmr hms hnr hns hrs (κf ∘ Prod.swap) (lamf ∘ Prod.swap) fun ℓ hℓ =>
+     sw_FactIds.2 (hids _ (by simpa only [mem_inter, sw_Ev] using hℓ))
+ simpa only [← e, sw_BLs, sw_pE, Prod.fst_swap, Prod.snd_swap, sw_rr, sw_Ac, sw_Bc] using this
 private theorem card_typeI_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β)
    {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s)
@@ -2601,8 +2208,7 @@ private theorem card_typeI_le (hx : Function.Injective x) (hInd : Ind α β) (hR
  set K : F := if x m + x n = x r + x s then -rr θ.1 θ.2 α else rr θ.1 θ.2 β with hK
  have hab : (x m + x n = x r + x s → a = 1 ∧ b = 0) ∧ (¬ x m + x n = x r + x s → b = 1) :=
    ⟨fun h => by simp [a, b, pDA, pDB, h], fun h => by simp [b, pDB, h]⟩
- have hf : ∀ ℓ ∈ typeISet x α β θ m n r s κf, ℓ.1.2 ≠ 0 ∧ ℓ.2.2 ≠ 0 ∧
-     b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β = 0 ∧ κf ℓ = K * ℓ.1.2 * ℓ.2.2 ∧
+ have hf : ∀ ℓ ∈ typeISet x α β θ m n r s κf, ℓ.1.2 ≠ 0 ∧ ℓ.2.2 ≠ 0 ∧ b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β = 0 ∧ κf ℓ = K * ℓ.1.2 * ℓ.2.2 ∧
      (b * Ac θ α + a * Ac θ β) * ℓ.1.2 + (b * Bc θ α + a * Bc θ β) * ℓ.2.2 =
        K * pDelta x m n r s * ℓ.1.2 * ℓ.2.2 ∧ pt ℓ (-lamf ℓ / κf ℓ) ∈ BLs θ α β ∧
      (rr θ.1 θ.2 α * (pt ℓ (-lamf ℓ / κf ℓ)).2 + Ac θ α) * ℓ.1.2 + (rr θ.1 θ.2 α *
@@ -2618,8 +2224,7 @@ private theorem card_typeI_le (hx : Function.Injective x) (hInd : Ind α β) (hR
    have hv : ℓ.1.2 * ℓ.2.2 ≠ 0 := fun h => hDD ⟨(mul_eq_zero.1
      (by linear_combination a2 - rr θ.1 θ.2 α * h : κf ℓ * a = 0)).resolve_left hκ, (mul_eq_zero.1
      (by linear_combination -b2 + rr θ.1 θ.2 β * h : κf ℓ * b = 0)).resolve_left hκ⟩
-   have hR : b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β = 0 :=
-     (mul_eq_zero.1 (by linear_combination b * a2 + a * b2 :
+   have hR : b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β = 0 := (mul_eq_zero.1 (by linear_combination b * a2 + a * b2 :
        (b * rr θ.1 θ.2 α + a * rr θ.1 θ.2 β) * (ℓ.1.2 * ℓ.2.2) = 0)).resolve_right hv
    have hk : κf ℓ = K * ℓ.1.2 * ℓ.2.2 := by
      by_cases hc : x m + x n = x r + x s
@@ -2627,24 +2232,19 @@ private theorem card_typeI_le (hx : Function.Injective x) (hInd : Ind α β) (hR
      · rw [hK, if_neg hc]; linear_combination -b2 - κf ℓ * hab.2 hc
    refine ⟨left_ne_zero_of_mul hv, right_ne_zero_of_mul hv, hR, hk, ?_, mem_BLs.2 ⟨?_, ?_⟩, ?_, ?_⟩
    · have hP : pDelta x m n r s = b * pCA x m n r s + a * pCB x m n r s := rfl
-     linear_combination b * a1 + a * b1 - (ℓ.2.1 * ℓ.1.2 + ℓ.1.1 * ℓ.2.2) * hR +
-       pDelta x m n r s * hk - κf ℓ * hP
+     linear_combination b * a1 + a * b1 - (ℓ.2.1 * ℓ.1.2 + ℓ.1.1 * ℓ.2.2) * hR + pDelta x m n r s * hk - κf ℓ * hP
    all_goals simp only [pt]
-   · rw [gv_expand]; linear_combination a0 + (-lamf ℓ / κf ℓ) * a1 + (-lamf ℓ / κf ℓ) ^ 2 * a2 +
-       (pCA x m n r s - a * (-lamf ℓ / κf ℓ)) * ht
-   · rw [gv_expand]; linear_combination b0 + (-lamf ℓ / κf ℓ) * b1 + (-lamf ℓ / κf ℓ) ^ 2 * b2 +
-       (pCB x m n r s + b * (-lamf ℓ / κf ℓ)) * ht
+   · rw [gv_expand]; linear_combination a0 + (-lamf ℓ / κf ℓ) * a1 + (-lamf ℓ / κf ℓ) ^ 2 * a2 + (pCA x m n r s - a * (-lamf ℓ / κf ℓ)) * ht
+   · rw [gv_expand]; linear_combination b0 + (-lamf ℓ / κf ℓ) * b1 + (-lamf ℓ / κf ℓ) ^ 2 * b2 + (pCB x m n r s + b * (-lamf ℓ / κf ℓ)) * ht
    · linear_combination a1 + 2 * (-lamf ℓ / κf ℓ) * a2 - a * ht
    · linear_combination b1 + 2 * (-lamf ℓ / κf ℓ) * b2 + b * ht
- refine ⟨fun hR => card_eq_zero.2 (eq_empty_of_forall_notMem fun ℓ hℓ => hR (hf ℓ hℓ).2.2.1),
-   fun hR => ?_⟩
+ refine ⟨fun hR => card_eq_zero.2 (eq_empty_of_forall_notMem fun ℓ hℓ => hR (hf ℓ hℓ).2.2.1), fun hR => ?_⟩
  have hK0 : K ≠ 0 := by
    rw [hK]; split_ifs with hc
    · exact neg_ne_zero.2 fun h => hR0 ⟨h, by simpa [(hab.1 hc).1, (hab.1 hc).2] using hR⟩
    · exact fun h => hR0 ⟨by simpa [hab.2 hc, h] using hR, h⟩
  refine (card_le_card_of_injOn (fun ℓ => (pt ℓ (-lamf ℓ / κf ℓ), (ℓ.1.2, ℓ.2.2)))
-   (t := BLs θ α β ×ˢ univ.filter fun v : F × F => v.1 ≠ 0 ∧ v.2 ≠ 0 ∧
-     (b * Ac θ α + a * Ac θ β) * v.1 + (b * Bc θ α + a * Bc θ β) * v.2 =
+   (t := BLs θ α β ×ˢ univ.filter fun v : F × F => v.1 ≠ 0 ∧ v.2 ≠ 0 ∧ (b * Ac θ α + a * Ac θ β) * v.1 + (b * Bc θ α + a * Bc θ β) * v.2 =
        K * pDelta x m n r s * v.1 * v.2) (fun ℓ hℓ => ?_) fun ℓ hℓ ℓ' hℓ' e => ?_).trans
    ((card_product _ _).le.trans (Nat.mul_le_mul_left _ (conic_count (mul_ne_zero hK0 hΔ))))
  · obtain ⟨h1, h2, -, -, h5, h6, -⟩ := hf ℓ hℓ
@@ -2666,14 +2266,19 @@ private theorem card_typeI_le (hx : Function.Injective x) (hInd : Ind α β) (hR
  simp only [pt] at h1 h2
  exact Prod.ext (Prod.ext (by linear_combination h1 - (-lamf ℓ / κf ℓ) * hv1 - ℓ'.1.2 * ht) hv1)
    (Prod.ext (by linear_combination h2 - (-lamf ℓ / κf ℓ) * hv2 - ℓ'.2.2 * ht) hv2)
-private theorem card_BLs_le_one_of_exactly_one (hx : Function.Injective x)
-   (hInd : Ind α β) (hR0 : ¬ R0 θ α β)
+private theorem card_BLs_le_one_of_exactly_one (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β)
    (hdtall : ∀ k : Fin 4, dt (tab x α β k) ≠ 0)
    {m n r s : Fin 4}
    (hR : rr θ.1 θ.2 (pE x α β m n r s) = 0)
-   (hone : (Ac θ (pE x α β m n r s) = 0 ∧ Bc θ (pE x α β m n r s) ≠ 0) ∨
-     (Ac θ (pE x α β m n r s) ≠ 0 ∧ Bc θ (pE x α β m n r s) = 0)) :
+   (hone : (Ac θ (pE x α β m n r s) = 0 ∧ Bc θ (pE x α β m n r s) ≠ 0) ∨ (Ac θ (pE x α β m n r s) ≠ 0 ∧ Bc θ (pE x α β m n r s) = 0)) :
    #(BLs θ α β) ≤ 1 := by
+ clear hInd
+ wlog hAB : Ac θ (pE x α β m n r s) = 0 ∧ Bc θ (pE x α β m n r s) ≠ 0 generalizing α β θ with H
+ · obtain ⟨hA, hB⟩ := hone.resolve_left hAB
+   rw [← sw_BLs]
+   exact H (α := swE α) (β := swE β) (θ := θ.swap) (by simpa [R0, sw_rr] using hR0)
+     (by simpa only [sw_tab, sw_dt]) (by rwa [sw_pE, Prod.fst_swap, Prod.snd_swap, sw_rr])
+     (by rw [sw_pE, sw_Ac, sw_Bc]; exact .inl ⟨hB, hA⟩) (by rw [sw_pE, sw_Ac, sw_Bc]; exact ⟨hB, hA⟩)
  by_contra hb; push Not at hb
  obtain ⟨y1, hy1, y2, hy2, hyne⟩ := one_lt_card.1 hb
  obtain ⟨k, hkdt, hkrr⟩ := exists_dt_rr hx hR0 (by decide : (0 : Fin 4) ≠ 1) (hdtall 0) (hdtall 1)
@@ -2683,112 +2288,21 @@ private theorem card_BLs_le_one_of_exactly_one (hx : Function.Injective x)
  rw [mem_Zs, gv_expand, hR] at h1 h2
  obtain ⟨a1, b1⟩ := mem_BLs.1 hy1; obtain ⟨a2, b2⟩ := mem_BLs.1 hy2
  rw [gv_expand] at a1 b1 a2 b2
- suffices ∃ L : F → F × F, Function.Injective L ∧ ∀ p, L p ∈ Zs θ.1 θ.2 (tab x α β k) by
-   obtain ⟨L, hL, hLZ⟩ := this
-   have := card_le_card (show univ.image L ⊆ _ from fun z hz => by
-     obtain ⟨p, -, rfl⟩ := mem_image.1 hz; exact hLZ p)
-   rw [card_image_of_injective _ hL, card_univ] at this
-   have : 1 ≤ qF := Fintype.card_pos
-   omega
- rcases hone with ⟨hA, hB⟩ | ⟨hA, hB⟩
- · have he : y2.2 = y1.2 := mul_left_cancel₀ hB (by linear_combination h2 - h1 - (y2.1 - y1.1) * hA)
-   have hne : y1.1 - y2.1 ≠ 0 := sub_ne_zero.2 fun h => hyne (Prod.ext h he.symm)
-   have hα := (mul_eq_zero.1 (by linear_combination a1 - a2 + (rr θ.1 θ.2 α * y2.1 + Bc θ α) * he :
-     (y1.1 - y2.1) * (rr θ.1 θ.2 α * y1.2 + Ac θ α) = 0)).resolve_left hne
-   have hβ := (mul_eq_zero.1 (by linear_combination b1 - b2 + (rr θ.1 θ.2 β * y2.1 + Bc θ β) * he :
-     (y1.1 - y2.1) * (rr θ.1 θ.2 β * y1.2 + Ac θ β) = 0)).resolve_left hne
-   refine ⟨fun p => (p, y1.2), fun p q h => congrArg Prod.fst h, fun p => ?_⟩
+ obtain ⟨hA, hB⟩ := hAB
+ have he : y2.2 = y1.2 := mul_left_cancel₀ hB (by linear_combination h2 - h1 - (y2.1 - y1.1) * hA)
+ have hne : y1.1 - y2.1 ≠ 0 := sub_ne_zero.2 fun h => hyne (Prod.ext h he.symm)
+ have hα := (mul_eq_zero.1 (by linear_combination a1 - a2 + (rr θ.1 θ.2 α * y2.1 + Bc θ α) * he :
+   (y1.1 - y2.1) * (rr θ.1 θ.2 α * y1.2 + Ac θ α) = 0)).resolve_left hne
+ have hβ := (mul_eq_zero.1 (by linear_combination b1 - b2 + (rr θ.1 θ.2 β * y2.1 + Bc θ β) * he :
+   (y1.1 - y2.1) * (rr θ.1 θ.2 β * y1.2 + Ac θ β) = 0)).resolve_left hne
+ have := card_le_card (show univ.image (fun p : F => (p, y1.2)) ⊆ Zs θ.1 θ.2 (tab x α β k) from fun z hz => by
+   obtain ⟨p, -, rfl⟩ := mem_image.1 hz
    rw [mem_Zs, gv_tab, gv_expand, gv_expand]
-   linear_combination a1 + (p - y1.1) * hα + (x 0 + x 1 + x 2 + x 3 - x k) * (b1 + (p - y1.1) * hβ)
- · have he : y2.1 = y1.1 := mul_left_cancel₀ hA (by linear_combination h2 - h1 - (y2.2 - y1.2) * hB)
-   have hne : y1.2 - y2.2 ≠ 0 := sub_ne_zero.2 fun h => hyne (Prod.ext he.symm h)
-   have hα := (mul_eq_zero.1 (by linear_combination a1 - a2 + (rr θ.1 θ.2 α * y2.2 + Ac θ α) * he :
-     (y1.2 - y2.2) * (rr θ.1 θ.2 α * y1.1 + Bc θ α) = 0)).resolve_left hne
-   have hβ := (mul_eq_zero.1 (by linear_combination b1 - b2 + (rr θ.1 θ.2 β * y2.2 + Ac θ β) * he :
-     (y1.2 - y2.2) * (rr θ.1 θ.2 β * y1.1 + Bc θ β) = 0)).resolve_left hne
-   refine ⟨fun p => (y1.1, p), fun p q h => congrArg Prod.snd h, fun p => ?_⟩
-   rw [mem_Zs, gv_tab, gv_expand, gv_expand]
-   linear_combination a1 + (p - y1.2) * hα + (x 0 + x 1 + x 2 + x 3 - x k) * (b1 + (p - y1.2) * hβ)
-attribute [local instance] Classical.propDecidable in
-private theorem part_inter_cases (hx : Function.Injective x) (hInd : Ind α β)
-   (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
-   {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
-   (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s) :
-   (rr θ.1 θ.2 (pE x α β m n r s) ≠ 0 → #(Ev x α β θ m n ∩ Ev x α β θ r s) ≤ #(BLs θ α β) + 2) ∧
-   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) ≠ 0 → Bc θ (pE x α β m n r s) ≠ 0 →
-     #(Ev x α β θ m n ∩ Ev x α β θ r s) ≤ #(BLs θ α β) * (qF - 1)) ∧
-   (rr θ.1 θ.2 (pE x α β m n r s) = 0 →
-     ((Ac θ (pE x α β m n r s) = 0 ∧ Bc θ (pE x α β m n r s) ≠ 0) ∨
-      (Ac θ (pE x α β m n r s) ≠ 0 ∧ Bc θ (pE x α β m n r s) = 0)) →
-     #(Ev x α β θ m n ∩ Ev x α β θ r s) ≤
-         #(BLs θ α β) * (qF - 1) + (qF - 1) + #(BLs θ α β) ∧
-       (1 ≤ #(BLs θ α β) → #(Ev x α β θ m n ∩ Ev x α β θ r s) ≤
-           #(BLs θ α β) * (qF - 1) + (qF - 2) + #(BLs θ α β))) ∧
-   (rr θ.1 θ.2 (pE x α β m n r s) = 0 → Ac θ (pE x α β m n r s) = 0 → Bc θ (pE x α β m n r s) = 0 →
-     #(Ev x α β θ m n ∩ Ev x α β θ r s) ≤ 2 * qF - 2) := by
- classical
- obtain ⟨k, -, -, hkdt, -⟩ := exists_two_dt_ne hndt
- have hb2 : #(BLs θ α β) ≤ 2 := card_BLs_le hx hInd hkdt
- have hex : ∀ ℓ : (F × F) × (F × F), ∃ κ lam : F,
-     ℓ ∈ Ev x α β θ m n ∩ Ev x α β θ r s → FactIds x α β θ m n r s κ lam ℓ := fun ℓ => by
-   by_cases hℓ : ℓ ∈ Ev x α β θ m n ∩ Ev x α β θ r s
-   · obtain ⟨κ, lam, h⟩ := factorisation hx hmn hmr hms hnr hns hrs (mem_inter.1 hℓ).1
-       (mem_inter.1 hℓ).2
-     exact ⟨κ, lam, fun _ => h⟩
-   · exact ⟨0, 0, fun h => absurd h hℓ⟩
- choose κf lamf hids using hex
- have hcover : Ev x α β θ m n ∩ Ev x α β θ r s ⊆ constLines (BLs θ α β) ∪
-     typeISet x α β θ m n r s κf ∪ typeHSet x α β θ m n r s κf lamf ∪
-     typeVSet x α β θ m n r s κf lamf := by
-   intro ℓ hℓ
-   obtain ⟨a0, a1, a2, b0, b1, b2⟩ := hids ℓ hℓ
-   simp only [mem_union, typeISet, typeHSet, typeVSet, mem_filter, hℓ, true_and]
-   by_cases hκ : κf ℓ = 0
-   swap; · exact Or.inl (Or.inl (Or.inr hκ))
-   rw [hκ] at a1 a2 b1 b2
-   by_cases hlam : lamf ℓ = 0
-   · rw [hlam] at a0 a1 b0 b1
-     simp only [zero_mul, sub_zero, neg_zero, add_zero] at a0 a1 a2 b0 b1 b2
-     have hBL : ∀ t, pt ℓ t ∈ BLs θ α β := fun t =>
-       mem_BLs.2 ⟨by rw [gv_pt, a0, a1, a2]; ring, by rw [gv_pt, b0, b1, b2]; ring⟩
-     by_cases hc : ℓ.1.2 = 0 ∧ ℓ.2.2 = 0
-     · refine Or.inl (Or.inl (Or.inl (mem_image.2 ⟨pt ℓ (x 0), hBL _, ?_⟩)))
-       obtain ⟨⟨a1, b1⟩, a2, b2⟩ := ℓ
-       obtain ⟨rfl, rfl⟩ := hc
-       simp only [pt, zero_mul, add_zero]
-     have := three_pt_le hx hc (by decide : (0 : Fin 4) ≠ 1) (by decide : (0 : Fin 4) ≠ 2)
-       (by decide : (1 : Fin 4) ≠ 2) (hBL _) (hBL _) (hBL _)
-     omega
-   have : ℓ.1.2 = 0 ∨ ℓ.2.2 = 0 := by
-     by_contra h; push Not at h
-     simp only [gvCoeff, zero_mul, neg_zero] at a2 b2
-     exact hR0 ⟨(mul_eq_zero.1 (by linear_combination a2 : rr θ.1 θ.2 α * (ℓ.1.2 * ℓ.2.2) = 0)).resolve_right
-       (mul_ne_zero h.1 h.2), (mul_eq_zero.1 (by linear_combination b2 :
-         rr θ.1 θ.2 β * (ℓ.1.2 * ℓ.2.2) = 0)).resolve_right (mul_ne_zero h.1 h.2)⟩
-   rcases this with h | h
-   · exact Or.inr ⟨hκ, hlam, h⟩
-   · exact Or.inl (Or.inr ⟨hκ, hlam, h⟩)
- have hI := (card_le_card hcover).trans ((card_union_le _ _).trans (Nat.add_le_add_right
-   ((card_union_le _ _).trans (Nat.add_le_add_right (card_union_le _ _) _)) _))
- rw [card_constLines] at hI
- obtain ⟨hI1, hI2⟩ := card_typeI_le hx hInd hR0 hmn hmr hms hnr hns hrs κf lamf hids
- obtain ⟨hH, hH1, hH2, hH3⟩ := card_typeH_le hx hInd hR0 hndt hq hmn hmr hms hnr hns hrs κf lamf hids
- obtain ⟨hV, hV1, hV2, hV3⟩ := card_typeV_le hx hInd hR0 hndt hq hmn hmr hms hnr hns hrs κf lamf hids
- refine ⟨fun hR => ?_, fun hR hA hB => ?_, fun hR hone => ?_, fun hR hA hB => ?_⟩
- · have := hH1 hR; have := hV1 hR; rw [hI1 hR] at hI; omega
- · have h := hI2 hR; rw [if_pos ⟨hA, hB⟩] at h; rw [hH2 hR hA, hV2 hR hB] at hI
-   generalize #(BLs θ α β) = b at *; interval_cases b <;> omega
- · have h := hI2 hR
-   rcases hone with ⟨hA, hB⟩ | ⟨hA, hB⟩
-   · rw [if_neg fun h => h.1 hA, if_neg fun h => hB h.2] at h; rw [hV2 hR hB] at hI
-     exact ⟨by omega, fun hb => by have := hH3 hR hA hB hb; omega⟩
-   · rw [if_neg fun h => h.2 hB, if_neg fun h => hA h.1] at h; rw [hH2 hR hA] at hI
-     exact ⟨by omega, fun hb => by have := hV3 hR hB hA hb; omega⟩
- · have h := hI2 hR; rw [if_neg fun h => h.1 hA, if_pos ⟨hA, hB⟩] at h
-   have : #(BLs θ α β) = 0 := by rw [BLs_eq_empty_of_pE hInd hR hA hB, card_empty]
-   omega
-private theorem pDelta_eq_factor (hx : Function.Injective x)
-   {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
+   linear_combination a1 + (p - y1.1) * hα + (x 0 + x 1 + x 2 + x 3 - x k) * (b1 + (p - y1.1) * hβ))
+ rw [card_image_of_injective _ fun p q h => congrArg Prod.fst h, card_univ] at this
+ have : 1 ≤ qF := Fintype.card_pos
+ omega
+private theorem pDelta_eq_factor (hx : Function.Injective x) {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s)
    (hcol : x m + x n ≠ x r + x s) :
    pDelta x m n r s = (pDeltaPar x m n r s + x m) * (pDeltaPar x m n r s + x n) ∧
@@ -2805,19 +2319,16 @@ private theorem pDelta_eq_factor (hx : Function.Injective x)
    linear_combination -δ * hS
  · simp only [pDelta, pDA, pDB, pCA, pCB, if_neg hcol, ← hδdef]
    linear_combination -δ * hS + hδ
-private theorem eq_of_distinct {m n r s k : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r)
-   (hms : m ≠ s) (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s) :
+private theorem eq_of_distinct {m n r s k : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s) (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s) :
    k = m ∨ k = n ∨ k = r ∨ k = s := by
  have hcard : #({m, n, r, s} : Finset (Fin 4)) = 4 := by
-   rw [card_insert_of_notMem (by simp [hmn, hmr, hms]),
-     card_insert_of_notMem (by simp [hnr, hns]), card_pair hrs]
+   rw [card_insert_of_notMem (by simp [hmn, hmr, hms]), card_insert_of_notMem (by simp [hnr, hns]), card_pair hrs]
  have huniv : ({m, n, r, s} : Finset (Fin 4)) = univ := eq_univ_of_card _ (by rw [hcard]; simp)
  have hk : k ∈ ({m, n, r, s} : Finset (Fin 4)) := by
    rw [huniv]; exact mem_univ k
  simp only [mem_insert, mem_singleton] at hk
  exact hk
-private theorem no_large_of_rr_tab_zero (hx : Function.Injective x)
-   (hR0 : ¬ R0 θ α β) {k : Fin 4} (hk : rr θ.1 θ.2 (tab x α β k) = 0)
+private theorem no_large_of_rr_tab_zero (hx : Function.Injective x) (hR0 : ¬ R0 θ α β) {k : Fin 4} (hk : rr θ.1 θ.2 (tab x α β k) = 0)
    {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s) :
    rr θ.1 θ.2 (pE x α β m n r s) ≠ 0 := by
@@ -2859,8 +2370,7 @@ private theorem no_large_of_rr_tab_zero (hx : Function.Injective x)
      simp at hΔne
    · rw [hfact2, hδk] at hΔne
      simp at hΔne
-private theorem large_iff_of_noncoll {m n r s : Fin 4} (hcol : x m + x n ≠ x r + x s) :
-   rr θ.1 θ.2 (pE x α β m n r s) = 0 ↔
+private theorem large_iff_of_noncoll {m n r s : Fin 4} (hcol : x m + x n ≠ x r + x s) : rr θ.1 θ.2 (pE x α β m n r s) = 0 ↔
      rr θ.1 θ.2 α + (x 0 + x 1 + x 2 + x 3 + pDeltaPar x m n r s) * rr θ.1 θ.2 β = 0 := by
  rw [rr_pE]
  simp only [pDA, pDB, if_neg hcol, one_mul, add_comm (rr θ.1 θ.2 α)]
@@ -2885,11 +2395,9 @@ private theorem not_large_of_delta_ne (hR0 : ¬ R0 θ α β) {m n r s m' n' r' s
  have hmul : (pDeltaPar x m n r s - pDeltaPar x m' n' r' s') * rr θ.1 θ.2 β = 0 := by
    linear_combination h1 - h2
  exact hδ (sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_right hrrβ))
-private theorem delta01_eq_iff (hx : Function.Injective x)
-   (h0 : x 0 + x 1 ≠ x 2 + x 3) (h1 : x 0 + x 2 ≠ x 1 + x 3) :
+private theorem delta01_eq_iff (hx : Function.Injective x) (h0 : x 0 + x 1 ≠ x 2 + x 3) (h1 : x 0 + x 2 ≠ x 1 + x 3) :
    pDeltaPar x 0 1 2 3 = pDeltaPar x 0 2 1 3 ↔ x 0 + x 3 = x 1 + x 2 := by
- have hdiff : pDeltaPar x 0 1 2 3 - pDeltaPar x 0 2 1 3 =
-     (-(x 0 - x 3) * (x 1 - x 2) * (x 0 - x 1 - x 2 + x 3)) /
+ have hdiff : pDeltaPar x 0 1 2 3 - pDeltaPar x 0 2 1 3 = (-(x 0 - x 3) * (x 1 - x 2) * (x 0 - x 1 - x 2 + x 3)) /
        (((x 0 + x 1) - (x 2 + x 3)) * ((x 0 + x 2) - (x 1 + x 3))) := by
    unfold pDeltaPar
    field_simp
@@ -2900,11 +2408,9 @@ private theorem delta01_eq_iff (hx : Function.Injective x)
      have h0' : pDeltaPar x 0 1 2 3 - pDeltaPar x 0 2 1 3 = 0 := by
        rw [heq]; ring
      rw [hdiff] at h0'
-     exact (div_eq_zero_iff.mp h0').resolve_right
-       (mul_ne_zero (sub_ne_zero.mpr h0) (sub_ne_zero.mpr h1))
+     exact (div_eq_zero_iff.mp h0').resolve_right (mul_ne_zero (sub_ne_zero.mpr h0) (sub_ne_zero.mpr h1))
    have h3 : x 0 - x 1 - x 2 + x 3 = 0 := by
-     have h := (mul_eq_zero.mp hnum).resolve_left
-       (mul_ne_zero (neg_ne_zero.mpr (sub_ne_zero.mpr (hx.ne (by decide))))
+     have h := (mul_eq_zero.mp hnum).resolve_left (mul_ne_zero (neg_ne_zero.mpr (sub_ne_zero.mpr (hx.ne (by decide))))
          (sub_ne_zero.mpr (hx.ne (by decide))))
      exact h
    linear_combination h3
@@ -2914,11 +2420,9 @@ private theorem delta01_eq_iff (hx : Function.Injective x)
      rw [hdiff, h3]
      simp
    linear_combination h0'
-private theorem delta02_eq_iff (hx : Function.Injective x)
-   (h0 : x 0 + x 1 ≠ x 2 + x 3) (h2 : x 0 + x 3 ≠ x 1 + x 2) :
+private theorem delta02_eq_iff (hx : Function.Injective x) (h0 : x 0 + x 1 ≠ x 2 + x 3) (h2 : x 0 + x 3 ≠ x 1 + x 2) :
    pDeltaPar x 0 1 2 3 = pDeltaPar x 0 3 1 2 ↔ x 0 + x 2 = x 1 + x 3 := by
- have hdiff : pDeltaPar x 0 1 2 3 - pDeltaPar x 0 3 1 2 =
-     (-(x 0 - x 2) * (x 1 - x 3) * (x 0 - x 1 + x 2 - x 3)) /
+ have hdiff : pDeltaPar x 0 1 2 3 - pDeltaPar x 0 3 1 2 = (-(x 0 - x 2) * (x 1 - x 3) * (x 0 - x 1 + x 2 - x 3)) /
        (((x 0 + x 1) - (x 2 + x 3)) * ((x 0 + x 3) - (x 1 + x 2))) := by
    unfold pDeltaPar
    field_simp
@@ -2929,11 +2433,9 @@ private theorem delta02_eq_iff (hx : Function.Injective x)
      have h0' : pDeltaPar x 0 1 2 3 - pDeltaPar x 0 3 1 2 = 0 := by
        rw [heq]; ring
      rw [hdiff] at h0'
-     exact (div_eq_zero_iff.mp h0').resolve_right
-       (mul_ne_zero (sub_ne_zero.mpr h0) (sub_ne_zero.mpr h2))
+     exact (div_eq_zero_iff.mp h0').resolve_right (mul_ne_zero (sub_ne_zero.mpr h0) (sub_ne_zero.mpr h2))
    have h3 : x 0 - x 1 + x 2 - x 3 = 0 := (mul_eq_zero.mp hnum).resolve_left
-       (mul_ne_zero (neg_ne_zero.mpr (sub_ne_zero.mpr (hx.ne (by decide))))
-         (sub_ne_zero.mpr (hx.ne (by decide))))
+       (mul_ne_zero (neg_ne_zero.mpr (sub_ne_zero.mpr (hx.ne (by decide)))) (sub_ne_zero.mpr (hx.ne (by decide))))
    linear_combination h3
  · intro hcol
    have h3 : x 0 - x 1 + x 2 - x 3 = 0 := by linear_combination hcol
@@ -2941,11 +2443,9 @@ private theorem delta02_eq_iff (hx : Function.Injective x)
      rw [hdiff, h3]
      simp
    linear_combination h0'
-private theorem delta12_eq_iff (hx : Function.Injective x)
-   (h1 : x 0 + x 2 ≠ x 1 + x 3) (h2 : x 0 + x 3 ≠ x 1 + x 2) :
+private theorem delta12_eq_iff (hx : Function.Injective x) (h1 : x 0 + x 2 ≠ x 1 + x 3) (h2 : x 0 + x 3 ≠ x 1 + x 2) :
    pDeltaPar x 0 2 1 3 = pDeltaPar x 0 3 1 2 ↔ x 0 + x 1 = x 2 + x 3 := by
- have hdiff : pDeltaPar x 0 2 1 3 - pDeltaPar x 0 3 1 2 =
-     (-(x 0 - x 1) * (x 2 - x 3) * (x 0 + x 1 - x 2 - x 3)) /
+ have hdiff : pDeltaPar x 0 2 1 3 - pDeltaPar x 0 3 1 2 = (-(x 0 - x 1) * (x 2 - x 3) * (x 0 + x 1 - x 2 - x 3)) /
        (((x 0 + x 2) - (x 1 + x 3)) * ((x 0 + x 3) - (x 1 + x 2))) := by
    unfold pDeltaPar
    field_simp
@@ -2956,11 +2456,9 @@ private theorem delta12_eq_iff (hx : Function.Injective x)
      have h0' : pDeltaPar x 0 2 1 3 - pDeltaPar x 0 3 1 2 = 0 := by
        rw [heq]; ring
      rw [hdiff] at h0'
-     exact (div_eq_zero_iff.mp h0').resolve_right
-       (mul_ne_zero (sub_ne_zero.mpr h1) (sub_ne_zero.mpr h2))
+     exact (div_eq_zero_iff.mp h0').resolve_right (mul_ne_zero (sub_ne_zero.mpr h1) (sub_ne_zero.mpr h2))
    have h3 : x 0 + x 1 - x 2 - x 3 = 0 := (mul_eq_zero.mp hnum).resolve_left
-       (mul_ne_zero (neg_ne_zero.mpr (sub_ne_zero.mpr (hx.ne (by decide))))
-         (sub_ne_zero.mpr (hx.ne (by decide))))
+       (mul_ne_zero (neg_ne_zero.mpr (sub_ne_zero.mpr (hx.ne (by decide)))) (sub_ne_zero.mpr (hx.ne (by decide))))
    linear_combination h3
  · intro hcol
    have h3 : x 0 + x 1 - x 2 - x 3 = 0 := by linear_combination hcol
@@ -2968,26 +2466,22 @@ private theorem delta12_eq_iff (hx : Function.Injective x)
      rw [hdiff, h3]
      simp
    linear_combination h0'
-private theorem coll_of_coll_coll (hx : Function.Injective x)
-   (h0 : x 0 + x 1 = x 2 + x 3) (h1 : x 0 + x 2 = x 1 + x 3) :
+private theorem coll_of_coll_coll (hx : Function.Injective x) (h0 : x 0 + x 1 = x 2 + x 3) (h1 : x 0 + x 2 = x 1 + x 3) :
    x 0 + x 3 = x 1 + x 2 := by
  have h2 : (2 : F) = 0 := by
    have hmul : (2 : F) * (x 1 - x 2) = 0 := by
      linear_combination h0 - h1
    exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr (hx.ne (by decide)))
  linear_combination h0 + (x 3 - x 1) * h2
-private def nrr0 (x α β : Fin 4 → F) (θ : F × F) : ℕ :=
- #(univ.filter fun k : Fin 4 => rr θ.1 θ.2 (tab x α β k) = 0)
+private def nrr0 (x α β : Fin 4 → F) (θ : F × F) : ℕ := #(univ.filter fun k : Fin 4 => rr θ.1 θ.2 (tab x α β k) = 0)
 private def ncross (x α β : Fin 4 → F) (θ : F × F) : ℕ := #(univ.filter fun k : Fin 4 =>
    dt (tab x α β k) = 0 ∧ rr θ.1 θ.2 (tab x α β k) ≠ 0)
 private theorem sum_pairs4 (f : Fin 4 × Fin 4 → ℤ) :
    ∑ p ∈ pairs4, f p = f (0, 1) + f (0, 2) + f (0, 3) + f (1, 2) + f (1, 3) + f (2, 3) := by
  rw [show pairs4 = {(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)} from by decide]
- rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
-   sum_insert (by decide), sum_singleton]
+ rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_singleton]
  ring
-private theorem sum_Ev_lb (hx : Function.Injective x) (hInd : Ind α β)
-   (hq : 4 ≤ qF) (hEmp : ∀ k : Fin 4, ¬ Emp θ.1 θ.2 (tab x α β k)) :
+private theorem sum_Ev_lb (hx : Function.Injective x) (hInd : Ind α β) (hq : 4 ≤ qF) (hEmp : ∀ k : Fin 4, ¬ Emp θ.1 θ.2 (tab x α β k)) :
    (∑ p ∈ pairs4, (#(Ev x α β θ p.1 p.2) : ℤ)) ≥ 6 * ((qF : ℤ) - 1) ^ 2 +
        3 * ((qF : ℤ) - 1) * ((qF : ℤ) * ncross x α β θ + nrr0 x α β θ) := by
  classical
@@ -2998,8 +2492,7 @@ private theorem sum_Ev_lb (hx : Function.Injective x) (hInd : Ind α β)
    rw [if_neg (hEmp k)] at h
    simp only [hδ]
    split_ifs at h ⊢ <;> omega
- have hp : ∀ m n : Fin 4, m ≠ n → ((qF : ℤ) - 1) ^ 2 +
-     ((qF : ℤ) - 1) * (δ m + δ n) ≤ #(Ev x α β θ m n) := fun m n h => by
+ have hp : ∀ m n : Fin 4, m ≠ n → ((qF : ℤ) - 1) ^ 2 + ((qF : ℤ) - 1) * (δ m + δ n) ≤ #(Ev x α β θ m n) := fun m n h => by
    rw [card_Ev hx h]; push_cast
    obtain ⟨h1, h2⟩ := hz m; obtain ⟨h3, h4⟩ := hz n
    nlinarith [mul_le_mul h3 h1 (by omega) (by positivity), mul_nonneg h2 h4]
@@ -3008,18 +2501,13 @@ private theorem sum_Ev_lb (hx : Function.Injective x) (hInd : Ind α β)
    refine sum_congr rfl fun k _ => ?_
    simp only [hδ]; split_ifs <;> simp_all
  rw [sum_pairs4, ← hs, Fin.sum_univ_four]
- linarith [hp 0 1 (by decide), hp 0 2 (by decide), hp 0 3 (by decide), hp 1 2 (by decide),
-   hp 1 3 (by decide), hp 2 3 (by decide)]
-private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β)
-   (hBL : #(BLs θ α β) ≤ 2) (hq : 4 ≤ qF)
+ linarith [hp 0 1 (by decide), hp 0 2 (by decide), hp 0 3 (by decide), hp 1 2 (by decide), hp 1 3 (by decide), hp 2 3 (by decide)]
+private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β) (hBL : #(BLs θ α β) ≤ 2) (hq : 4 ≤ qF)
    (hEmp : ∀ k : Fin 4, ¬ Emp θ.1 θ.2 (tab x α β k)) :
-   (#(starSet x α β θ) : ℤ) ≤ (2 * ncross x α β θ + nrr0 x α β θ) * #(BLs θ α β) *
-       ((qF : ℤ) - 1) := by
+   (#(starSet x α β θ) : ℤ) ≤ (2 * ncross x α β θ + nrr0 x α β θ) * #(BLs θ α β) * ((qF : ℤ) - 1) := by
  classical
- have hcentre : ∀ m : Fin 4, (#(centre x α β θ m) : ℤ) ≤
-     (if dt (tab x α β m) = 0 ∧ rr θ.1 θ.2 (tab x α β m) ≠ 0 then 2
-      else if rr θ.1 θ.2 (tab x α β m) = 0 then 1 else 0) *
-       #(BLs θ α β) * ((qF : ℤ) - 1) := by
+ have hcentre : ∀ m : Fin 4, (#(centre x α β θ m) : ℤ) ≤ (if dt (tab x α β m) = 0 ∧ rr θ.1 θ.2 (tab x α β m) ≠ 0 then 2
+      else if rr θ.1 θ.2 (tab x α β m) = 0 then 1 else 0) * #(BLs θ α β) * ((qF : ℤ) - 1) := by
    intro m
    have h := card_centre_le (θ := θ) hx hInd m
    by_cases hcross : dt (tab x α β m) = 0 ∧ rr θ.1 θ.2 (tab x α β m) ≠ 0
@@ -3034,14 +2522,12 @@ private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β)
      by_cases hrr : rr θ.1 θ.2 (tab x α β m) = 0
      · rw [if_pos ⟨hrr, hEmp m⟩] at h
        rw [if_neg hcross, if_pos hrr]
-       have h' : (#(centre x α β θ m) : ℤ) ≤
-           1 * (#(BLs θ α β) : ℤ) * ((qF : ℤ) - 1) := by
+       have h' : (#(centre x α β θ m) : ℤ) ≤ 1 * (#(BLs θ α β) : ℤ) * ((qF : ℤ) - 1) := by
          have h1 : 1 ≤ qF := by omega
          zify [h1] at h
          exact_mod_cast h
        linarith
-     · have hline : ¬ (rr θ.1 θ.2 (tab x α β m) = 0 ∧
-           ¬ Emp θ.1 θ.2 (tab x α β m)) := fun h => hrr h.1
+     · have hline : ¬ (rr θ.1 θ.2 (tab x α β m) = 0 ∧ ¬ Emp θ.1 θ.2 (tab x α β m)) := fun h => hrr h.1
        rw [if_neg hline] at h
        rw [if_neg hcross, if_neg hrr]
        simp at h ⊢
@@ -3063,14 +2549,13 @@ private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β)
    rw [sum_congr rfl (fun m _ => hsplit m), sum_add_distrib]
    congr 1
    · rw [← sum_filter]
-     simp [ncross, sum_const, nsmul_eq_mul]
+     simp [ncross, sum_const]
      ring
    · rw [← sum_filter]
      simp [nrr0]
  have hstar := card_starSet_le hx hBL
  have hstar' : (#(starSet x α β θ) : ℤ) ≤ ∑ m : Fin 4, (#(centre x α β θ m) : ℤ) := by
-   have h : (#(starSet x α β θ) : ℤ) ≤
-       ((∑ m : Fin 4, #(centre x α β θ m) : ℕ) : ℤ) := by exact_mod_cast hstar
+   have h : (#(starSet x α β θ) : ℤ) ≤ ((∑ m : Fin 4, #(centre x α β θ m) : ℕ) : ℤ) := by exact_mod_cast hstar
    push_cast at h
    exact h
  refine hstar'.trans ?_
@@ -3081,12 +2566,10 @@ private theorem starSet_card_le' (hx : Function.Injective x) (hInd : Ind α β)
  have h3 := hcentre 3
  push_cast
  push_cast at hcoeffsum
- nlinarith [h0, h1, h2, h3, hcoeffsum, mul_nonneg (show (0 : ℤ) ≤ #(BLs θ α β) by positivity)
-     (show (0 : ℤ) ≤ (qF : ℤ) - 1 by
+ nlinarith [h0, h1, h2, h3, hcoeffsum, mul_nonneg (show (0 : ℤ) ≤ #(BLs θ α β) by positivity) (show (0 : ℤ) ≤ (qF : ℤ) - 1 by
        have h4 : (4 : ℤ) ≤ qF := by exact_mod_cast hq
        omega)]
-private def largeCount (x α β : Fin 4 → F) (θ : F × F) : ℕ :=
- (if rr θ.1 θ.2 (pE x α β 0 1 2 3) = 0 then 1 else 0) +
+private def largeCount (x α β : Fin 4 → F) (θ : F × F) : ℕ := (if rr θ.1 θ.2 (pE x α β 0 1 2 3) = 0 then 1 else 0) +
  (if rr θ.1 θ.2 (pE x α β 0 2 1 3) = 0 then 1 else 0) +
  (if rr θ.1 θ.2 (pE x α β 0 3 1 2) = 0 then 1 else 0)
 private def badCount (x α β : Fin 4 → F) (θ : F × F) : ℕ := (if rr θ.1 θ.2 (pE x α β 0 1 2 3) = 0 ∧
@@ -3097,70 +2580,98 @@ private def badCount (x α β : Fin 4 → F) (θ : F × F) : ℕ := (if rr θ.1 
  (if rr θ.1 θ.2 (pE x α β 0 3 1 2) = 0 ∧ (Ac θ (pE x α β 0 3 1 2) = 0 ∨ Bc θ (pE x α β 0 3 1 2) = 0)
    then 1 else 0)
 private def extraCount (x α β : Fin 4 → F) (θ : F × F) : ℕ := (if rr θ.1 θ.2 (pE x α β 0 1 2 3) = 0 ∧
-     ((Ac θ (pE x α β 0 1 2 3) = 0 ∧ Bc θ (pE x α β 0 1 2 3) ≠ 0) ∨
-      (Ac θ (pE x α β 0 1 2 3) ≠ 0 ∧ Bc θ (pE x α β 0 1 2 3) = 0)) ∧
+     ((Ac θ (pE x α β 0 1 2 3) = 0 ∧ Bc θ (pE x α β 0 1 2 3) ≠ 0) ∨ (Ac θ (pE x α β 0 1 2 3) ≠ 0 ∧ Bc θ (pE x α β 0 1 2 3) = 0)) ∧
      #(BLs θ α β) = 2 ∧ 0 < ndt0 x α β then 1 else 0) +
- (if rr θ.1 θ.2 (pE x α β 0 2 1 3) = 0 ∧
-     ((Ac θ (pE x α β 0 2 1 3) = 0 ∧ Bc θ (pE x α β 0 2 1 3) ≠ 0) ∨
+ (if rr θ.1 θ.2 (pE x α β 0 2 1 3) = 0 ∧ ((Ac θ (pE x α β 0 2 1 3) = 0 ∧ Bc θ (pE x α β 0 2 1 3) ≠ 0) ∨
       (Ac θ (pE x α β 0 2 1 3) ≠ 0 ∧ Bc θ (pE x α β 0 2 1 3) = 0)) ∧
      #(BLs θ α β) = 2 ∧ 0 < ndt0 x α β then 1 else 0) +
- (if rr θ.1 θ.2 (pE x α β 0 3 1 2) = 0 ∧
-     ((Ac θ (pE x α β 0 3 1 2) = 0 ∧ Bc θ (pE x α β 0 3 1 2) ≠ 0) ∨
+ (if rr θ.1 θ.2 (pE x α β 0 3 1 2) = 0 ∧ ((Ac θ (pE x α β 0 3 1 2) = 0 ∧ Bc θ (pE x α β 0 3 1 2) ≠ 0) ∨
       (Ac θ (pE x α β 0 3 1 2) ≠ 0 ∧ Bc θ (pE x α β 0 3 1 2) = 0)) ∧
      #(BLs θ α β) = 2 ∧ 0 < ndt0 x α β then 1 else 0)
-private theorem part_inter_bound (hx : Function.Injective x) (hInd : Ind α β)
-   (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem part_inter_bound (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
    {m n r s : Fin 4} (hmn : m ≠ n) (hmr : m ≠ r) (hms : m ≠ s)
    (hnr : n ≠ r) (hns : n ≠ s) (hrs : r ≠ s) :
-   (#(Ev x α β θ m n ∩ Ev x α β θ r s) : ℤ) ≤ (#(BLs θ α β) + 2) +
-       (if rr θ.1 θ.2 (pE x α β m n r s) = 0 then 1 else 0) *
+   (#(Ev x α β θ m n ∩ Ev x α β θ r s) : ℤ) ≤ (#(BLs θ α β) + 2) + (if rr θ.1 θ.2 (pE x α β m n r s) = 0 then 1 else 0) *
          (#(BLs θ α β) * ((qF : ℤ) - 1) - (#(BLs θ α β) + 2)) +
-       (if rr θ.1 θ.2 (pE x α β m n r s) = 0 ∧
-           (Ac θ (pE x α β m n r s) = 0 ∨ Bc θ (pE x α β m n r s) = 0)
+       (if rr θ.1 θ.2 (pE x α β m n r s) = 0 ∧ (Ac θ (pE x α β m n r s) = 0 ∨ Bc θ (pE x α β m n r s) = 0)
          then 1 else 0) *
          ((2 * qF - 2) - #(BLs θ α β) * ((qF : ℤ) - 1)) +
-       (if rr θ.1 θ.2 (pE x α β m n r s) = 0 ∧
-           ((Ac θ (pE x α β m n r s) = 0 ∧ Bc θ (pE x α β m n r s) ≠ 0) ∨
+       (if rr θ.1 θ.2 (pE x α β m n r s) = 0 ∧ ((Ac θ (pE x α β m n r s) = 0 ∧ Bc θ (pE x α β m n r s) ≠ 0) ∨
             (Ac θ (pE x α β m n r s) ≠ 0 ∧ Bc θ (pE x α β m n r s) = 0)) ∧
            #(BLs θ α β) = 2 ∧ 0 < ndt0 x α β then 1 else 0) *
          qF := by
  classical
  obtain ⟨k, -, -, hkdt, -⟩ := exists_two_dt_ne hndt
- have hb2 := card_BLs_le (θ := θ) hx hInd hkdt
- obtain ⟨h1, h2, h3, h4⟩ := part_inter_cases hx hInd hR0 hndt hq hmn hmr hms hnr hns hrs
- have h5 := fun hR hone (hd : ndt0 x α β = 0) => card_BLs_le_one_of_exactly_one (m := m) (n := n) (r := r) (s := s) hx hInd hR0
-   (fun k hk => absurd (by unfold ndt0; exact card_pos.2 ⟨k, by simp [hk]⟩ : 0 < ndt0 x α β)
-     (by omega)) hR hone
+ have hb2 : #(BLs θ α β) ≤ 2 := card_BLs_le hx hInd hkdt
+ have hex : ∀ ℓ : (F × F) × (F × F), ∃ κ lam : F, ℓ ∈ Ev x α β θ m n ∩ Ev x α β θ r s → FactIds x α β θ m n r s κ lam ℓ := fun ℓ => by
+   by_cases hℓ : ℓ ∈ Ev x α β θ m n ∩ Ev x α β θ r s
+   · obtain ⟨κ, lam, h⟩ := factorisation hx hmn hmr hms hnr hns hrs (mem_inter.1 hℓ).1 (mem_inter.1 hℓ).2
+     exact ⟨κ, lam, fun _ => h⟩
+   · exact ⟨0, 0, fun h => absurd h hℓ⟩
+ choose κf lamf hids using hex
+ have hcover : Ev x α β θ m n ∩ Ev x α β θ r s ⊆ constLines (BLs θ α β) ∪ typeISet x α β θ m n r s κf ∪ typeHSet x α β θ m n r s κf lamf ∪
+     typeVSet x α β θ m n r s κf lamf := by
+   intro ℓ hℓ
+   obtain ⟨a0, a1, a2, b0, b1, b2⟩ := hids ℓ hℓ
+   simp only [mem_union, typeISet, typeHSet, typeVSet, mem_filter, hℓ, true_and]
+   by_cases hκ : κf ℓ = 0
+   swap; · exact Or.inl (Or.inl (Or.inr hκ))
+   rw [hκ] at a1 a2 b1 b2
+   by_cases hlam : lamf ℓ = 0
+   · rw [hlam] at a0 a1 b0 b1
+     simp only [zero_mul, sub_zero, neg_zero, add_zero] at a0 a1 a2 b0 b1 b2
+     have hBL : ∀ t, pt ℓ t ∈ BLs θ α β := fun t =>
+       mem_BLs.2 ⟨by rw [gv_pt, a0, a1, a2]; ring, by rw [gv_pt, b0, b1, b2]; ring⟩
+     by_cases hc : ℓ.1.2 = 0 ∧ ℓ.2.2 = 0
+     · refine Or.inl (Or.inl (Or.inl (mem_image.2 ⟨pt ℓ (x 0), hBL _, ?_⟩)))
+       obtain ⟨⟨a1, b1⟩, a2, b2⟩ := ℓ
+       obtain ⟨rfl, rfl⟩ := hc
+       simp only [pt, zero_mul, add_zero]
+     have := three_pt_le hx hc (by decide : (0 : Fin 4) ≠ 1) (by decide : (0 : Fin 4) ≠ 2)
+       (by decide : (1 : Fin 4) ≠ 2) (hBL _) (hBL _) (hBL _)
+     omega
+   have : ℓ.1.2 = 0 ∨ ℓ.2.2 = 0 := by
+     by_contra h; push Not at h
+     simp only [gvCoeff, zero_mul, neg_zero] at a2 b2
+     exact hR0 ⟨(mul_eq_zero.1 (by linear_combination a2 : rr θ.1 θ.2 α * (ℓ.1.2 * ℓ.2.2) = 0)).resolve_right
+       (mul_ne_zero h.1 h.2), (mul_eq_zero.1 (by linear_combination b2 :
+         rr θ.1 θ.2 β * (ℓ.1.2 * ℓ.2.2) = 0)).resolve_right (mul_ne_zero h.1 h.2)⟩
+   rcases this with h | h
+   · exact Or.inr ⟨hκ, hlam, h⟩
+   · exact Or.inl (Or.inr ⟨hκ, hlam, h⟩)
+ have hI := (card_le_card hcover).trans ((card_union_le _ _).trans (Nat.add_le_add_right
+   ((card_union_le _ _).trans (Nat.add_le_add_right (card_union_le _ _) _)) _))
+ rw [card_constLines] at hI
+ obtain ⟨hI1, hI2⟩ := card_typeI_le hx hInd hR0 hmn hmr hms hnr hns hrs κf lamf hids
+ obtain ⟨hH, hH1, hH2, hH3⟩ := card_typeH_le hx hInd hR0 hndt hq hmn hmr hms hnr hns hrs κf lamf hids
+ obtain ⟨hV, hV1, hV2, hV3⟩ := card_typeV_le hx hInd hR0 hndt hq hmn hmr hms hnr hns hrs κf lamf hids
+ have h5 := fun hR hone (hd : ndt0 x α β = 0) => card_BLs_le_one_of_exactly_one (m := m) (n := n)
+   (r := r) (s := s) hx hInd hR0 (fun k hk => absurd (by unfold ndt0; exact card_pos.2 ⟨k, by simp [hk]⟩ :
+     0 < ndt0 x α β) (by omega)) hR hone
+ have h6 := fun hR hA hB => congrArg card (BLs_eq_empty_of_pE (θ := θ) (m := m) (n := n) (r := r) (s := s) (x := x) hInd hR hA hB)
  generalize #(BLs θ α β) = b at *
- generalize #(Ev x α β θ m n ∩ Ev x α β θ r s) = I at *
  by_cases hR : rr θ.1 θ.2 (pE x α β m n r s) = 0 <;>
    by_cases hA : Ac θ (pE x α β m n r s) = 0 <;> by_cases hB : Bc θ (pE x α β m n r s) = 0 <;>
-   simp only [hR, hA, hB, true_and, false_and, and_true, and_false, true_or, or_true, false_or,
+   simp only [hR, hA, hB, true_and, false_and, and_true, and_false, or_true,
      or_false, not_true_eq_false, not_false_eq_true, ne_eq, if_true, if_false, forall_const,
-     true_implies, false_implies] at h1 h2 h3 h4 h5 ⊢ <;>
+     false_implies, card_empty] at hI1 hI2 hH1 hH2 hH3 hV1 hV2 hV3 h5 h6 ⊢ <;>
    interval_cases b <;> (try split_ifs) <;> push_cast <;> omega
-private theorem Isum_le (hx : Function.Injective x) (hInd : Ind α β)
-   (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF) :
-   (Isum x α β θ : ℤ) ≤ 3 * (#(BLs θ α β) + 2) + largeCount x α β θ *
-         (#(BLs θ α β) * ((qF : ℤ) - 1) - (#(BLs θ α β) + 2)) +
+private theorem Isum_le (hx : Function.Injective x) (hInd : Ind α β) (hR0 : ¬ R0 θ α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF) :
+   (Isum x α β θ : ℤ) ≤ 3 * (#(BLs θ α β) + 2) + largeCount x α β θ * (#(BLs θ α β) * ((qF : ℤ) - 1) - (#(BLs θ α β) + 2)) +
        badCount x α β θ * ((2 * qF - 2) - #(BLs θ α β) * ((qF : ℤ) - 1)) +
        extraCount x α β θ * qF := by
  classical
- have h0 := part_inter_bound hx hInd hR0 hndt hq
-   (m := 0) (n := 1) (r := 2) (s := 3) (by decide) (by decide) (by decide)
+ have h0 := part_inter_bound hx hInd hR0 hndt hq (m := 0) (n := 1) (r := 2) (s := 3) (by decide) (by decide) (by decide)
    (by decide) (by decide) (by decide)
- have h1 := part_inter_bound hx hInd hR0 hndt hq
-   (m := 0) (n := 2) (r := 1) (s := 3) (by decide) (by decide) (by decide)
+ have h1 := part_inter_bound hx hInd hR0 hndt hq (m := 0) (n := 2) (r := 1) (s := 3) (by decide) (by decide) (by decide)
    (by decide) (by decide) (by decide)
- have h2 := part_inter_bound hx hInd hR0 hndt hq
-   (m := 0) (n := 3) (r := 1) (s := 2) (by decide) (by decide) (by decide)
+ have h2 := part_inter_bound hx hInd hR0 hndt hq (m := 0) (n := 3) (r := 1) (s := 2) (by decide) (by decide) (by decide)
    (by decide) (by decide) (by decide)
  unfold Isum largeCount badCount extraCount
  push_cast
  push_cast at h0 h1 h2
  linarith
-private theorem pta {q d c r b L bad extra loss : ℤ} (hq : 4 ≤ q)
-   (hd : d = 0 ∨ d = 1 ∨ d = 2) (hc : c = 0 ∨ c = 1 ∨ c = 2) (hcd : c ≤ d)
+private theorem pta {q d c r b L bad extra loss : ℤ} (hq : 4 ≤ q) (hd : d = 0 ∨ d = 1 ∨ d = 2) (hc : c = 0 ∨ c = 1 ∨ c = 2) (hcd : c ≤ d)
    (hr : r = 0 ∨ r = 1) (hdcr : d ≤ c + r) (hb : b = 0 ∨ b = 1 ∨ b = 2)
    (hLr : L ≤ 3 * (1 - r)) (hbad0 : 0 ≤ bad) (hbadL : bad ≤ L)
    (hextra0 : 0 ≤ extra) (hextraL : extra ≤ L)
@@ -3181,8 +2692,7 @@ private theorem pta {q d c r b L bad extra loss : ℤ} (hq : 4 ≤ q)
  have := mul_le_mul_of_nonneg_right hextra2 q0
  have := mul_nonneg hbad0 (by omega : (0:ℤ) ≤ q - 1)
  have := mul_nonneg hextra0 q0
- rcases hd with rfl | rfl | rfl <;> rcases hc with rfl | rfl | rfl <;>
-   rcases hr with rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
+ rcases hd with rfl | rfl | rfl <;> rcases hc with rfl | rfl | rfl <;> rcases hr with rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
    rcases hcase with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, ⟨rfl, hd0⟩ | ⟨hd0, ⟨hq4, rfl⟩ | ⟨rfl, ⟨rfl | ⟨rfl, rfl⟩⟩⟩⟩⟩ <;>
    (try simp only [max_def]) <;> (try split_ifs) <;> linarith
 private theorem largeCount_le_three : largeCount x α β θ ≤ 3 := by
@@ -3205,7 +2715,7 @@ private theorem nrr0_le_one (hx : Function.Injective x) (hR0 : ¬ R0 θ α β) :
  by_contra h
  push Not at h
  obtain ⟨k, hk, l, hl, hkl⟩ := one_lt_card.mp h
- simp only [nrr0, mem_filter, mem_univ, true_and] at hk hl
+ simp only [mem_filter, mem_univ, true_and] at hk hl
  rw [rr_tab] at hk hl
  apply hR0
  have hτ : (x 0 + x 1 + x 2 + x 3 - x k) ≠ (x 0 + x 1 + x 2 + x 3 - x l) := by
@@ -3214,8 +2724,7 @@ private theorem nrr0_le_one (hx : Function.Injective x) (hR0 : ¬ R0 θ α β) :
    apply hx
    linear_combination -hτ
  have hrrβ : rr θ.1 θ.2 β = 0 := by
-   have hmul : ((x 0 + x 1 + x 2 + x 3 - x k) -
-       (x 0 + x 1 + x 2 + x 3 - x l)) * rr θ.1 θ.2 β = 0 := by
+   have hmul : ((x 0 + x 1 + x 2 + x 3 - x k) - (x 0 + x 1 + x 2 + x 3 - x l)) * rr θ.1 θ.2 β = 0 := by
      linear_combination hk - hl
    exact (mul_eq_zero.mp hmul).resolve_left (sub_ne_zero.mpr hτ)
  constructor
@@ -3237,20 +2746,16 @@ private theorem ndt0_le_ncross_add_nrr0 : ndt0 x α β ≤ ncross x α β θ + n
  by_cases hrr : rr θ.1 θ.2 (tab x α β k) = 0
  · exact Or.inr hrr
  · exact Or.inl ⟨hk, hrr⟩
-private theorem largeCount_eq_zero_of_nrr0_pos (hx : Function.Injective x)
-   (hR0 : ¬ R0 θ α β) (hr : 0 < nrr0 x α β θ) :
+private theorem largeCount_eq_zero_of_nrr0_pos (hx : Function.Injective x) (hR0 : ¬ R0 θ α β) (hr : 0 < nrr0 x α β θ) :
    largeCount x α β θ = 0 := by
  classical
  obtain ⟨k, hk⟩ := card_pos.mp hr
- simp only [nrr0, mem_filter, mem_univ, true_and] at hk
- have h0 := no_large_of_rr_tab_zero hx hR0 hk
-   (m := 0) (n := 1) (r := 2) (s := 3) (by decide) (by decide) (by decide)
+ simp only [mem_filter, mem_univ, true_and] at hk
+ have h0 := no_large_of_rr_tab_zero hx hR0 hk (m := 0) (n := 1) (r := 2) (s := 3) (by decide) (by decide) (by decide)
    (by decide) (by decide) (by decide)
- have h1 := no_large_of_rr_tab_zero hx hR0 hk
-   (m := 0) (n := 2) (r := 1) (s := 3) (by decide) (by decide) (by decide)
+ have h1 := no_large_of_rr_tab_zero hx hR0 hk (m := 0) (n := 2) (r := 1) (s := 3) (by decide) (by decide) (by decide)
    (by decide) (by decide) (by decide)
- have h2 := no_large_of_rr_tab_zero hx hR0 hk
-   (m := 0) (n := 3) (r := 1) (s := 2) (by decide) (by decide) (by decide)
+ have h2 := no_large_of_rr_tab_zero hx hR0 hk (m := 0) (n := 3) (r := 1) (s := 2) (by decide) (by decide) (by decide)
    (by decide) (by decide) (by decide)
  unfold largeCount
  rw [if_neg h0, if_neg h1, if_neg h2]
@@ -3284,8 +2789,7 @@ private theorem not_large_coll_and_noncoll (hR0 : ¬ R0 θ α β) {m n r s m' n'
  · rw [h1] at h2
    simpa using h2
  · exact h1
-private theorem largeCount_le_two_of_coll0 (hR0 : ¬ R0 θ α β)
-   (h0 : x 0 + x 1 = x 2 + x 3) (h1 : x 0 + x 2 ≠ x 1 + x 3)
+private theorem largeCount_le_two_of_coll0 (hR0 : ¬ R0 θ α β) (h0 : x 0 + x 1 = x 2 + x 3) (h1 : x 0 + x 2 ≠ x 1 + x 3)
    (h2 : x 0 + x 3 ≠ x 1 + x 2) :
    largeCount x α β θ ≤ 2 := by
  classical
@@ -3293,8 +2797,7 @@ private theorem largeCount_le_two_of_coll0 (hR0 : ¬ R0 θ α β)
  have hnot2 := not_large_coll_and_noncoll hR0 h0 h2
  unfold largeCount
  split_ifs with g0 g1 g2 <;> first | omega | (exfalso; tauto)
-private theorem largeCount_le_two_of_coll1 (hR0 : ¬ R0 θ α β)
-   (h0 : x 0 + x 1 ≠ x 2 + x 3) (h1 : x 0 + x 2 = x 1 + x 3)
+private theorem largeCount_le_two_of_coll1 (hR0 : ¬ R0 θ α β) (h0 : x 0 + x 1 ≠ x 2 + x 3) (h1 : x 0 + x 2 = x 1 + x 3)
    (h2 : x 0 + x 3 ≠ x 1 + x 2) :
    largeCount x α β θ ≤ 2 := by
  classical
@@ -3302,8 +2805,7 @@ private theorem largeCount_le_two_of_coll1 (hR0 : ¬ R0 θ α β)
  have hnot2 := not_large_coll_and_noncoll hR0 h1 h2
  unfold largeCount
  split_ifs with g0 g1 g2 <;> first | omega | (exfalso; tauto)
-private theorem largeCount_le_two_of_coll2 (hR0 : ¬ R0 θ α β)
-   (h0 : x 0 + x 1 ≠ x 2 + x 3) (h1 : x 0 + x 2 ≠ x 1 + x 3)
+private theorem largeCount_le_two_of_coll2 (hR0 : ¬ R0 θ α β) (h0 : x 0 + x 1 ≠ x 2 + x 3) (h1 : x 0 + x 2 ≠ x 1 + x 3)
    (h2 : x 0 + x 3 = x 1 + x 2) :
    largeCount x α β θ ≤ 2 := by
  classical
@@ -3311,75 +2813,63 @@ private theorem largeCount_le_two_of_coll2 (hR0 : ¬ R0 θ α β)
  have hnot1 := not_large_coll_and_noncoll hR0 h2 h1
  unfold largeCount
  split_ifs with g0 g1 g2 <;> first | omega | (exfalso; tauto)
-private theorem largeCount_eq_zero_or_three_of_all_coll
-   (h0 : x 0 + x 1 = x 2 + x 3) (h1 : x 0 + x 2 = x 1 + x 3)
+private theorem largeCount_eq_zero_or_three_of_all_coll (h0 : x 0 + x 1 = x 2 + x 3) (h1 : x 0 + x 2 = x 1 + x 3)
    (h2 : x 0 + x 3 = x 1 + x 2) :
    largeCount x α β θ = 0 ∨ largeCount x α β θ = 3 := by
  classical
  by_cases hrrβ : rr θ.1 θ.2 β = 0
  · right
    unfold largeCount
-   rw [if_pos ((large_iff_of_coll h0).mpr hrrβ), if_pos ((large_iff_of_coll h1).mpr hrrβ),
-     if_pos ((large_iff_of_coll h2).mpr hrrβ)]
+   rw [if_pos ((large_iff_of_coll h0).mpr hrrβ), if_pos ((large_iff_of_coll h1).mpr hrrβ), if_pos ((large_iff_of_coll h2).mpr hrrβ)]
  · left
    unfold largeCount
-   rw [if_neg (fun h => hrrβ ((large_iff_of_coll h0).mp h)),
-     if_neg (fun h => hrrβ ((large_iff_of_coll h1).mp h)),
+   rw [if_neg (fun h => hrrβ ((large_iff_of_coll h0).mp h)), if_neg (fun h => hrrβ ((large_iff_of_coll h1).mp h)),
      if_neg (fun h => hrrβ ((large_iff_of_coll h2).mp h))]
 private theorem pE_of_coll {m n r s : Fin 4} (hcol : x m + x n = x r + x s) : pE x α β m n r s = β := by
  unfold pE pDA pDB
  rw [if_pos hcol, if_pos hcol]
  simp
-private theorem badCount_eq_zero_of_all_coll (h0 : x 0 + x 1 = x 2 + x 3) (h1 : x 0 + x 2 = x 1 + x 3)
-   (h2 : x 0 + x 3 = x 1 + x 2)
+private theorem badCount_eq_zero_of_all_coll (h0 : x 0 + x 1 = x 2 + x 3) (h1 : x 0 + x 2 = x 1 + x 3) (h2 : x 0 + x 3 = x 1 + x 2)
    (hA : Ac θ β ≠ 0) (hB : Bc θ β ≠ 0) :
    badCount x α β θ = 0 := by
  classical
  unfold badCount
  rw [pE_of_coll h0, pE_of_coll h1, pE_of_coll h2]
  split_ifs with g0 g1 g2 <;> first | rfl | (exfalso; tauto)
-private theorem coll_of_coll_coll' (hx : Function.Injective x)
-   (h0 : x 0 + x 1 = x 2 + x 3) (h2 : x 0 + x 3 = x 1 + x 2) :
+private theorem coll_of_coll_coll' (hx : Function.Injective x) (h0 : x 0 + x 1 = x 2 + x 3) (h2 : x 0 + x 3 = x 1 + x 2) :
    x 0 + x 2 = x 1 + x 3 := by
  have h2' : (2 : F) = 0 := by
    have hmul : (2 : F) * (x 1 - x 3) = 0 := by
      linear_combination h0 - h2
    exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr (hx.ne (by decide)))
  linear_combination h0 + (x 2 - x 1) * h2'
-private theorem coll_of_coll_coll'' (hx : Function.Injective x)
-   (h1 : x 0 + x 2 = x 1 + x 3) (h2 : x 0 + x 3 = x 1 + x 2) :
+private theorem coll_of_coll_coll'' (hx : Function.Injective x) (h1 : x 0 + x 2 = x 1 + x 3) (h2 : x 0 + x 3 = x 1 + x 2) :
    x 0 + x 1 = x 2 + x 3 := by
  have h2' : (2 : F) = 0 := by
    have hmul : (2 : F) * (x 2 - x 3) = 0 := by
      linear_combination h1 - h2
    exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr (hx.ne (by decide)))
  linear_combination h1 + (x 1 - x 2) * h2'
-private def perThetaLoss (x α β : Fin 4 → F) (θ : F × F) : ℤ :=
- if ndt0 x α β = 0 ∧ x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧
+private def perThetaLoss (x α β : Fin 4 → F) (θ : F × F) : ℤ := if ndt0 x α β = 0 ∧ x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧
      x 0 + x 3 = x 1 + x 2 ∧ largeCount x α β θ = 3 ∧
      Fintype.card F ≠ 4 then
    (Fintype.card F : ℤ) + 3
- else if ndt0 x α β = 0 ∧ x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧
-     x 0 + x 3 = x 1 + x 2 ∧ largeCount x α β θ = 3 ∧
+ else if ndt0 x α β = 0 ∧ x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2 ∧ largeCount x α β θ = 3 ∧
      Fintype.card F = 4 ∧ (Ac θ β = 0 ∨ Bc θ β = 0) then
    5
  else if ((x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
      (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
-     (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧
-       x 0 + x 3 = x 1 + x 2)) ∧ largeCount x α β θ = 2 then
+     (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2)) ∧ largeCount x α β θ = 2 then
    max 0 (9 - (Fintype.card F : ℤ))
  else
    0
-private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β)
-   (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
    (hR0 : ¬ R0 θ α β) (hEmp : ∀ k : Fin 4, ¬ Emp θ.1 θ.2 (tab x α β k))
    (hq4C : qF = 4 → ndt0 x α β = 0 → #(BLs θ α β) ≤ 1)
-   (hq4B1 : qF = 4 → ndt0 x α β = 1 → ncross x α β θ = 0 →
-     nrr0 x α β θ = 1 → #(BLs θ α β) ≤ 1)
+   (hq4B1 : qF = 4 → ndt0 x α β = 1 → ncross x α β θ = 0 → nrr0 x α β θ = 1 → #(BLs θ α β) ≤ 1)
    (hq4B2 : qF = 4 → ndt0 x α β = 1 → x 0 + x 1 = x 2 + x 3 → x 0 + x 2 = x 1 + x 3 →
      x 0 + x 3 = x 1 + x 2 → rr θ.1 θ.2 β = 0 → #(BLs θ α β) ≤ 1) :
-   (#(goodUnion x α β θ) : ℤ) ≥ 6 * (qF : ℤ) ^ 2 - 17 * qF + 11 -
-       perThetaLoss x α β θ := by
+   (#(goodUnion x α β θ) : ℤ) ≥ 6 * (qF : ℤ) ^ 2 - 17 * qF + 11 - perThetaLoss x α β θ := by
  classical
  obtain ⟨k, -, -, hkdt, -⟩ := exists_two_dt_ne hndt
  have hb2 : #(BLs θ α β) ≤ 2 := card_BLs_le hx hInd hkdt
@@ -3393,8 +2883,7 @@ private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β)
  have hL3 := largeCount_le_three (x := x) (α := α) (β := β) (θ := θ)
  have hbL := badCount_le_largeCount (x := x) (α := α) (β := β) (θ := θ)
  have heL := extraCount_le_largeCount (x := x) (α := α) (β := β) (θ := θ)
- have hLr : nrr0 x α β θ = 0 ∨ largeCount x α β θ = 0 :=
-   (Nat.eq_zero_or_pos _).imp_right (largeCount_eq_zero_of_nrr0_pos hx hR0)
+ have hLr : nrr0 x α β θ = 0 ∨ largeCount x α β θ = 0 := (Nat.eq_zero_or_pos _).imp_right (largeCount_eq_zero_of_nrr0_pos hx hR0)
  have he1 : (extraCount x α β θ : ℤ) ≤ ndt0 x α β * largeCount x α β θ := by
    rcases Nat.eq_zero_or_pos (ndt0 x α β) with h | h
    · simp [extraCount_eq_zero_of_ndt0_eq_zero (θ := θ) h, h]
@@ -3403,13 +2892,11 @@ private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β)
    by_cases h : #(BLs θ α β) = 2
    · simp only [h]; push_cast; linarith
    · simp [extraCount_eq_zero_of_bl_ne_two (x := x) (θ := θ) h]; positivity
- have hP : (largeCount x α β θ = 3 → x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧
-     x 0 + x 3 = x 1 + x 2) ∧ (largeCount x α β θ = 2 →
+ have hP : (largeCount x α β θ = 3 → x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) ∧ (largeCount x α β θ = 2 →
      (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
      (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
      (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2)) := by
-   by_cases h0 : x 0 + x 1 = x 2 + x 3 <;> by_cases h1 : x 0 + x 2 = x 1 + x 3 <;>
-     by_cases h2 : x 0 + x 3 = x 1 + x 2
+   by_cases h0 : x 0 + x 1 = x 2 + x 3 <;> by_cases h1 : x 0 + x 2 = x 1 + x 3 <;> by_cases h2 : x 0 + x 3 = x 1 + x 2
    · have := largeCount_eq_zero_or_three_of_all_coll (θ := θ) (α := α) (β := β) h0 h1 h2
      exact ⟨fun _ => ⟨h0, h1, h2⟩, fun h => by omega⟩
    · exact absurd (coll_of_coll_coll hx h0 h1) h2
@@ -3432,17 +2919,14 @@ private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β)
    split_ifs at hL <;> omega
  have hcase : perThetaLoss x α β θ = 0 ∧ (largeCount x α β θ = 0 ∨ largeCount x α β θ = 1) ∨
      largeCount x α β θ = 2 ∧ perThetaLoss x α β θ = max 0 (9 - (qF : ℤ)) ∨
-     largeCount x α β θ = 3 ∧ (perThetaLoss x α β θ = 0 ∧ 1 ≤ ndt0 x α β ∨ ndt0 x α β = 0 ∧
-       (5 ≤ qF ∧ perThetaLoss x α β θ = qF + 3 ∨
-         qF = 4 ∧ (perThetaLoss x α β θ = 5 ∨
-           badCount x α β θ = 0 ∧ perThetaLoss x α β θ = 0))) := by
+     largeCount x α β θ = 3 ∧ (perThetaLoss x α β θ = 0 ∧ 1 ≤ ndt0 x α β ∨ ndt0 x α β = 0 ∧ (5 ≤ qF ∧ perThetaLoss x α β θ = qF + 3 ∨
+         qF = 4 ∧ (perThetaLoss x α β θ = 5 ∨ badCount x α β θ = 0 ∧ perThetaLoss x α β θ = 0))) := by
    unfold perThetaLoss
    split_ifs with c1 c2 c3
    · exact .inr (.inr ⟨c1.2.2.2.2.1, .inr ⟨c1.1, .inl ⟨by omega, rfl⟩⟩⟩)
    · exact .inr (.inr ⟨c2.2.2.2.2.1, .inr ⟨c2.1, .inr ⟨c2.2.2.2.2.2.1, .inl rfl⟩⟩⟩)
    · exact .inr (.inl ⟨c3.2, rfl⟩)
-   · rcases (by omega : largeCount x α β θ ≤ 1 ∨ largeCount x α β θ = 2 ∨
-       largeCount x α β θ = 3) with h | h | h
+   · rcases (by omega : largeCount x α β θ ≤ 1 ∨ largeCount x α β θ = 2 ∨ largeCount x α β θ = 3) with h | h | h
      · exact .inl ⟨rfl, by omega⟩
      · exact absurd ⟨hP.2 h, h⟩ c3
      · obtain ⟨h0, h1, h2⟩ := hP.1 h
@@ -3459,23 +2943,18 @@ private theorem per_theta_ge (hx : Function.Injective x) (hInd : Ind α β)
    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
    (by omega) (by omega) he1 he2 (by omega) ?_ ?_ (by push_cast; omega)
  · linarith only [this, hS1, hN3, hIsum, hdef]
- · rcases (by omega : ndt0 x α β = 0 ∨ ndt0 x α β = 1 ∨ ndt0 x α β = 2) with h | h | h <;>
-     simp only [h] <;> push_cast <;> omega
- · rcases (by omega : ndt0 x α β = 0 ∨ ndt0 x α β = 1 ∨ ndt0 x α β = 2) with h | h | h <;>
-     simp only [h] <;> push_cast <;> omega
-private theorem Ev_subset_goodUnion (hx : Function.Injective x) {m n : Fin 4} (hmn : m ≠ n) :
-   Ev x α β θ m n ⊆ goodUnion x α β θ := by
+ · rcases (by omega : ndt0 x α β = 0 ∨ ndt0 x α β = 1 ∨ ndt0 x α β = 2) with h | h | h <;> simp only [h] <;> push_cast <;> omega
+ · rcases (by omega : ndt0 x α β = 0 ∨ ndt0 x α β = 1 ∨ ndt0 x α β = 2) with h | h | h <;> simp only [h] <;> push_cast <;> omega
+private theorem Ev_subset_goodUnion (hx : Function.Injective x) {m n : Fin 4} (hmn : m ≠ n) : Ev x α β θ m n ⊆ goodUnion x α β θ := by
  rw [goodUnion_eq_biUnion]
  rcases hmn.lt_or_gt with h | h
  · exact subset_biUnion_of_mem (fun p : Fin 4 × Fin 4 => Ev x α β θ p.1 p.2) (x := (m, n)) (by simp [pairs4, h])
  · rw [Ev_symm]; exact subset_biUnion_of_mem (fun p : Fin 4 × Fin 4 => Ev x α β θ p.1 p.2) (x := (n, m)) (by simp [pairs4, h])
-private theorem goodUnion_card_ge_of_R0 (hx : Function.Injective x)
-   (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem goodUnion_card_ge_of_R0 (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
    (hR0 : R0 θ α β) :
    (#(goodUnion x α β θ) : ℤ) ≥ (qF : ℤ) ^ 2 := by
  obtain ⟨m, n, hmn, hmdt, hndt'⟩ := exists_two_dt_ne hndt
- have hz : ∀ k : Fin 4, dt (tab x α β k) ≠ 0 →
-     (qF : ℤ) ≤ #(Zs θ.1 θ.2 (tab x α β k)) := by
+ have hz : ∀ k : Fin 4, dt (tab x α β k) ≠ 0 → (qF : ℤ) ≤ #(Zs θ.1 θ.2 (tab x α β k)) := by
    intro k hkdt
    have hrr : rr θ.1 θ.2 (tab x α β k) = 0 := by
      rw [rr_tab, hR0.1, hR0.2]
@@ -3501,8 +2980,7 @@ private theorem goodUnion_card_ge_of_R0 (hx : Function.Injective x)
    push_cast
    have hm := hz m hmdt
    have hn := hz n hndt'
-   nlinarith [mul_le_mul hm hn (by positivity : (0 : ℤ) ≤ qF)
-     (by positivity : (0 : ℤ) ≤ #(Zs θ.1 θ.2 (tab x α β m)))]
+   nlinarith [mul_le_mul hm hn (by positivity : (0 : ℤ) ≤ qF) (by positivity : (0 : ℤ) ≤ #(Zs θ.1 θ.2 (tab x α β m)))]
  have hsub := card_le_card (Ev_subset_goodUnion (α := α) (β := β) (θ := θ) hx hmn)
  have hsub' : (#(Ev x α β θ m n) : ℤ) ≤ #(goodUnion x α β θ) := by
    exact_mod_cast hsub
@@ -3512,19 +2990,16 @@ private theorem pairs_lb {z : Fin 4 → ℤ} {k l : Fin 4} {a c : ℤ} (hlk : l 
    2 * c * a + a ^ 2 ≤ z 1 * z 0 + z 2 * z 0 + z 3 * z 0 + z 2 * z 1 + z 3 * z 1 + z 3 * z 2 := by
  have h0 := hz 0; have h1 := hz 1; have h2 := hz 2; have h3 := hz 3
  fin_cases k <;> fin_cases l <;> simp at * <;> rw [hk] <;> nlinarith
-private theorem goodUnion_card_ge_of_emp (hx : Function.Injective x)
-   (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem goodUnion_card_ge_of_emp (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
    (hR0 : ¬ R0 θ α β) {k : Fin 4} (hk : Emp θ.1 θ.2 (tab x α β k)) :
    (#(goodUnion x α β θ) : ℤ) ≥ 3 * ((qF : ℤ) - 1) ^ 2 - 6 ∧
-   (ndt0 x α β = 2 → (#(goodUnion x α β θ) : ℤ) ≥ 5 * (qF : ℤ) ^ 2 -
-       8 * qF - 3) := by
+   (ndt0 x α β = 2 → (#(goodUnion x α β θ) : ℤ) ≥ 5 * (qF : ℤ) ^ 2 - 8 * qF - 3) := by
  classical
  have hb0 : #(BLs θ α β) = 0 := by
    have := card_le_card (BLs_subset_tab (x := x) (α := α) (β := β) (θ := θ) k)
    rw [Zs_emp_card hInd hk] at this; omega
  have hdef := deficit_eq hx (by omega : #(BLs θ α β) ≤ 2)
- have hL0 : largeCount x α β θ = 0 :=
-   largeCount_eq_zero_of_nrr0_pos hx hR0 (card_pos.2 ⟨k, by simp [hk.2.2]⟩)
+ have hL0 : largeCount x α β θ = 0 := largeCount_eq_zero_of_nrr0_pos hx hR0 (card_pos.2 ⟨k, by simp [hk.2.2]⟩)
  have hI := Isum_le hx hInd hR0 hndt hq
  have h1 := badCount_le_largeCount (x := x) (α := α) (β := β) (θ := θ)
  have h2 := extraCount_le_largeCount (x := x) (α := α) (β := β) (θ := θ)
@@ -3549,8 +3024,7 @@ private theorem goodUnion_card_ge_of_emp (hx : Function.Injective x)
    by_cases h1 : dt (tab x α β l) = 0
    · rw [if_pos ⟨h1, hrr⟩] at h; exact ⟨by omega, fun _ => by omega⟩
    · rw [if_neg fun h' => h1 h'.1, if_neg hrr] at h; exact ⟨by omega, fun h' => absurd h' h1⟩
- have hS : ∀ l c, l ≠ k → (qF : ℤ) - 1 ≤ c → c ≤ #(Zs θ.1 θ.2 (tab x α β l)) →
-     2 * c * ((qF : ℤ) - 1) + ((qF : ℤ) - 1) ^ 2 ≤
+ have hS : ∀ l c, l ≠ k → (qF : ℤ) - 1 ≤ c → c ≤ #(Zs θ.1 θ.2 (tab x α β l)) → 2 * c * ((qF : ℤ) - 1) + ((qF : ℤ) - 1) ^ 2 ≤
        ∑ p ∈ pairs4, (#(Ev x α β θ p.1 p.2) : ℤ) := fun l c hl h1 h2 => by
    rw [sum_pairs4]; simp only [card_Ev hx (by decide : (0 : Fin 4) ≠ 1), card_Ev hx (by decide : (0 : Fin 4) ≠ 2),
      card_Ev hx (by decide : (0 : Fin 4) ≠ 3), card_Ev hx (by decide : (1 : Fin 4) ≠ 2),
@@ -3589,8 +3063,7 @@ private theorem all_coll_of_card_four (hx : Function.Injective x) (hqq : qF = 4)
      · exact absurd hp (by norm_num)
    rw [hp2] at hchar
    exact CharP.cast_eq_zero F 2
- have hbij : Function.Bijective x :=
-   (Fintype.bijective_iff_injective_and_card x).mpr ⟨hx, by simp [hqq]⟩
+ have hbij : Function.Bijective x := (Fintype.bijective_iff_injective_and_card x).mpr ⟨hx, by simp [hqq]⟩
  have hS : x 0 + x 1 + x 2 + x 3 = 0 := by
    have hsum : ∑ i : Fin 4, x i = ∑ y : F, y := by
      exact Fintype.sum_bijective x hbij (fun i => x i) (fun y => y) (fun i => rfl)
@@ -3633,8 +3106,7 @@ private theorem perThetaLoss_nonneg : 0 ≤ perThetaLoss x α β θ := by
  · norm_num
  · exact le_max_left 0 _
  · norm_num
-private theorem card_rr_zero_le_two_mul {E : Fin 4 → F} (hE : E ≠ 0) :
-   #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) ≤ 2 * qF := by
+private theorem card_rr_zero_le_two_mul {E : Fin 4 → F} (hE : E ≠ 0) : #(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) ≤ 2 * qF := by
  have h := card_rr_zero E hE
  split_ifs at h <;> omega
 private theorem sum_indicator_le {E : Fin 4 → F} (hE : E ≠ 0) {c : ℤ} (hc : 0 ≤ c) :
@@ -3642,59 +3114,32 @@ private theorem sum_indicator_le {E : Fin 4 → F} (hE : E ≠ 0) {c : ℤ} (hc 
  classical
  rw [← sum_filter, sum_const, nsmul_eq_mul]
  have hcard := card_rr_zero_le_two_mul hE
- have hcard' : ((#(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) : ℕ) : ℤ) ≤
-     2 * qF := by exact_mod_cast hcard
+ have hcard' : ((#(univ.filter fun θ : F × F => rr θ.1 θ.2 E = 0) : ℕ) : ℤ) ≤ 2 * qF := by exact_mod_cast hcard
  nlinarith [mul_le_mul_of_nonneg_right hcard' hc]
-private theorem rr_shared_coll0 (h0 : x 0 + x 1 = x 2 + x 3)
-   (h1 : x 0 + x 2 ≠ x 1 + x 3) (h2 : x 0 + x 3 ≠ x 1 + x 2)
-   (hL : largeCount x α β θ = 2) :
-   rr θ.1 θ.2 (pE x α β 0 2 1 3) = 0 := by
+private theorem rr_shared_coll (hInd : Ind α β) (h : (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
+     (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
+     (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2)) :
+   ∃ E : Fin 4 → F, E ≠ 0 ∧ ∀ θ : F × F, largeCount x α β θ = 2 → rr θ.1 θ.2 E = 0 := by
  classical
- by_cases hR0 : R0 θ α β
- · rw [rr_pE, hR0.1, hR0.2]
-   ring
- · have hnot1 := not_large_coll_and_noncoll hR0 h0 h1
-   have hnot2 := not_large_coll_and_noncoll hR0 h0 h2
-   by_contra hnot
-   unfold largeCount at hL
-   rw [if_neg hnot] at hL
-   split_ifs at hL with g0 g2 <;> first | omega | (exfalso; tauto)
-private theorem rr_shared_coll1 (h0 : x 0 + x 1 ≠ x 2 + x 3)
-   (h1 : x 0 + x 2 = x 1 + x 3) (h2 : x 0 + x 3 ≠ x 1 + x 2)
-   (hL : largeCount x α β θ = 2) :
-   rr θ.1 θ.2 (pE x α β 0 1 2 3) = 0 := by
- classical
- by_cases hR0 : R0 θ α β
- · rw [rr_pE, hR0.1, hR0.2]
-   ring
- · have hnot0 := not_large_coll_and_noncoll hR0 h1 h0
-   have hnot2 := not_large_coll_and_noncoll hR0 h1 h2
-   by_contra hnot
-   unfold largeCount at hL
-   rw [if_neg hnot] at hL
-   split_ifs at hL with g1 g2 <;> first | omega | (exfalso; tauto)
-private theorem rr_shared_coll2 (h0 : x 0 + x 1 ≠ x 2 + x 3)
-   (h1 : x 0 + x 2 ≠ x 1 + x 3) (h2 : x 0 + x 3 = x 1 + x 2)
-   (hL : largeCount x α β θ = 2) :
-   rr θ.1 θ.2 (pE x α β 0 1 2 3) = 0 := by
- classical
- by_cases hR0 : R0 θ α β
- · rw [rr_pE, hR0.1, hR0.2]
-   ring
- · have hnot0 := not_large_coll_and_noncoll hR0 h2 h0
-   have hnot1 := not_large_coll_and_noncoll hR0 h2 h1
-   by_contra hnot
-   unfold largeCount at hL
-   rw [if_neg hnot] at hL
-   split_ifs at hL with g1 g2 <;> first | omega | (exfalso; tauto)
+ have K : ∀ {m n r s : Fin 4}, (∀ θ : F × F, ¬ R0 θ α β → largeCount x α β θ = 2 →
+     rr θ.1 θ.2 (pE x α β m n r s) = 0) → ∃ E : Fin 4 → F, E ≠ 0 ∧ ∀ θ : F × F,
+       largeCount x α β θ = 2 → rr θ.1 θ.2 E = 0 := fun h => ⟨_, pE_ne hInd, fun θ hL =>
+   if hR0 : R0 θ α β then by rw [rr_pE, hR0.1, hR0.2]; ring else h θ hR0 hL⟩
+ rcases h with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩
+ · refine K (m := 0) (n := 2) (r := 1) (s := 3) fun θ hR0 hL => ?_
+   have := not_large_coll_and_noncoll hR0 h0 h1; have := not_large_coll_and_noncoll hR0 h0 h2
+   unfold largeCount at hL; split_ifs at hL <;> first | omega | assumption | (exfalso; tauto)
+ · refine K (m := 0) (n := 1) (r := 2) (s := 3) fun θ hR0 hL => ?_
+   have := not_large_coll_and_noncoll hR0 h1 h0; have := not_large_coll_and_noncoll hR0 h1 h2
+   unfold largeCount at hL; split_ifs at hL <;> first | omega | assumption | (exfalso; tauto)
+ · refine K (m := 0) (n := 1) (r := 2) (s := 3) fun θ hR0 hL => ?_
+   have := not_large_coll_and_noncoll hR0 h2 h0; have := not_large_coll_and_noncoll hR0 h2 h1
+   unfold largeCount at hL; split_ifs at hL <;> first | omega | assumption | (exfalso; tauto)
 private theorem sum_perThetaLoss_le (hx : Function.Injective x) (hInd : Ind α β) (hq : 4 ≤ qF) :
-   (∑ θ : F × F, perThetaLoss x α β θ) ≤ if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧
-           x 0 + x 3 = x 1 + x 2) ∧ ndt0 x α β = 0 ∧
+   (∑ θ : F × F, perThetaLoss x α β θ) ≤ if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) ∧ ndt0 x α β = 0 ∧
          qF ≠ 4 then
        2 * (qF : ℤ) * ((qF : ℤ) + 3)
-     else if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧
-           x 0 + x 3 = x 1 + x 2) ∧ ndt0 x α β = 0 ∧
-         qF = 4 then
+     else if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) ∧ ndt0 x α β = 0 ∧ qF = 4 then
        40
      else if (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 ≠ x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
          (x 0 + x 1 ≠ x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 ≠ x 1 + x 2) ∨
@@ -3703,8 +3148,7 @@ private theorem sum_perThetaLoss_le (hx : Function.Injective x) (hInd : Ind α �
      else
        0 := by
  classical
- have key : ∀ {E : Fin 4 → F} {c : ℤ}, E ≠ 0 → 0 ≤ c → (∀ θ : F × F,
-     perThetaLoss x α β θ ≤ if rr θ.1 θ.2 E = 0 then c else 0) →
+ have key : ∀ {E : Fin 4 → F} {c : ℤ}, E ≠ 0 → 0 ≤ c → (∀ θ : F × F, perThetaLoss x α β θ ≤ if rr θ.1 θ.2 E = 0 then c else 0) →
      ∑ θ : F × F, perThetaLoss x α β θ ≤ 2 * qF * c :=
    fun hE hc h => (sum_le_sum fun θ _ => h θ).trans (sum_indicator_le hE hc)
  have hm : (0 : ℤ) ≤ max 0 (9 - (qF : ℤ)) := le_max_left _ _
@@ -3715,38 +3159,21 @@ private theorem sum_perThetaLoss_le (hx : Function.Injective x) (hInd : Ind α �
    by_contra h'; simp [h'] at h
  split_ifs with c1 c2 c3
  · refine (key hInd.ne_zero_right (by omega) fun θ => ?_)
-   have h3 : largeCount x α β θ = 3 → rr θ.1 θ.2 β = 0 := fun h => hL θ c1.1 (by omega)
-   have h2 : largeCount x α β θ = 2 → rr θ.1 θ.2 β = 0 := fun h => hL θ c1.1 (by omega)
-   unfold perThetaLoss
-   simp only [c1.1.1, c1.1.2.1, c1.1.2.2, c1.2.1, c1.2.2, ne_eq, not_false_eq_true, not_true_eq_false, and_false, false_and, and_true,
-     true_and, or_false, false_or, ite_false, ite_true, and_self, not_and, imp_false]
-   split_ifs with g g' <;> first | omega | exact absurd (h3 g) g' | exact absurd (h2 g) g' | exact absurd (h3 g.1) g'
+   have := hL θ c1.1
+   simp only [perThetaLoss, c1.1.1, c1.1.2.1, c1.1.2.2, c1.2.1, c1.2.2, ne_eq, not_true_eq_false, and_false, false_and,
+     true_and, or_false, ite_false, not_false_eq_true]
+   split_ifs <;> first | omega | exact absurd (this (by omega)) ‹_›
  · refine (key hInd.ne_zero_right (by omega) fun θ => ?_).trans_eq (by rw [c2.2.2]; norm_num)
-   have h3 : largeCount x α β θ = 3 → rr θ.1 θ.2 β = 0 := fun h => hL θ c2.1 (by omega)
-   have h2 : largeCount x α β θ = 2 → rr θ.1 θ.2 β = 0 := fun h => hL θ c2.1 (by omega)
-   unfold perThetaLoss
-   simp only [c2.1.1, c2.1.2.1, c2.1.2.2, c2.2.1, c2.2.2, ne_eq, not_false_eq_true, not_true_eq_false, and_false, false_and, and_true,
-     true_and, or_false, false_or, ite_false, ite_true, and_self, not_and, imp_false]
-   split_ifs with g g' <;> first | omega | exact absurd (h3 g) g' | exact absurd (h2 g) g' | exact absurd (h3 g.1) g'
- · rcases c3 with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩
-   · refine key (pE_ne hInd (x := x) (m := 0) (n := 2) (r := 1) (s := 3)) hm fun θ => ?_
-     unfold perThetaLoss
-     have := fun h => rr_shared_coll0 (θ := θ) (α := α) (β := β) h0 h1 h2 h
-     simp only [h0, h1, h2, ne_eq, not_false_eq_true, not_true_eq_false, and_false, false_and, and_true,
-     true_and, or_false, false_or, ite_false, ite_true, and_self, not_and, imp_false]
-     split_ifs with g g' <;> first | omega | exact absurd (this g) g'
-   · refine key (pE_ne hInd (x := x) (m := 0) (n := 1) (r := 2) (s := 3)) hm fun θ => ?_
-     unfold perThetaLoss
-     have := fun h => rr_shared_coll1 (θ := θ) (α := α) (β := β) h0 h1 h2 h
-     simp only [h0, h1, h2, ne_eq, not_false_eq_true, not_true_eq_false, and_false, false_and, and_true,
-     true_and, or_false, false_or, ite_false, ite_true, and_self, not_and, imp_false]
-     split_ifs with g g' <;> first | omega | exact absurd (this g) g'
-   · refine key (pE_ne hInd (x := x) (m := 0) (n := 1) (r := 2) (s := 3)) hm fun θ => ?_
-     unfold perThetaLoss
-     have := fun h => rr_shared_coll2 (θ := θ) (α := α) (β := β) h0 h1 h2 h
-     simp only [h0, h1, h2, ne_eq, not_false_eq_true, not_true_eq_false, and_false, false_and, and_true,
-     true_and, or_false, false_or, ite_false, ite_true, and_self, not_and, imp_false]
-     split_ifs with g g' <;> first | omega | exact absurd (this g) g'
+   have := hL θ c2.1
+   simp only [perThetaLoss, c2.1.1, c2.1.2.1, c2.1.2.2, c2.2.1, c2.2.2, ne_eq, not_true_eq_false, and_false, false_and,
+     true_and, or_false, ite_false]
+   split_ifs <;> first | omega | exact absurd (this (by omega)) ‹_›
+ · obtain ⟨E, hE, hl⟩ := rr_shared_coll hInd c3
+   have hn : ¬ (x 0 + x 1 = x 2 + x 3 ∧ x 0 + x 2 = x 1 + x 3 ∧ x 0 + x 3 = x 1 + x 2) := fun ⟨a, b, c⟩ => by
+     rcases c3 with ⟨-, h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> contradiction
+   refine key hE hm fun θ => ?_
+   rw [perThetaLoss, if_neg fun g => hn ⟨g.2.1, g.2.2.1, g.2.2.2.1⟩, if_neg fun g => hn ⟨g.2.1, g.2.2.1, g.2.2.2.1⟩]
+   split_ifs with g3 g4 <;> first | exact le_rfl | exact absurd (hl θ g3.2) g4 | omega
  · refine sum_nonpos fun θ _ => ?_
    unfold perThetaLoss
    split_ifs with g1 g2 g3
@@ -3757,15 +3184,11 @@ private theorem sum_perThetaLoss_le (hx : Function.Injective x) (hInd : Ind α �
 private theorem assembly_arith (q d emploss exc : ℤ) (hq : 4 ≤ q) (hd : d = 0 ∨ d = 1 ∨ d = 2)
    (hemp : emploss = if d = 2 then max 0 (q ^ 2 - 9 * q + 14)
      else max 0 (3 * q ^ 2 - 11 * q + 14))
-   (hexc : exc ≤ 0 ∨ (d = 0 ∧ q = 4 ∧ exc ≤ 40) ∨ (d = 0 ∧ q ≠ 4 ∧ exc ≤ 2 * q * (q + 3)) ∨
-     (q ≠ 4 ∧ exc ≤ 2 * q * max 0 (9 - q))) :
-   q ^ 2 * (6 * q ^ 2 - 17 * q + 11) -
-     (2 * ((6 * q ^ 2 - 17 * q + 11) - q ^ 2) + d * emploss + exc) ≥
+   (hexc : exc ≤ 0 ∨ (d = 0 ∧ q = 4 ∧ exc ≤ 40) ∨ (d = 0 ∧ q ≠ 4 ∧ exc ≤ 2 * q * (q + 3)) ∨ (q ≠ 4 ∧ exc ≤ 2 * q * max 0 (9 - q))) :
+   q ^ 2 * (6 * q ^ 2 - 17 * q + 11) - (2 * ((6 * q ^ 2 - 17 * q + 11) - q ^ 2) + d * emploss + exc) ≥
      6 * q ^ 4 - 22 * q ^ 3 + 28 * q ^ 2 - 11 * q := by
- have hmax1 : max 0 (3 * q ^ 2 - 11 * q + 14) ≤ 3 * q ^ 2 - 11 * q + 14 :=
-   max_le (by nlinarith [hq, sq_nonneg (q - 4)]) le_rfl
- have hmax2 : max 0 (q ^ 2 - 9 * q + 14) ≤ q ^ 2 - 9 * q + 20 :=
-   max_le (by nlinarith [hq, sq_nonneg (q - 4)]) (by omega)
+ have hmax1 : max 0 (3 * q ^ 2 - 11 * q + 14) ≤ 3 * q ^ 2 - 11 * q + 14 := max_le (by nlinarith [hq, sq_nonneg (q - 4)]) le_rfl
+ have hmax2 : max 0 (q ^ 2 - 9 * q + 14) ≤ q ^ 2 - 9 * q + 20 := max_le (by nlinarith [hq, sq_nonneg (q - 4)]) (by omega)
  have hmax3 : 2 * q * max 0 (9 - q) ≤ 40 := by
    by_cases hq9 : q ≤ 9
    · have h : max 0 (9 - q) = 9 - q := max_eq_right (by omega)
@@ -3787,16 +3210,12 @@ private theorem assembly_arith (q d emploss exc : ℤ) (hq : 4 ≤ q) (hd : d = 
    rcases hd with rfl | rfl | rfl <;> rcases hexc with
      hexc | ⟨hd0, hq4, hexc⟩ | ⟨hd0, hq4, hexc⟩ | ⟨hq4, hexc⟩ <;>
      rw [hemp] <;> split_ifs <;>
-     nlinarith [hq5, hexc, hmax1, hmax2, hmax3, sq_nonneg (q - 5),
-       mul_nonneg (show (0:ℤ) ≤ q - 5 by omega) (sq_nonneg (q - 5)),
+     nlinarith [hq5, hexc, hmax1, hmax2, hmax3, sq_nonneg (q - 5), mul_nonneg (show (0:ℤ) ≤ q - 5 by omega) (sq_nonneg (q - 5)),
        mul_nonneg (show (0:ℤ) ≤ q by omega) (sq_nonneg (q - 5))]
-private theorem assembly_BC (hx : Function.Injective x) (hInd : Ind α β)
-   (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
+private theorem assembly_BC (hx : Function.Injective x) (hInd : Ind α β) (hndt : ndt0 x α β ≤ 2) (hq : 4 ≤ qF)
    (hq4C : ∀ θ : F × F, qF = 4 → ndt0 x α β = 0 → #(BLs θ α β) ≤ 1)
-   (hq4B1 : ∀ θ : F × F, qF = 4 → ndt0 x α β = 1 →
-     ncross x α β θ = 0 → nrr0 x α β θ = 1 → #(BLs θ α β) ≤ 1)
-   (hq4B2 : ∀ θ : F × F, qF = 4 → ndt0 x α β = 1 →
-     x 0 + x 1 = x 2 + x 3 → x 0 + x 2 = x 1 + x 3 →
+   (hq4B1 : ∀ θ : F × F, qF = 4 → ndt0 x α β = 1 → ncross x α β θ = 0 → nrr0 x α β θ = 1 → #(BLs θ α β) ≤ 1)
+   (hq4B2 : ∀ θ : F × F, qF = 4 → ndt0 x α β = 1 → x 0 + x 1 = x 2 + x 3 → x 0 + x 2 = x 1 + x 3 →
      x 0 + x 3 = x 1 + x 2 → rr θ.1 θ.2 β = 0 → #(BLs θ α β) ≤ 1) :
    Gq (qF) ≤ ∑ θ : F × F, #(goodUnion x α β θ) := by
  classical
@@ -3849,5 +3268,226 @@ private theorem assembly_BC (hx : Function.Injective x) (hInd : Ind α β)
  have : ((Gq (qF) : ℕ) : ℤ) ≤ ((∑ θ : F × F, #(goodUnion x α β θ) : ℕ) : ℤ) := by
    push_cast; linarith
  exact_mod_cast this
+private def fE (θ:F×F) (R A B c:F):Fin 4→F:=
+ ![R-θ.1*B-θ.2*A+θ.1*θ.2*c,B-θ.2*c,A-θ.1*c,c]
+private theorem fEs (R A B c:F):rr θ.1 θ.2 (fE θ R A B c)=R∧Ac θ (fE θ R A B c)=A∧
+ Bc θ (fE θ R A B c)=B∧(fE θ R A B c) 3=c:=by
+ refine ⟨?_,?_,?_,?_⟩<;>simp only[fE,rr,Ac,Bc,Matrix.cons_val_zero,Matrix.cons_val_one,
+ Matrix.head_cons,Matrix.cons_val_two,Matrix.tail_cons,Matrix.cons_val_three]<;>ring
+private theorem gvE (R A B c p p':F):gv θ.1 θ.2 (fE θ R A B c) p p'=R*p*p'+A*p+B*p'+c:=by
+ obtain ⟨h1,h2,h3,h4⟩:=fEs (θ := θ) R A B c
+ rw[gv_expand,h1,h2,h3,h4]
+private def eM (θ:F×F) (y1 y2:F×F):(Fin 4→F)→ₗ[F](Fin 2→F) where
+ toFun E:=![gv θ.1 θ.2 E y1.1 y1.2,gv θ.1 θ.2 E y2.1 y2.2]
+ map_add' E E':=by funext i;fin_cases i<;>simp[gv_add]
+ map_smul' s E:=by funext i;fin_cases i<;>simp[gv_smul]
+private theorem msp (hI:Ind α β){y1 y2:F×F}(hy:y1≠y2) (h1:y1∈BLs θ α β) (h2:y2∈BLs θ α β)
+ {E:Fin 4→F}(hE1:gv θ.1 θ.2 E y1.1 y1.2=0) (hE2:gv θ.1 θ.2 E y2.1 y2.2=0):
+ ∃a b:F,E=a•α+b•β:=by
+ classical
+ have hΨ:∀E:Fin 4→F,eM θ y1 y2 E=![gv θ.1 θ.2 E y1.1 y1.2,gv θ.1 θ.2 E y2.1 y2.2]:=fun _=>rfl
+ have hle:Submodule.span F {α,β}≤LinearMap.ker (eM θ y1 y2):=by
+  rw[Submodule.span_le];intro z hz
+  simp only[Set.mem_insert_iff,Set.mem_singleton_iff]at hz
+  rcases hz with rfl|rfl<;>simp[hΨ,(mem_BLs.mp h1).1,(mem_BLs.mp h2).1,(mem_BLs.mp h1).2,
+  (mem_BLs.mp h2).2]
+ have hsurj:Function.Surjective (eM θ y1 y2):=by
+  intro w
+  by_cases hp:y1.1≠y2.1
+  ·refine ⟨fE θ 0 ((w 1-w 0)/(y2.1-y1.1)) 0 (w 0-(w 1-w 0)/(y2.1-y1.1)*y1.1),?_⟩
+   rw[hΨ];funext i;fin_cases i<;>simp[gvE]<;>field_simp<;>ring
+  ·have hp':y1.2≠y2.2:=fun h=>hy (Prod.ext (by simpa using hp) h)
+   refine ⟨fE θ 0 0 ((w 1-w 0)/(y2.2-y1.2)) (w 0-(w 1-w 0)/(y2.2-y1.2)*y1.2),?_⟩
+   rw[hΨ];funext i;fin_cases i<;>simp[gvE]<;>field_simp<;>ring
+ have hs2:Module.finrank F (Submodule.span F {α,β})=2:=by
+  have h:=finrank_span_eq_card (LinearIndependent.pair_iff.mpr hI:LinearIndependent F ![α,β])
+  rw[show Set.range ![α,β]={α,β} by simp[Matrix.range_cons,Set.pair_comm]]at h
+  simpa using h
+ have hk2:Module.finrank F (LinearMap.ker (eM θ y1 y2))=2:=by
+  have h:=LinearMap.finrank_range_add_finrank_ker (eM θ y1 y2)
+  rw[LinearMap.range_eq_top.mpr hsurj]at h
+  simp only[finrank_top,Module.finrank_fintype_fun_eq_card,Fintype.card_fin]at h
+  omega
+ have hE:E∈Submodule.span F {α,β}:=by
+  rw[Submodule.eq_of_le_of_finrank_eq hle (by rw[hs2,hk2])]
+  simp[hΨ,hE1,hE2]
+ obtain ⟨a,b,h⟩:=Submodule.mem_span_pair.mp hE
+ exact ⟨a,b,h.symm⟩
+private theorem cdr (hI:Ind α β){y1 y2:F×F}(hy:y1≠y2) (h1:y1∈BLs θ α β) (h2:y2∈BLs θ α β):
+ ∃a b a' b':F,dt (a•α+b•β)=0∧ rr θ.1 θ.2 (a•α+b•β)=1∧dt (a'•α+b'•β)=0∧
+ rr θ.1 θ.2 (a'•α+b'•β)=1∧(a≠0∨a'≠0)∧(a=0→ rr θ.1 θ.2 β≠0)∧(a'=0→ rr θ.1 θ.2 β≠0)∧
+ (a≠0→a'≠0→b/a≠b'/a'):=by
+ obtain ⟨a,b,hab⟩:=msp hI hy h1 h2 (E := fE θ 1 (-y2.2) (-y1.1) (y1.1*y2.2))
+  (by rw[gvE];ring) (by rw[gvE];ring)
+ obtain ⟨a',b',hab'⟩:=msp hI hy h1 h2 (E := fE θ 1 (-y1.2) (-y2.1) (y2.1*y1.2))
+  (by rw[gvE];ring) (by rw[gvE];ring)
+ obtain ⟨hrr,hAc,hBc,h3⟩:=fEs (θ := θ) 1 (-y2.2) (-y1.1) (y1.1*y2.2)
+ obtain ⟨hrr',hAc',hBc',h3'⟩:=fEs (θ := θ) 1 (-y1.2) (-y2.1) (y2.1*y1.2)
+ rw[hab]at hrr hAc hBc h3
+ rw[hab']at hrr' hAc' hBc' h3'
+ have hd:∀{u v A B c:F},rr θ.1 θ.2 (u•α+v•β)=1→Ac θ (u•α+v•β)=A→Bc θ (u•α+v•β)=B→
+ (u•α+v•β) 3=c→c=A*B→dt (u•α+v•β)=0:=by
+  intro u v A B c h1 h2 h3 h4 h5
+  have h:(u•α+v•β) 3*rr θ.1 θ.2 (u•α+v•β)-Ac θ (u•α+v•β)*Bc θ (u•α+v•β)=
+  dt (u•α+v•β):=dt_eq _ _ _
+  rw[h1,h2,h3,h4,h5]at h;linear_combination -h
+ have hβ:∀{u v:F},u=0→ rr θ.1 θ.2 (u•α+v•β)=1→v*rr θ.1 θ.2 β=1:=by
+  intro u v hu h;rw[hu,rr_combo]at h;simpa using h
+ refine ⟨a,b,a',b',hd hrr hAc hBc h3 (by ring),hrr,hd hrr' hAc' hBc' h3' (by ring),hrr',?_,?_,?_,?_⟩
+ ·by_contra hcon
+  push Not at hcon
+  obtain ⟨ha,ha'⟩:=hcon
+  have hbβ:=hβ ha hrr
+  have hb'β:=hβ ha' hrr'
+  have hne:rr θ.1 θ.2 β≠0:=fun h=>by rw[h]at hbβ;simp at hbβ
+  have hbb:b=b':=mul_right_cancel₀ hne (by rw[hbβ,hb'β])
+  have h1:b*Ac θ β=-y2.2:=by rw[ha,Ac_combo]at hAc;simpa using hAc
+  have h2:b*Bc θ β=-y1.1:=by rw[ha,Bc_combo]at hBc;simpa using hBc
+  have h1':b'*Ac θ β=-y1.2:=by rw[ha',Ac_combo]at hAc';simpa using hAc'
+  have h2':b'*Bc θ β=-y2.1:=by rw[ha',Bc_combo]at hBc';simpa using hBc'
+  rw[hbb]at h1 h2
+  exact hy (Prod.ext (neg_injective (h2.symm.trans h2')) (neg_injective (h1'.symm.trans h1)))
+ ·intro ha hβ0;have:=hβ ha hrr;rw[hβ0]at this;simp at this
+ ·intro ha' hβ0;have:=hβ ha' hrr';rw[hβ0]at this;simp at this
+ ·intro ha ha' hτ
+  have h1:(a'/a)*b=b':=by
+   field_simp[ha,ha']at hτ;field_simp[ha];linear_combination hτ
+  have hprop:a'•α+b'•β=(a'/a)•(a•α+b•β):=by
+   rw[smul_add,smul_smul,smul_smul,div_mul_cancel₀ a' ha,h1]
+  have hsm:∀(s:F) (E:Fin 4→F),rr θ.1 θ.2 (s•E)=s*rr θ.1 θ.2 E∧Ac θ (s•E)=s*Ac θ E∧
+  Bc θ (s•E)=s*Bc θ E:=fun s E=>⟨by unfold rr;simp;ring,by unfold Ac;simp;ring,
+  by unfold Bc;simp;ring⟩
+  rw[hprop,(hsm _ _).1,hrr]at hrr'
+  have hs:a'/a=1:=by simpa using hrr'
+  rw[hprop,(hsm _ _).2.1,hAc,hs]at hAc'
+  rw[hprop,(hsm _ _).2.2,hBc,hs]at hBc'
+  simp only[one_mul]at hAc' hBc'
+  exact hy (Prod.ext (neg_injective hBc') (neg_injective hAc'.symm))
+private theorem etr (hx:Function.Injective x) (hq:qF=4){a b:F}(ha:a≠0)
+ (hd:dt (a•α+b•β)=0) (hr:rr θ.1 θ.2 (a•α+b•β)=1):
+ ∃k:Fin 4,dt (tab x α β k)=0∧ rr θ.1 θ.2 (tab x α β k)≠0∧b/a=(x 0+x 1+x 2+x 3)-x k:=by
+ obtain ⟨k,hk⟩:∃k:Fin 4,x k=(x 0+x 1+x 2+x 3)-b/a:=
+ ((Fintype.bijective_iff_injective_and_card x).mpr ⟨hx,by simp[hq]⟩).surjective _
+ have hτ:(x 0+x 1+x 2+x 3)-x k=b/a:=by linear_combination -hk
+ have ht:tab x α β k=a⁻¹•(a•α+b•β):=by
+  rw[tab,hτ,smul_add,smul_smul,smul_smul,inv_mul_cancel₀ ha,one_smul]
+  congr 1;rw[div_eq_mul_inv,mul_comm]
+ refine ⟨k,?_,?_,hτ.symm⟩
+ ·have h:dt (a⁻¹•(a•α+b•β))=(a⁻¹)^2*dt (a•α+b•β):=by unfold dt;simp;ring
+  rw[ht,h,hd];ring
+ ·have h:rr θ.1 θ.2 (a⁻¹•(a•α+b•β))=a⁻¹*rr θ.1 θ.2 (a•α+b•β):=by unfold rr;simp;ring
+  rw[ht,h,hr];simp[ha]
+private theorem q4k (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4){s:Finset (Fin 4)}
+ (hs:∀k:Fin 4,dt (tab x α β k)=0→ rr θ.1 θ.2 (tab x α β k)≠0→k∈s) (h0:#s=0):
+ #(BLs θ α β)≤1:=by
+ classical
+ by_contra hcon
+ push Not at hcon
+ obtain ⟨y1,hy1,y2,hy2,hy⟩:=Finset.one_lt_card.mp hcon
+ obtain ⟨a,b,a',b',hdt,hrr,hdt',hrr',ha,-,-,-⟩:=cdr hI hy hy1 hy2
+ have key:∀{u v:F},u≠0→dt (u•α+v•β)=0→ rr θ.1 θ.2 (u•α+v•β)=1→False:=by
+  intro u v hu hd hr
+  obtain ⟨k,hk1,hk2,-⟩:=etr hx hq hu hd hr
+  have:=hs k hk1 hk2
+  rw[card_eq_zero]at h0;simp[h0]at this
+ rcases ha with ha|ha
+ ·exact key ha hdt hrr
+ ·exact key ha hdt' hrr'
+private theorem q4C (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4) (hd:ndt0 x α β=0):
+ #(BLs θ α β)≤1:=
+ q4k hx hI hq (fun k h _=>mem_filter.mpr ⟨mem_univ k,h⟩) hd
+private theorem q4B (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4) (hc:ncross x α β θ=0):
+ #(BLs θ α β)≤1:=
+ q4k hx hI hq (fun k h1 h2=>mem_filter.mpr ⟨mem_univ k,h1,h2⟩) hc
+private theorem q4D (hx:Function.Injective x) (hI:Ind α β) (hq:qF=4) (hd:ndt0 x α β=1)
+ (hr:rr θ.1 θ.2 β=0):#(BLs θ α β)≤1:=by
+ classical
+ by_contra hcon
+ push Not at hcon
+ obtain ⟨y1,hy1,y2,hy2,hy⟩:=Finset.one_lt_card.mp hcon
+ obtain ⟨a,b,a',b',hdt,hrr,hdt',hrr',-,haβ,ha'β,hτ⟩:=cdr hI hy hy1 hy2
+ by_cases ha:a=0
+ ·exact haβ ha hr
+ by_cases ha':a'=0
+ ·exact ha'β ha' hr
+ obtain ⟨k,hk1,-,hkτ⟩:=etr hx hq ha hdt hrr
+ obtain ⟨k',hk1',-,hk'τ⟩:=etr hx hq ha' hdt' hrr'
+ have hkk':k≠k':=fun h=>hτ ha ha' (by rw[hkτ,hk'τ,h])
+ have h2:1<#(univ.filter fun k:Fin 4=>dt (tab x α β k)=0):=
+ Finset.one_lt_card.mpr ⟨k,mem_filter.mpr ⟨mem_univ k,hk1⟩,k',
+ mem_filter.mpr ⟨mem_univ k',hk1'⟩,hkk'⟩
+ unfold ndt0 at hd;omega
+private theorem iNd (h:¬((∃(E:Fin 4→F) (a b:F),E≠0∧α=a•E∧β=b•E)∨(α=0∧β=0))):Ind α β:=by
+ intro a b hab
+ by_cases ha:a=0
+ ·subst ha;simp only[zero_smul,zero_add]at hab
+  by_cases hb:b=0
+  ·exact ⟨rfl,hb⟩
+  ·have hβ:β=0:=(smul_eq_zero.mp hab).resolve_left hb
+   by_cases hα:α=0
+   ·exact (h (.inr ⟨hα,hβ⟩)).elim
+   ·exact (h (.inl ⟨α,1,0,hα,by simp,by simp[hβ]⟩)).elim
+ ·by_cases hβ:β=0
+  ·subst hβ;simp only[smul_zero,add_zero]at hab
+   exact (h (.inr ⟨(smul_eq_zero.mp hab).resolve_left ha,rfl⟩)).elim
+  ·have hα:α=(-b/a)•β:=by
+    have h1:a•α=(-b)•β:=by rw[neg_smul];exact eq_neg_of_add_eq_zero_left hab
+    have h2:α=a⁻¹•(a•α):=by rw[smul_smul,inv_mul_cancel₀ ha,one_smul]
+    rw[h2,h1,smul_smul];congr 1;field_simp
+   exact (h (.inl ⟨β,-b/a,1,hβ,hα,by simp⟩)).elim
+private abbrev cX (α β:Fin 4→F):F:=α 0*β 3+α 3*β 0-α 1*β 2-α 2*β 1
+private theorem dtx (a b:F):dt (a•α+b•β)=a^2*dt α+a*b*cX α β+b^2*dt β:=by
+ simp[dt,cX];ring
+private theorem dtt (k:Fin 4):dt (tab x α β k)=dt α+cX α β*((x 0+x 1+x 2+x 3)-x k)+
+ dt β*((x 0+x 1+x 2+x 3)-x k)^2:=by
+ rw[tab,show α+((x 0+x 1+x 2+x 3)-x k)•β=(1:F)•α+((x 0+x 1+x 2+x 3)-x k)•β by simp,dtx]
+ ring
+private theorem n24 (hx:Function.Injective x):ndt0 x α β≤2∨ndt0 x α β=4:=by
+ classical
+ by_cases hc:dt α=0∧cX α β=0∧dt β=0
+ ·right;unfold ndt0
+  rw[Finset.eq_univ_of_forall fun k=>mem_filter.mpr ⟨mem_univ k,by
+  rw[dtt,hc.1,hc.2.1,hc.2.2];ring⟩];simp
+ ·left;unfold ndt0
+  refine (Finset.card_le_card_of_injOn (fun k=>(x 0+x 1+x 2+x 3)-x k) ?_ ?_).trans
+   (card_quad_roots_le (c0 := dt α) (c1 := cX α β) (c2 := dt β) hc)
+  ·intro k hk
+   simp only[mem_coe,mem_filter,mem_univ,true_and]at hk ⊢
+   rw[←dtt];exact hk
+  ·intro k _ l _ hkl
+   by_contra hne;exact tau_ne hx hne hkl
+private theorem dt4 (hx:Function.Injective x) (h4:ndt0 x α β=4):∀a b:F,dt (a•α+b•β)=0:=by
+ classical
+ have hf:(univ.filter fun k:Fin 4=>dt (tab x α β k)=0)=univ:=
+  Finset.eq_univ_of_card _ (by unfold ndt0 at h4;rw[h4];simp)
+ have hall:∀k:Fin 4,dt (tab x α β k)=0:=by
+  intro k;have hk:=mem_univ k;rw[←hf]at hk;exact (mem_filter.mp hk).2
+ obtain ⟨h2,h1,h0⟩:=three_roots (tau_ne hx (show (0:Fin 4)≠1 by decide))
+  (tau_ne hx (show (0:Fin 4)≠2 by decide)) (tau_ne hx (show (1:Fin 4)≠2 by decide))
+  ((dtt 0).symm.trans (hall 0)) ((dtt 1).symm.trans (hall 1)) ((dtt 2).symm.trans (hall 2))
+ intro a b;rw[dtx,h0,h1,h2];ring
+private theorem resA (hA:∀(F:Type)[Field F][Fintype F][DecidableEq F](x α β:Fin 4→F),
+ Function.Injective x→(∀a b:F,a•α+b•β=0→a=0∧b=0)→4≤Fintype.card F→
+ (∀a b:F,dt (a•α+b•β)=0)→(Gq (Fintype.card F):ℤ)+(4*(Fintype.card F:ℤ)^4-
+ 7*(Fintype.card F:ℤ)^2+5*(Fintype.card F:ℤ))≤∑θ:F×F,(#(goodUnion x α β θ):ℤ)):
+ ∀(F:Type)[Field F][Fintype F][DecidableEq F](ι:Type)[Fintype ι](domain:ι↪F),
+ Fintype.card ι=4→4≤Fintype.card F→ReedSolomon.foldingMcaError domain 2 1 2=
+ ENNReal.ofReal (((Fintype.card F:ℝ)^6-((Fintype.card F:ℝ)^3+(Fintype.card F:ℝ)*
+ ((Fintype.card F:ℝ)-1)^2+6*(Fintype.card F:ℝ)*((Fintype.card F:ℝ)-1)^2*
+ ((Fintype.card F:ℝ)-2)))/(Fintype.card F:ℝ)^6):=
+ result_of_h4 (by
+  intro F _ _ _ x hx hq α β hdep
+  have hI:Ind α β:=iNd hdep
+  obtain hd|hd:=n24 (α := α) (β := β) hx
+  ·exact assembly_BC hx hI hd hq (fun θ h4 h0=>q4C (θ := θ) hx hI h4 h0)
+    (fun θ h4 _ hc _=>q4B (θ := θ) hx hI h4 hc)
+    (fun θ h4 hd _ _ _ hr=>q4D (θ := θ) hx hI h4 hd hr)
+  ·have h:=hA F x α β hx hI hq (dt4 hx hd)
+   have hq':(4:ℤ)≤(Fintype.card F:ℤ):=by exact_mod_cast hq
+   have hm:(0:ℤ)≤4*(Fintype.card F:ℤ)^4-7*(Fintype.card F:ℤ)^2+5*(Fintype.card F:ℤ):=by
+    nlinarith[sq_nonneg ((Fintype.card F:ℤ)^2-16),sq_nonneg ((Fintype.card F:ℤ)-4),hq']
+   have h':((Gq (Fintype.card F):ℕ):ℤ)≤((∑θ:F×F,#(goodUnion x α β θ):ℕ):ℤ):=by
+    push_cast;linarith
+   exact_mod_cast h')
 end S4
 end FoldD1
