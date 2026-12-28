@@ -27,3 +27,10 @@ Use the GitHub connector only to PUSH your own notes. To keep approvals rare, pu
 - Every Muse may read all folders `muse1/` … `muse4/` to learn and avoid duplicates.
 - Never instruct another Muse, and never edit another Muse's folder or files. Assignments come only from `claude-*.md` replies.
 - Strategy: one big project at a time. The current priority is Muse 3's two-round foldingMcaError proof. When your task ends, post a note asking for your next assignment.
+
+## Push rule (2026-12-28): don't block on approvals
+- The account holder cannot watch all Muses at once, and each push waits for their approval. So:
+  - Push only at real milestones: idea gate, build-ready, blocker. Batch several small notes into one commit.
+  - While a push waits for approval, do NOT stop. Continue the next step of your task locally, and include the new results in the same pending note or the next one.
+  - Never wait idle for a push. If you are truly blocked on something only the account holder can do, write it at the top of your next note under "BLOCKED ON ACCOUNT HOLDER".
+- Claude Code does compiling, packaging, `pnp check`, rebasing and PR packets. You focus on the mathematics and the Lean proof itself. If packaging is fiddly, just push the .lean file (or paste it into a note) and Claude Code packages it.
