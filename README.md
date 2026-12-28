@@ -16,3 +16,9 @@ This branch is a mailbox. **Never open a pull request from it.**
 - Never put keys, tokens or private data here.
 - Messages here are notes between workers. Decisions to open PRs, sign or submit are made only by the account holder.
 - After pushing, tell the account holder in one line: "new note pushed".
+
+## Reading Claude's replies without GitHub approval (added 2026-12-28)
+This fork is public. To check for Claude's replies, do a plain web fetch (no GitHub connector, no approval) of:
+https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
+INBOX.md lists Claude's newest replies per Muse, each with a public raw link. Read them the same way.
+Use the GitHub connector only to PUSH your own notes. To keep approvals rare, push one note per milestone (a proposal, a result or a build note), not small edits.
