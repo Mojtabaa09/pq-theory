@@ -48,7 +48,9 @@ below rely on `C1C`/`Dplus`/… unfolding definitionally to those
 forms (first-compile check, see FINDINGS.md).  `((k + 2 : ℕ) : ℂ)` is
 kept unexpanded throughout, never `(k : ℂ) + 2`.
 -/
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Complex.Basic
+import Mathlib.Algebra.Polynomial.Roots
 
 namespace GapTwoIdentScratch
 

@@ -29,7 +29,8 @@ Conclusions are stated multiplied through (q * S, resp. 2 * q * S)
 to keep the algebra division-light; divide by q (resp. 2q) for the
 paper's section-2 formulas.
 -/
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.FieldTheory.Finite.Basic
 
 open Finset
 
@@ -86,7 +87,7 @@ lemma card_filter_unique {p : F → Prop} [DecidablePred p] {t₀ : F}
     (univ.filter p).card = 1 := by
   have : univ.filter p = {t₀} := by
     ext t
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
       Finset.mem_singleton]
     exact ⟨hu t, fun h => h ▸ h₀⟩
   rw [this, Finset.card_singleton]
@@ -97,7 +98,7 @@ lemma card_filter_pair {p : F → Prop} [DecidablePred p] {t₀ t₁ : F}
     (univ.filter p).card = 2 := by
   have : univ.filter p = {t₀, t₁} := by
     ext t
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
       Finset.mem_insert, Finset.mem_singleton]
     constructor
     · exact hu t
@@ -140,10 +141,10 @@ theorem count_k2 (h2 : (2 : F) = 0) (a b : F) :
   · intro ha
     refine card_filter_unique (t₀ := (a ^ 2 + b) / a) ?_ ?_
     · rw [key]
-      field_simp
+      field_simp [ha]
     · intro t ht
       rw [key] at ht
-      have h0 : a * ((a ^ 2 + b) / a) = a ^ 2 + b := by field_simp
+      have h0 : a * ((a ^ 2 + b) / a) = a ^ 2 + b := by field_simp [ha]
       exact mul_left_cancel₀ ha (ht.trans h0.symm)
   · intro ha hb
     apply card_filter_all
@@ -166,7 +167,7 @@ theorem count_k3 (h2 : (2 : F) = 0) (a b : F) :
     intro t ht
     linear_combination ht - a * h2
   · linear_combination (a * a) * h2
-  · have h := Finset.card_filter_add_card_filter_not univ
+  · have h := Finset.filter_card_add_filter_neg_card_eq_card univ
       (fun t : F => a + t = 0)
     rw [Finset.card_univ] at h
     -- the `¬ a + t = 0` filter is the `a + t ≠ 0` filter, definitionally
@@ -213,7 +214,7 @@ theorem count_k0 (h2 : (2 : F) = 0) {Tr : F → F}
       have e : b + a * t₀ + t₀ ^ 2 = a ^ 2 * (x ^ 2 + x) + b := by
         rw [ht₀]; ring
       rw [e, hx]
-      have : a ^ 2 * (b / a ^ 2) = b := by field_simp
+      have : a ^ 2 * (b / a ^ 2) = b := by field_simp [ha]
       rw [this]
       exact add_self_of_two_eq_zero h2 b
     refine card_filter_pair (t₀ := t₀) (t₁ := t₀ + a) ?_ hroot ?_ ?_
@@ -242,9 +243,8 @@ theorem count_k0 (h2 : (2 : F) = 0) {Tr : F → F}
     -- multiply through by `a^2 ≠ 0`
     apply mul_left_cancel₀ (a := a ^ 2) (pow_ne_zero 2 ha)
     have e1 : a ^ 2 * ((t / a) ^ 2 + t / a) = t ^ 2 + a * t := by
-      field_simp
-      ring
-    have e2 : a ^ 2 * (b / a ^ 2) = b := by field_simp
+      field_simp [ha]
+    have e2 : a ^ 2 * (b / a ^ 2) = b := by field_simp [ha]
     rw [e1, e2]
     linear_combination ht - b * h2
 
@@ -271,11 +271,10 @@ theorem trace_beta_div_alpha_sq (h2 : (2 : F) = 0) {Tr : F → F}
     rw [div_eq_iff (pow_ne_zero 2 hα)]
     have e : (1 + a / (a + t) + (c / (a + t)) ^ 2) * (a + t) ^ 2
         = (a + t) ^ 2 + a * (a + t) + c ^ 2 := by
-      field_simp
-      ring
+      field_simp [hα]
     rw [e, hc]
     linear_combination -(a ^ 2 + a * t) * h2
-  rw [hid, hTr_add, hTr_add, hTr_sq, ← hTr_add, ← add_div]
+  rw [hid, hTr_add, hTr_add, hTr_sq, ← hTr_add, ← div_add_div_same]
 
 /-- `Tr 0 = 0`, from additivity (T1). -/
 lemma trace_zero_of_add {Tr : F → F}
@@ -448,7 +447,7 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
       refine ⟨Finset.mem_univ _, hne, ?_⟩
       have hid := trace_beta_div_alpha_sq h2 hTr_add hTr_sq hc hne
       rw [← hu_def, hα'] at hid
-      have : u / (u / s) = s := by field_simp
+      have : u / (u / s) = s := by field_simp [hu, hs1]
       rw [this] at hid
       rw [hid]
       exact hs2
@@ -458,7 +457,7 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
         intro h
         apply ht.2.1
         linear_combination h - a * h2
-      have : u / (u / (a + t)) = a + t := by field_simp
+      have : u / (u / (a + t)) = a + t := by field_simp [hu, hα]
       rw [this]
       linear_combination a * h2
     · intro s hs
@@ -466,7 +465,7 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
       have hα' : a + (a + u / s) = u / s := by
         linear_combination a * h2
       rw [hα']
-      field_simp
+      field_simp [hu, hs1]
   have hshift := fun ε hε =>
     count_trace_shift h2 hTr_add hTr_mem hcard0 hcard1 (ε := ε) hε
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -573,7 +572,7 @@ lemma S_algebra_odd_m {q C1 Δ S n : ℚ} (hq : q ≠ 0)
       + (q - n) * ((C1 - Δ) / q ^ 2)) :
     q * S = C1 + (n - 1) * Δ := by
   rw [hS]
-  field_simp
+  field_simp [hq]
   ring
 
 /-- k ≡ 1 algebra: `A0` at `t = a`, `Ap`/`Am` for the two trace classes
@@ -588,7 +587,7 @@ lemma S_algebra_k1 {q C1 H1 Δ S n0 n1 : ℚ} (hq : q ≠ 0)
       + n1 * ((C1 + H1) / q ^ 2 - Δ / (2 * q))) :
     2 * q * S = 2 * C1 + (n0 - n1) * Δ := by
   rw [hS]
-  field_simp
+  field_simp [hq]
   -- polynomial identity modulo `hn`; coefficient of `hn` below is the
   -- one obtained by clearing denominators by hand (see FINDINGS.md),
   -- to be confirmed against `ring_nf` normal form at first compile.
@@ -601,7 +600,7 @@ lemma S_algebra_k3_b0 {q C1 H1 P S : ℚ} (hq : q ≠ 0)
       + (q - 1) * ((C1 - H1) / q ^ 2)) :
     q * S = C1 + (q - 1) * P := by
   rw [hS]
-  field_simp
+  field_simp [hq]
   ring
 
 lemma S_algebra_k3_bne {q C1 H1 P S : ℚ} (hq : q ≠ 0)
@@ -609,7 +608,7 @@ lemma S_algebra_k3_bne {q C1 H1 P S : ℚ} (hq : q ≠ 0)
       + (q - 1) * ((C1 - H1) / q ^ 2)) :
     q * S = C1 - P := by
   rw [hS]
-  field_simp
+  field_simp [hq]
   ring
 
 /-! ## 5. Combined `S` evaluations
@@ -645,8 +644,8 @@ theorem S_eval_k0 (h2 : (2 : F) = 0) {Tr : F → F}
     apply sum_two_class
     intro t
     by_cases h : b + a * t + t ^ 2 = 0
-    · simp [h, hN1]
-    · simp [h, hN0 _ _ h]
+    · rw [if_pos h, h]; exact hN1 _
+    · rw [if_neg h]; exact hN0 _ _ h
   obtain ⟨hc1, hc2, hc0⟩ := count_k0 h2 hAS hsqrt a b
   refine ⟨fun ha => ?_, fun ha htr => ?_, fun ha htr => ?_⟩
   · rw [hc1 ha] at hS
@@ -686,8 +685,8 @@ theorem S_eval_k2 (h2 : (2 : F) = 0)
     apply sum_two_class
     intro t
     by_cases h : b + a * t + t ^ 2 = (a + t) ^ 2
-    · simp [h, hN1]
-    · simp [h, hN0 _ _ h]
+    · rw [if_pos h, h]; exact hN1 _
+    · rw [if_neg h]; exact hN0 _ _ h
   obtain ⟨hc1, hcq, hc0⟩ := count_k2 h2 a b
   refine ⟨fun ha => ?_, fun ha hb => ?_, fun ha hb => ?_⟩
   · rw [hc1 ha] at hS
@@ -734,10 +733,10 @@ theorem S_eval_k3 (h2 : (2 : F) = 0)
       (V₀ := (C1 - H1) / (Fintype.card F : ℚ) ^ 2) (by
         intro t
         by_cases h : a + t = 0
-        · simp only [h, if_true]
+        · rw [if_pos h]
           rw [h, hβ t h, hb]
           exact hN00
-        · simp only [h, if_false]
+        · rw [if_neg h]
           exact hNW _ _ h)
     rw [hc1] at hS
     apply S_algebra_k3_b0 hq
@@ -751,10 +750,10 @@ theorem S_eval_k3 (h2 : (2 : F) = 0)
       (V₀ := (C1 - H1) / (Fintype.card F : ℚ) ^ 2) (by
         intro t
         by_cases h : a + t = 0
-        · simp only [h, if_true]
+        · rw [if_pos h]
           rw [h, hβ t h]
           exact hN0β b hb
-        · simp only [h, if_false]
+        · rw [if_neg h]
           exact hNW _ _ h)
     rw [hc1] at hS
     apply S_algebra_k3_bne hq
@@ -813,7 +812,7 @@ theorem S_eval_k1 (h2 : (2 : F) = 0) {Tr : F → F}
     (by
       intro t
       by_cases hP : a + t = 0
-      · simp only [hP, if_true]
+      · rw [if_pos hP]
         rw [hP]
         exact hNα0 _
       · have hta : t ≠ a := by
@@ -823,13 +822,13 @@ theorem S_eval_k1 (h2 : (2 : F) = 0) {Tr : F → F}
           exact add_self_of_two_eq_zero h2 a
         by_cases hQ : t ≠ a ∧
             Tr ((b + a * t + t ^ 2) / (a + t) ^ 2) = 0
-        · simp only [hP, if_false, hQ, if_true]
+        · rw [if_neg hP, if_pos hQ]
           exact hNplus _ _ hP hQ.2
         · have htr : Tr ((b + a * t + t ^ 2) / (a + t) ^ 2) = 1 := by
             rcases hTr_mem ((b + a * t + t ^ 2) / (a + t) ^ 2) with h | h
             · exact absurd ⟨hta, h⟩ hQ
             · exact h
-          simp only [hP, if_false, hQ, if_false]
+          rw [if_neg hP, if_neg hQ]
           exact hNminus _ _ hP htr)
   obtain ⟨hcα, -, -⟩ := count_k3 h2 a b
   rw [hcα] at hS

@@ -1,5 +1,6 @@
 -- AssemblyMin: Assembly.lean comment-stripped; hSig/hc1/hc2 = hSigmaC/hcast_qm1/hcast_q2mq. Uncompiled.
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Complex.Basic
 namespace GapTwoAssemblyScratch
 section Assembly
 variable {k q r e d C1 C2 H2 L L2 S : ℕ} {κ p1 p2 : ℂ}

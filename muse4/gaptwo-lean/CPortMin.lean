@@ -8,7 +8,9 @@ Inputs are hypotheses only: N_{k+1} values (Muse 1, INTERFACE §3a) and
 §1-3 t-counts (Muse 3) as hcount_k0/k1/k2/k3, types = spike
 count_k0/k1/k2/k3 conclusions verbatim.  No placeholder proofs.
 -/
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Complex.Basic
+import Mathlib.FieldTheory.Finite.Basic
 
 open Finset
 
@@ -60,14 +62,14 @@ lemma sum_three_class {N : F → F → ℂ} {a b : F} {P Q : F → Prop}
 /-- k≡0,2 algebra (n = 1,2,0 resp. 1,q,0). -/
 lemma S_algebra_odd_m {q C1 Δ S n : ℂ} (hq : q ≠ 0) (hS : S = n * ((C1 + (q - 1) * Δ) / q ^ 2)
       + (q - n) * ((C1 - Δ) / q ^ 2)) : q * S = C1 + (n - 1) * Δ := by
-  rw [hS]; field_simp; ring
+  rw [hS]; field_simp [hq]; ring
 
 /-- k≡1 algebra: H1 cancels via n0+n1 = q-1; h2C for denom 2q. -/
 lemma S_algebra_k1 {q C1 H1 Δ S n0 n1 : ℂ} (hq : q ≠ 0) (hn : n0 + n1 = q - 1)
     (hS : S = (C1 - (q - 1) * H1) / q ^ 2 + n0 * ((C1 + H1) / q ^ 2 + Δ / (2 * q))
       + n1 * ((C1 + H1) / q ^ 2 - Δ / (2 * q))) : 2 * q * S = 2 * C1 + (n0 - n1) * Δ := by
   have h2C : (2 : ℂ) ≠ 0 := by norm_num
-  rw [hS]; field_simp
+  rw [hS]; field_simp [hq]
   -- coefficient as in spike (hand-cleared); confirm vs ring_nf form.
   linear_combination (2 * (C1 + H1) * q) * hn
 
@@ -75,12 +77,12 @@ lemma S_algebra_k1 {q C1 H1 Δ S n0 n1 : ℂ} (hq : q ≠ 0) (hn : n0 + n1 = q -
 lemma S_algebra_k3_b0 {q C1 H1 P S : ℂ} (hq : q ≠ 0)
     (hS : S = 1 * ((C1 + (q - 1) * H1 + (q ^ 2 - q) * P) / q ^ 2)
       + (q - 1) * ((C1 - H1) / q ^ 2)) : q * S = C1 + (q - 1) * P := by
-  rw [hS]; field_simp; ring
+  rw [hS]; field_simp [hq]; ring
 
 lemma S_algebra_k3_bne {q C1 H1 P S : ℂ} (hq : q ≠ 0)
     (hS : S = 1 * ((C1 + (q - 1) * H1 - q * P) / q ^ 2) + (q - 1) * ((C1 - H1) / q ^ 2)) :
     q * S = C1 - P := by
-  rw [hS]; field_simp; ring
+  rw [hS]; field_simp [hq]; ring
 
 /-! ## 5. Combined `S` evaluations (ℂ).  Count types verbatim spike
 count_* conclusions.  Spike trace/sqrt hyps (hAS, hsqrt, hTr_add/sq,
@@ -129,8 +131,8 @@ theorem S_eval_k0 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
     (V1 := (C1 + (q - 1) * Δ) / q ^ 2) (V0 := (C1 - Δ) / q ^ 2) hF (by
       intro t
       by_cases h : b + a * t + t ^ 2 = 0
-      · simp [h, hN1]
-      · simp [h, hN0 _ _ h])
+      · rw [if_pos h, h]; exact hN1 _
+      · rw [if_neg h]; exact hN0 _ _ h)
   obtain ⟨hc1, hc2, hc0⟩ := hcount_k0 a b
   refine ⟨fun ha => ?_, fun ha htr => ?_, fun ha htr => ?_⟩
   · rw [hc1 ha] at hS
@@ -156,8 +158,8 @@ theorem S_eval_k2 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
     (V1 := (C1 + (q - 1) * Δ) / q ^ 2) (V0 := (C1 - Δ) / q ^ 2) hF (by
       intro t
       by_cases h : b + a * t + t ^ 2 = (a + t) ^ 2
-      · simp [h, hN1]
-      · simp [h, hN0 _ _ h])
+      · rw [if_pos h, h]; exact hN1 _
+      · rw [if_neg h]; exact hN0 _ _ h)
   obtain ⟨hc1, hcq, hc0⟩ := hcount_k2 a b
   refine ⟨fun ha => ?_, fun ha hb => ?_, fun ha hb => ?_⟩
   · rw [hc1 ha] at hS
@@ -190,8 +192,8 @@ theorem S_eval_k3 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 P : ℂ} (hq :
       (V0 := (C1 - H1) / q ^ 2) hF (by
         intro t
         by_cases h : a + t = 0
-        · simp only [h, if_true]; rw [h, hβ t h, hb]; exact hN00
-        · simp only [h, if_false]; exact hNW _ _ h)
+        · rw [if_pos h]; rw [h, hβ t h, hb]; exact hN00
+        · rw [if_neg h]; exact hNW _ _ h)
     rw [hc1] at hS
     apply S_algebra_k3_b0 hq
     simpa using hS
@@ -202,8 +204,8 @@ theorem S_eval_k3 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 P : ℂ} (hq :
       (V0 := (C1 - H1) / q ^ 2) hF (by
         intro t
         by_cases h : a + t = 0
-        · simp only [h, if_true]; rw [h, hβ t h]; exact hN0β b hb
-        · simp only [h, if_false]; exact hNW _ _ h)
+        · rw [if_pos h]; rw [h, hβ t h]; exact hN0β b hb
+        · rw [if_neg h]; exact hNW _ _ h)
     rw [hc1] at hS
     apply S_algebra_k3_bne hq
     simpa using hS
@@ -236,7 +238,7 @@ theorem S_eval_k1 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 Δ : ℂ} (hq 
     (by
       intro t
       by_cases hP : a + t = 0
-      · simp only [hP, if_true]; rw [hP]; exact hNα0 _
+      · rw [if_pos hP]; rw [hP]; exact hNα0 _
       · have hta : t ≠ a := by
           intro h
           apply hP
@@ -244,13 +246,13 @@ theorem S_eval_k1 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 Δ : ℂ} (hq 
           linear_combination a * h2
         by_cases hQ : t ≠ a ∧
             Tr ((b + a * t + t ^ 2) / (a + t) ^ 2) = 0
-        · simp only [hP, if_false, hQ, if_true]
+        · rw [if_neg hP, if_pos hQ]
           exact hNplus _ _ hP hQ.2
         · have htr : Tr ((b + a * t + t ^ 2) / (a + t) ^ 2) = 1 := by
             rcases hTr_mem ((b + a * t + t ^ 2) / (a + t) ^ 2) with h | h
             · exact absurd ⟨hta, h⟩ hQ
             · exact h
-          simp only [hP, if_false, hQ, if_false]
+          rw [if_neg hP, if_neg hQ]
           exact hNminus _ _ hP htr)
   obtain ⟨hcα, -, -⟩ := hcount_k3 a b
   rw [hcα] at hS

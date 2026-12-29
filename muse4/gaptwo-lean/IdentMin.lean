@@ -8,7 +8,9 @@ Plain defs only, per Muse 1 ruling. Owners unchanged:
 Muse 1 = bridge, divided Nc values, basePoly = PrOf, Sigma_t identity
 (cast here only); Muse 3 = hTr_one/hTr_mem shapes (consumed only);
 Muse 4 = this cast/transport/parity layer. -/
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Complex.Basic
+import Mathlib.Algebra.Polynomial.Roots
 
 namespace GapTwoIdentScratch
 

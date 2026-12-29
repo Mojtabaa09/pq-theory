@@ -49,7 +49,9 @@ Final bundle: replace the four hypotheses by the proved theorems
 name (INTERFACE §6 proposes `GapTwoSecondLevel.result`); the type
 after `:` is Meas.lean's root type verbatim.
 -/
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Complex.Basic
+import Mathlib.Algebra.Polynomial.Roots
 
 open Polynomial Finset GapTwoAssemblyScratch
 

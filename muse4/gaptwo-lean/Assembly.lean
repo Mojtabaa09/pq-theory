@@ -84,33 +84,34 @@ uses to discharge `hS` and `hL` for that class.  Remaining gaps
 abstract-numeral and let unfolding in the root, ℚ -> ℂ port of the
 spike) are itemised in `FINDINGS.md` in this directory.
 -/
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Complex.Basic
 
 namespace GapTwoAssemblyScratch
 
 section Assembly
 
-/-- Section variables: the `Meas.lean` lets, abstracted (see header).
+/- Section variables: the `Meas.lean` lets, abstracted (see header).
 `r` occurs only in the k ≡ 1 signs `(-1 : ℂ) ^ r`, `(-1 : ℂ) ^ (r+1)`. -/
 variable {k q r e d C1 C2 H2 L L2 S : ℕ} {κ p1 p2 : ℂ}
 
-/-- (i) Sigma_t identity cast to ℂ.  Owner: Muse 1.
+/- (i) Sigma_t identity cast to ℂ.  Owner: Muse 1.
 Caller: cast conjunct (0) of `Meas.lean`, `L2 + (k + two) * L = S`
 in ℕ, after unfolding `two = 2`. -/
 variable (hSigmaC : (L2 : ℂ) + ((k + 2 : ℕ) : ℂ) * (L : ℂ) = (S : ℂ))
 
-/-- Cast interface: `Meas.lean` ℕ-cast vs field subtraction.
+/- Cast interface: `Meas.lean` ℕ-cast vs field subtraction.
 Caller: `Nat.cast_sub` with `1 <= q` (from `q = 2 ^ r`, `r >= 2`),
 then `Nat.cast_one`. -/
 variable (hcast_qm1 : ((q - 1 : ℕ) : ℂ) = (q : ℂ) - 1)
 
-/-- Cast interface, class 7 only.  Caller: `Nat.cast_sub` with
+/- Cast interface, class 7 only.  Caller: `Nat.cast_sub` with
 `q <= q ^ 2`, then `Nat.cast_pow`. -/
 variable (hcast_q2mq : ((q ^ 2 - q : ℕ) : ℂ) = (q : ℂ) ^ 2 - (q : ℂ))
 
 /-! ## k ≡ 0 mod 4: Δ1 = (2e + 2di) * p1, Δ2 = 2 * κ * p2 -/
 
-/-- Root conjunct (1): k ≡ 0, `a = 0`.
+/- Root conjunct (1): k ≡ 0, `a = 0`.
 `hS`: spike `S_eval_k0`, first case, ported to ℂ.
 `hL`: §1 at m = k+2 ≡ 2, α = a = 0: `L = (C2 - (q-1) * H2) / q^2`. -/
 include hSigmaC hcast_qm1 in
@@ -125,7 +126,7 @@ theorem assembly_k0_a0
     - (2 * ((k + 2 : ℕ) : ℂ)) * hL
     - (2 * ((k + 2 : ℕ) : ℂ) * (H2 : ℂ)) * hcast_qm1
 
-/-- Root conjunct (2): k ≡ 0, `a ≠ 0`, `tr = 0`.
+/- Root conjunct (2): k ≡ 0, `a ≠ 0`, `tr = 0`.
 `hS`: spike `S_eval_k0`, second case (`Tr (b / a^2) = 0`), ported.
 `hL`: §1 at m = k+2 ≡ 2, α = a ≠ 0, `Tr (b / a^2) = 0`:
 `L = (C2 + H2) / q^2 + Δ2 / (2 * q)`, multiplied by `q^2`. -/
@@ -144,7 +145,7 @@ theorem assembly_k0_tr0
   linear_combination (2 * (q : ℂ) ^ 2) * hSigmaC + (2 * (q : ℂ)) * hS
     - (2 * ((k + 2 : ℕ) : ℂ)) * hL
 
-/-- Root conjunct (3): k ≡ 0, `a ≠ 0`, `tr ≠ 0` (i.e. `Tr (b / a^2) = 1`;
+/- Root conjunct (3): k ≡ 0, `a ≠ 0`, `tr ≠ 0` (i.e. `Tr (b / a^2) = 1`;
 the `≠ 0` -> `= 1` step for `hL` is a caller gap, see FINDINGS.md).
 `hS`: spike `S_eval_k0`, third case (`Tr (b / a^2) ≠ 0`), ported.
 `hL`: §1 at m = k+2 ≡ 2, α = a ≠ 0, `Tr (b / a^2) = 1`:
@@ -171,7 +172,7 @@ form of `Meas.lean`.  That conversion is a caller gap (FINDINGS.md);
 no sign relation is used below, the exponent form in `hS` is
 identical to the one in the goal. -/
 
-/-- Root conjunct (4): k ≡ 1, `b = a ^ 2`.
+/- Root conjunct (4): k ≡ 1, `b = a ^ 2`.
 `hS`: spike `S_eval_k1`, degenerate cases, after Tr 1 -> (-1)^r.
 `hL`: §1 at m = k+2 ≡ 3, β = b = a^2 = α^2:
 `L = (C2 + (q-1) * Δ2) / q^2`. -/
@@ -194,7 +195,7 @@ theorem assembly_k1_beq
             * (((2 : ℂ) * (e : ℂ) - (2 : ℂ) * (d : ℂ) * Complex.I) * p2))
       * hcast_qm1
 
-/-- Root conjunct (5): k ≡ 1, `b ≠ a ^ 2`.
+/- Root conjunct (5): k ≡ 1, `b ≠ a ^ 2`.
 `hS`: spike `S_eval_k1`, nondegenerate cases, after Tr 1 -> (-1)^(r+1).
 `hL`: §1 at m = k+2 ≡ 3, β = b ≠ a^2 = α^2: `L = (C2 - Δ2) / q^2`. -/
 include hSigmaC in
@@ -214,7 +215,7 @@ theorem assembly_k1_bne
 
 /-! ## k ≡ 2 mod 4: Δ1 = (2e - 2di) * p1, L uses raw p2 (m ≡ 0) -/
 
-/-- Root conjunct (6): k ≡ 2, `a ≠ 0`.
+/- Root conjunct (6): k ≡ 2, `a ≠ 0`.
 `hS`: spike `S_eval_k2`, first case, ported to ℂ.
 `hL`: §1 at m = k+2 ≡ 0, α = a ≠ 0: `L = (C2 - H2) / q^2`. -/
 include hSigmaC in
@@ -227,7 +228,7 @@ theorem assembly_k2_ane
   linear_combination (2 * (q : ℂ) ^ 2) * hSigmaC + (2 * (q : ℂ)) * hS
     - (2 * ((k + 2 : ℕ) : ℂ)) * hL
 
-/-- Root conjunct (7): k ≡ 2, `a = 0`, `b = 0`.
+/- Root conjunct (7): k ≡ 2, `a = 0`, `b = 0`.
 `hS`: spike `S_eval_k2`, second case, ported to ℂ.
 `hL`: §1 at m = k+2 ≡ 0, α = β = 0:
 `L = (C2 + (q-1) * H2 + (q^2 - q) * p2) / q^2`.
@@ -253,7 +254,7 @@ theorem assembly_k2_a0b0
         - (2 : ℂ) * ((k + 2 : ℕ) : ℂ) * (H2 : ℂ)) * hcast_qm1
     + ((2 : ℂ) * ((k + 2 : ℕ) : ℂ) * p2) * hcast_q2mq
 
-/-- Root conjunct (8): k ≡ 2, `a = 0`, `b ≠ 0`.
+/- Root conjunct (8): k ≡ 2, `a = 0`, `b ≠ 0`.
 `hS`: spike `S_eval_k2`, third case, ported to ℂ.
 `hL`: §1 at m = k+2 ≡ 0, α = 0, β = b ≠ 0:
 `L = (C2 + (q-1) * H2 - q * p2) / q^2`. -/
@@ -275,7 +276,7 @@ theorem assembly_k2_a0bne
 
 /-! ## k ≡ 3 mod 4: S uses raw p1 (m' ≡ 0), Δ2 = (2e + 2di) * p2 -/
 
-/-- Root conjunct (9): k ≡ 3, `b = 0`.
+/- Root conjunct (9): k ≡ 3, `b = 0`.
 `hS`: spike `S_eval_k3`, first case (`P := p1`), ported to ℂ.
 `hL`: §1 at m = k+2 ≡ 1, β = b = 0: `L = (C2 + (q-1) * Δ2) / q^2`. -/
 include hSigmaC hcast_qm1 in
@@ -296,7 +297,7 @@ theorem assembly_k3_b0
             * (((2 : ℂ) * (e : ℂ) + (2 : ℂ) * (d : ℂ) * Complex.I) * p2))
       * hcast_qm1
 
-/-- Root conjunct (10): k ≡ 3, `b ≠ 0`.
+/- Root conjunct (10): k ≡ 3, `b ≠ 0`.
 `hS`: spike `S_eval_k3`, second case (`P := p1`), ported to ℂ.
 `hL`: §1 at m = k+2 ≡ 1, β = b ≠ 0: `L = (C2 - Δ2) / q^2`. -/
 include hSigmaC in

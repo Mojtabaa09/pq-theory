@@ -35,7 +35,9 @@ Delta combinations are written out per residue (re-gate §1):
 with Q = 2^(r-2), e = 2^((r-2)/2), d = (r%2) * e,
 kappa = I^(r%2), P_r as in re-gate §1, p_m = coeff of P_r.
 -/
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Complex.Basic
+import Mathlib.Algebra.Polynomial.Roots
 
 open Polynomial Finset
 
