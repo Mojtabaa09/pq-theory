@@ -440,7 +440,8 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
         apply ht1
         linear_combination h - a * h2
       refine ⟨div_ne_zero hu hα, ?_⟩
-      rw [← trace_beta_div_alpha_sq h2 hTr_add hTr_sq hc ht1, ← hu_def]
+      show Tr 1 + Tr ((a + c) / (a + t)) = ε
+      rw [← trace_beta_div_alpha_sq h2 hTr_add hTr_sq hc ht1]
       exact ht2
     · intro s hs
       simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
@@ -456,7 +457,7 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
       rw [← hu_def, hα'] at hid
       have : u / (u / s) = s := by field_simp [hu, hs1]
       rw [this] at hid
-      rw [hid]
+      rw [hα', hid]
       exact hs2
     · intro t ht
       simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ht
@@ -465,6 +466,7 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
         apply ht.1
         linear_combination h - a * h2
       have : u / (u / (a + t)) = a + t := by field_simp [hu, hα]
+      show a + u / (u / (a + t)) = t
       rw [this]
       linear_combination a * h2
     · intro s hs
@@ -472,6 +474,7 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
       obtain ⟨hs1, -⟩ := hs
       have hα' : a + (a + u / s) = u / s := by
         linear_combination a * h2
+      show u / (a + (a + u / s)) = s
       rw [hα']
       field_simp [hu, hs1]
   have hshift := fun ε hε =>
