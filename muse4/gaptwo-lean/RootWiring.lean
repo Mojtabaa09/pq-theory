@@ -40,13 +40,13 @@ theorem lhs_bridge {q L2 : ℕ} :
     (2 : ℂ) * (q : ℂ) ^ 2 * L2c L2 = (2 : ℂ) * (q : ℂ) ^ 2 * (L2 : ℂ) := rfl
 
 /-- Scaling: `c * ∑ t, Ncast Nm … = V` transports to `c * (S : ℂ) = V`. -/
-theorem scale_sum {F : Type*} [Field F] [Fintype F] [DecidableEq F]
+theorem scale_sum {F : Type*} [Field F] [Fintype F]
     {a b : F} {Nm : F → F → ℕ} {S : ℕ}
     (hSdef : S = ∑ t : F, Nm (a + t) (b + a * t + t ^ 2)) {c V : ℂ}
     (h : c * (∑ t : F, GapTwoIdentScratch.Ncast Nm (a + t)
       (b + a * t + t ^ 2)) = V) :
     c * (S : ℂ) = V :=
-  GapTwoIdentScratch.hS_of_sum_eq (fun α β => rfl) hSdef h
+  GapTwoIdentScratch.hS_of_sum_eq (fun _ _ => rfl) hSdef h
 
 /-- Scaling: divided L value `Lc L = V / q^2` to `q^2 * Lc L = V`. -/
 theorem scale_L_div {q L : ℕ} (hqC : (q : ℂ) ≠ 0) {V : ℂ}
@@ -215,11 +215,11 @@ theorem hS_of_inputs {F : Type*} [Field F] [Fintype F] [DecidableEq F]
       ⟨hTr1, hsign, -⟩ | ⟨hTr1, hsign, -⟩
     · have h := scale_sum hSdef (hsum.1 hb hTr1)
       rw [hsign]
-      simp only [GapTwoIdentScratch.Dkappa, Lc] at h
+      simp only [GapTwoIdentScratch.Dkappa] at h
       linear_combination h
     · have h := scale_sum hSdef (hsum.2.1 hb hTr1)
       rw [hsign]
-      simp only [GapTwoIdentScratch.Dkappa, Lc] at h
+      simp only [GapTwoIdentScratch.Dkappa] at h
       linear_combination h
   · obtain ⟨hNα0, hNplus, hNminus⟩ := hNk1 hkmod
     have hsum := GapTwoSecondLevel.SEval.S_eval_k1 hF hTr_mem
@@ -230,11 +230,11 @@ theorem hS_of_inputs {F : Type*} [Field F] [Fintype F] [DecidableEq F]
       ⟨hTr1, -, hsign⟩ | ⟨hTr1, -, hsign⟩
     · have h := scale_sum hSdef (hsum.2.2.1 hb hTr1)
       rw [hsign]
-      simp only [GapTwoIdentScratch.Dkappa, Lc] at h
+      simp only [GapTwoIdentScratch.Dkappa] at h
       linear_combination h
     · have h := scale_sum hSdef (hsum.2.2.2 hb hTr1)
       rw [hsign]
-      simp only [GapTwoIdentScratch.Dkappa, Lc] at h
+      simp only [GapTwoIdentScratch.Dkappa] at h
       linear_combination h
   · obtain ⟨hN1, hN0⟩ := hNk2 hkmod
     exact scale_sum hSdef
@@ -378,7 +378,7 @@ theorem root_of_inputs
       let agree : (Fin k → F) → ℕ := fun f =>
         (Finset.univ.filter (fun x : F =>
           (∑ i : Fin k, f i * x ^ (i : ℕ)) = h.eval x)).card
-      let L : ℕ := (Finset.univ.filter
+      let _L : ℕ := (Finset.univ.filter
         (fun f : Fin k → F => agree f = k + 2)).card
       let Nm : F → F → ℕ := fun α β =>
         ((Finset.univ.powersetCard (k + 1)).filter (fun T : Finset F =>
@@ -395,10 +395,10 @@ theorem root_of_inputs
         (((1 : ℕ) : Polynomial ℂ) - Polynomial.X) ^ (Q - e) *
         (((1 : ℕ) : Polynomial ℂ) + Polynomial.C Complex.I * Polynomial.X) ^ (Q - d)
       let p1 : ℂ := Pr.coeff (k + 1)
-      let p2 : ℂ := Pr.coeff (k + 2)
+      let _p2 : ℂ := Pr.coeff (k + 2)
       let C1 : ℕ := Nat.choose q (k + 1)
-      let C2 : ℕ := Nat.choose q (k + 2)
-      let H2 : ℕ := Nat.choose (q / 2) ((k + 2) / 2)
+      let _C2 : ℕ := Nat.choose q (k + 2)
+      let _H2 : ℕ := Nat.choose (q / 2) ((k + 2) / 2)
       let tr : F := ∑ i ∈ Finset.range r, (b / a ^ 2) ^ (2 ^ i)
       (k % 4 = 0 → a = 0 →
         (q : ℂ) * (S : ℂ) = (C1 : ℂ)) ∧
@@ -443,7 +443,7 @@ theorem root_of_inputs
         ((Finset.univ.powersetCard (k + 1)).filter (fun T : Finset F =>
           ∑ x ∈ T, x = α ∧
           (∏ x ∈ T, (Polynomial.X + Polynomial.C x)).coeff (k - 1) = β)).card
-      let S : ℕ := ∑ t : F, Nm (a + t) (b + a * t + t ^ 2)
+      let _S : ℕ := ∑ t : F, Nm (a + t) (b + a * t + t ^ 2)
       let Q : ℕ := 2 ^ (r - 2)
       let e : ℕ := 2 ^ ((r - 2) / 2)
       let d : ℕ := (r % 2) * e
@@ -453,9 +453,9 @@ theorem root_of_inputs
         (((1 : ℕ) : Polynomial ℂ) - Polynomial.C Complex.I * Polynomial.X) ^ (Q + d) *
         (((1 : ℕ) : Polynomial ℂ) - Polynomial.X) ^ (Q - e) *
         (((1 : ℕ) : Polynomial ℂ) + Polynomial.C Complex.I * Polynomial.X) ^ (Q - d)
-      let p1 : ℂ := Pr.coeff (k + 1)
+      let _p1 : ℂ := Pr.coeff (k + 1)
       let p2 : ℂ := Pr.coeff (k + 2)
-      let C1 : ℕ := Nat.choose q (k + 1)
+      let _C1 : ℕ := Nat.choose q (k + 1)
       let C2 : ℕ := Nat.choose q (k + 2)
       let H2 : ℕ := Nat.choose (q / 2) ((k + 2) / 2)
       let tr : F := ∑ i ∈ Finset.range r, (b / a ^ 2) ^ (2 ^ i)

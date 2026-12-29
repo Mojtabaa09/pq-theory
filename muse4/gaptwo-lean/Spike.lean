@@ -40,17 +40,21 @@ variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
 
 /-! ## 0. Characteristic-two helpers (from `(2 : F) = 0` only) -/
 
+omit [Fintype F] [DecidableEq F] in
 lemma add_self_of_two_eq_zero (h2 : (2 : F) = 0) (x : F) : x + x = 0 := by
   linear_combination x * h2
 
+omit [Fintype F] [DecidableEq F] in
 lemma neg_eq_self_of_two_eq_zero (h2 : (2 : F) = 0) (x : F) : -x = x := by
   have h := add_self_of_two_eq_zero h2 x
   linear_combination -h
 
+omit [Fintype F] [DecidableEq F] in
 lemma add_sq_of_two_eq_zero (h2 : (2 : F) = 0) (x y : F) :
     (x + y) ^ 2 = x ^ 2 + y ^ 2 := by
   linear_combination (x * y) * h2
 
+omit [Fintype F] [DecidableEq F] in
 lemma eq_of_sq_eq_sq (h2 : (2 : F) = 0) {x y : F} (h : x ^ 2 = y ^ 2) :
     x = y := by
   have h1 : (x + y) ^ 2 = 0 := by
@@ -61,6 +65,7 @@ lemma eq_of_sq_eq_sq (h2 : (2 : F) = 0) {x y : F} (h : x ^ 2 = y ^ 2) :
 
 /-- Square roots exist: `b ^ (2^(r-1))` for `q = 2^r`, `r ≥ 1`.
 Uses `FiniteField.pow_card : a ^ Fintype.card F = a` (name to verify). -/
+omit [DecidableEq F] in
 lemma exists_sq_eq {r : ℕ} (hr : 1 ≤ r) (hq : Fintype.card F = 2 ^ r)
     (b : F) : ∃ c : F, c ^ 2 = b := by
   obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
@@ -72,33 +77,37 @@ lemma exists_sq_eq {r : ℕ} (hr : 1 ≤ r) (hq : Fintype.card F = 2 ^ r)
 
 /-! ## 0b. Counting a filter with 0, 1, 2 or all elements -/
 
+omit [Field F] [DecidableEq F] in
 lemma card_filter_none {p : F → Prop} [DecidablePred p]
     (h : ∀ t, ¬ p t) : (univ.filter p).card = 0 := by
   rw [Finset.card_eq_zero, Finset.filter_false_of_mem]
   intro t _
   exact h t
 
+omit [Field F] [DecidableEq F] in
 lemma card_filter_all {p : F → Prop} [DecidablePred p]
     (h : ∀ t, p t) : (univ.filter p).card = Fintype.card F := by
   rw [Finset.filter_true_of_mem (fun t _ => h t), Finset.card_univ]
 
+omit [Field F] in
 lemma card_filter_unique {p : F → Prop} [DecidablePred p] {t₀ : F}
     (h₀ : p t₀) (hu : ∀ t, p t → t = t₀) :
     (univ.filter p).card = 1 := by
   have : univ.filter p = {t₀} := by
     ext t
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
       Finset.mem_singleton]
     exact ⟨hu t, fun h => h ▸ h₀⟩
   rw [this, Finset.card_singleton]
 
+omit [Field F] in
 lemma card_filter_pair {p : F → Prop} [DecidablePred p] {t₀ t₁ : F}
     (hne : t₀ ≠ t₁) (h₀ : p t₀) (h₁ : p t₁)
     (hu : ∀ t, p t → t = t₀ ∨ t = t₁) :
     (univ.filter p).card = 2 := by
   have : univ.filter p = {t₀, t₁} := by
     ext t
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
       Finset.mem_insert, Finset.mem_singleton]
     constructor
     · exact hu t
@@ -108,6 +117,7 @@ lemma card_filter_pair {p : F → Prop} [DecidablePred p] {t₀ t₁ : F}
   rw [this, Finset.card_pair hne]
 
 /-- `#{t | t ≠ a} = q - 1`. -/
+omit [Field F] in
 lemma card_filter_ne (a : F) :
     (univ.filter (fun t : F => t ≠ a)).card = Fintype.card F - 1 := by
   have : univ.filter (fun t : F => t ≠ a) = univ.erase a := by
@@ -260,6 +270,7 @@ Otherwise `t ↦ u / (a + t)` is a bijection `F \ {a} → F*`, and the
 nonzero trace fibres have sizes `q/2 - 1` (value 0, since `Tr 0 = 0`)
 and `q/2` (value 1). -/
 
+omit [Fintype F] [DecidableEq F] in
 theorem trace_beta_div_alpha_sq (h2 : (2 : F) = 0) {Tr : F → F}
     (hTr_add : ∀ x y : F, Tr (x + y) = Tr x + Tr y)
     (hTr_sq : ∀ z : F, Tr (z ^ 2) = Tr z)
@@ -284,6 +295,7 @@ theorem trace_beta_div_alpha_sq (h2 : (2 : F) = 0) {Tr : F → F}
   linear_combination hsum
 
 /-- `Tr 0 = 0`, from additivity (T1). -/
+omit [Fintype F] [DecidableEq F] in
 lemma trace_zero_of_add {Tr : F → F}
     (hTr_add : ∀ x y : F, Tr (x + y) = Tr x + Tr y) : Tr 0 = 0 := by
   have h := hTr_add 0 0
@@ -529,6 +541,7 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
 hypotheses in section 5.  Splitting is by indicator functions, so no
 partition-of-unity finset lemma is needed beyond `Finset.sum_filter`. -/
 
+omit [DecidableEq F] in
 lemma sum_two_class {N : F → F → ℚ} {a b : F} {P : F → Prop}
     [DecidablePred P] {V₁ V₀ : ℚ}
     (hN : ∀ t : F, N (a + t) (b + a * t + t ^ 2)
@@ -548,6 +561,7 @@ lemma sum_two_class {N : F → F → ℚ} {a b : F} {P : F → Prop}
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hite]
   ring
 
+omit [DecidableEq F] in
 lemma sum_three_class {N : F → F → ℚ} {a b : F} {P Q : F → Prop}
     [DecidablePred P] [DecidablePred Q] {V₀ V₁ V₂ : ℚ}
     (hdis : ∀ t : F, P t → ¬ Q t)

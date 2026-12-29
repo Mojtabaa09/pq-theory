@@ -26,10 +26,12 @@ section IdentMin
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
 variable {k q r L L2 S : ℕ} {a b : F}
 variable {Nm : F → F → ℕ} {Nc : ℕ → F → F → ℕ} {Tr : F → F}
+omit [DecidableEq F] in
 theorem sum_Ncast_eq_cast_sum :
     (∑ t : F, Ncast Nm (a + t) (b + a * t + t ^ 2))
       = ((∑ t : F, Nm (a + t) (b + a * t + t ^ 2) : ℕ) : ℂ) := by
   rw [Nat.cast_sum]; rfl
+omit [DecidableEq F] in
 theorem sum_Ncast_eq_S
     (hSdef : S = ∑ t : F, Nm (a + t) (b + a * t + t ^ 2)) :
     (∑ t : F, Ncast Nm (a + t) (b + a * t + t ^ 2)) = (S : ℂ) := by
@@ -60,10 +62,12 @@ theorem cast_facts_of_q_eq_two_pow (hr : 2 ≤ r) (hq : q = 2 ^ r) :
   · exact Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hqpos)
   · rw [hdiv, hqhalf]; push_cast; ring
   · rw [hdiv]; exact Nat.pos_of_ne_zero (by positivity)
+omit [Field F] [Fintype F] [DecidableEq F] in
 theorem Ncast_eq_NcCast (hNmNc : ∀ α β : F, Nm α β = Nc (k + 1) α β)
     (α β : F) : Ncast Nm α β = ((Nc (k + 1) α β : ℕ) : ℂ) := by
   unfold Ncast; rw [hNmNc α β]
 
+omit [Field F] [Fintype F] [DecidableEq F] in
 theorem Ncast_eq_of_NcCast_eq_of (hNmNc : ∀ α β : F, Nm α β = Nc (k + 1) α β)
     {P : F → F → Prop} {V : F → F → ℂ}
     (hV : ∀ α β : F, P α β → ((Nc (k + 1) α β : ℕ) : ℂ) = V α β)
@@ -82,6 +86,7 @@ theorem neg_one_pow_of_mod_two (hr : r % 2 = 0 ∨ r % 2 = 1) :
     conv_lhs => rw [hr_eq, h]
     rw [pow_add, pow_mul, show (-1 : ℂ) ^ 2 = 1 by norm_num,
       one_pow, pow_one, one_mul]
+omit [Fintype F] [DecidableEq F] in
 theorem tr_one_parity (hTr_one : Tr 1 = ((r % 2 : ℕ) : F)) :
     (Tr 1 = 0 ∧ (-1 : ℂ) ^ r = 1 ∧ (-1 : ℂ) ^ (r + 1) = -1)
     ∨ (Tr 1 = 1 ∧ (-1 : ℂ) ^ r = -1 ∧ (-1 : ℂ) ^ (r + 1) = 1) := by
@@ -97,12 +102,14 @@ theorem tr_one_parity (hTr_one : Tr 1 = ((r % 2 : ℕ) : F)) :
       rwa [ite_eq_right (by omega : ¬ r % 2 = 0)] at hsign
     exact Or.inr ⟨by rw [hTr_one, h]; exact Nat.cast_one, hs,
       by rw [hsucc, hs]; norm_num⟩
+omit [Fintype F] [DecidableEq F] in
 theorem tr_eq_one_of_ne_zero (hTr_mem : ∀ z : F, Tr z = 0 ∨ Tr z = 1)
     {w : F} (hw : Tr w ≠ 0) : Tr w = 1 := by
   rcases hTr_mem w with h | h
   · exact absurd h hw
   · exact h
 
+omit [DecidableEq F] in
 theorem hS_of_sum_eq {N : F → F → ℂ} (hN : ∀ α β : F, N α β = Ncast Nm α β)
     (hSdef : S = ∑ t : F, Nm (a + t) (b + a * t + t ^ 2)) {c V : ℂ}
     (h : c * (∑ t : F, N (a + t) (b + a * t + t ^ 2)) = V) :

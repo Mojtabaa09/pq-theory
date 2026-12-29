@@ -6,6 +6,7 @@ open Finset
 namespace GapTwoSecondLevel.SEval
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
 variable {q : ℂ} (hF : (Fintype.card F : ℂ) = q)
+omit [DecidableEq F] in
 include hF in
 lemma sum_two_class {N : F → F → ℂ} {a b : F} {P : F → Prop} [DecidablePred P] {V1 V0 : ℂ}
     (hN : ∀ t : F, N (a + t) (b + a * t + t ^ 2) = if P t then V1 else V0) :
@@ -20,6 +21,7 @@ lemma sum_two_class {N : F → F → ℂ} {a b : F} {P : F → Prop} [DecidableP
   rw [Finset.sum_congr rfl (fun t _ => hpoint t), Finset.sum_add_distrib,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hite, hF]
   ring
+omit [DecidableEq F] in
 include hF in
 lemma sum_three_class {N : F → F → ℂ} {a b : F} {P Q : F → Prop}
     [DecidablePred P] [DecidablePred Q] {V0 V1 V2 : ℂ}
