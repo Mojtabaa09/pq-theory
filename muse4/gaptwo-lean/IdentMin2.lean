@@ -74,11 +74,11 @@ theorem neg_one_pow_of_mod_two (hr : r % 2 = 0 ∨ r % 2 = 1) :
     (-1 : ℂ) ^ r = if r % 2 = 0 then 1 else -1 := by
   have hr_eq : r = 2 * (r / 2) + r % 2 := by omega
   rcases hr with h | h
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     conv_lhs => rw [hr_eq, h]
     rw [pow_add, pow_mul, show (-1 : ℂ) ^ 2 = 1 by norm_num,
       one_pow, pow_zero, mul_one]
-  · rw [if_neg (by omega : ¬ r % 2 = 0)]
+  · rw [ite_eq_right (by omega : ¬ r % 2 = 0)]
     conv_lhs => rw [hr_eq, h]
     rw [pow_add, pow_mul, show (-1 : ℂ) ^ 2 = 1 by norm_num,
       one_pow, pow_one, one_mul]
@@ -90,11 +90,11 @@ theorem tr_one_parity (hTr_one : Tr 1 = ((r % 2 : ℕ) : F)) :
   have hsucc : (-1 : ℂ) ^ (r + 1) = -((-1 : ℂ) ^ r) := by
     rw [pow_succ]; ring
   rcases hmod with h | h
-  · have hs : (-1 : ℂ) ^ r = 1 := by rwa [if_pos h] at hsign
+  · have hs : (-1 : ℂ) ^ r = 1 := by rwa [ite_eq_left h] at hsign
     exact Or.inl ⟨by rw [hTr_one, h]; exact Nat.cast_zero, hs,
       by rw [hsucc, hs]⟩
   · have hs : (-1 : ℂ) ^ r = -1 := by
-      rwa [if_neg (by omega : ¬ r % 2 = 0)] at hsign
+      rwa [ite_eq_right (by omega : ¬ r % 2 = 0)] at hsign
     exact Or.inr ⟨by rw [hTr_one, h]; exact Nat.cast_one, hs,
       by rw [hsucc, hs]; norm_num⟩
 theorem tr_eq_one_of_ne_zero (hTr_mem : ∀ z : F, Tr z = 0 ∨ Tr z = 1)
