@@ -145,7 +145,7 @@ theorem hS_of_inputs {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     GapTwoIdentScratch.cast_facts_of_q_eq_two_pow hr hq
   have hF : ((Fintype.card F : ℕ) : ℂ) = (q : ℂ) := by rw [hqF]
   have hsqrt : ∀ b : F, ∃ c : F, c ^ 2 = b :=
-    GapTwoSpike.exists_sq_eq (by omega) (by rw [hqF, hq])
+    GapTwoSpike.exists_sq_eq (r := r) (by omega) (by rw [hqF, hq])
   have hcount_k0 : ∀ a b : F,
       (a = 0 → (univ.filter (fun t => b + a * t + t ^ 2 = 0)).card = 1) ∧
       (a ≠ 0 → Tr (b / a ^ 2) = 0 →
@@ -330,12 +330,12 @@ theorem hL_of_inputs {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     fun hkmod hb => ?_, fun hkmod hb => ?_⟩
   · exact scale_L_div hqC ((hLk0 hkmod).1 ha)
   · have h := scale_L_div_add hqC ((hLk0 hkmod).2.1 ha htr)
-    simp only [GapTwoIdentScratch.Dkappa] at h
+    unfold GapTwoIdentScratch.Dkappa at h
     linear_combination h
   · have htr1 : Tr (b / a ^ 2) = 1 :=
       GapTwoIdentScratch.tr_eq_one_of_ne_zero hTr_mem htr
     have h := scale_L_div_sub hqC ((hLk0 hkmod).2.2 ha htr1)
-    simp only [GapTwoIdentScratch.Dkappa] at h
+    unfold GapTwoIdentScratch.Dkappa at h
     linear_combination h
   · exact scale_L_div hqC ((hLk1 hkmod).1 hb)
   · exact scale_L_div hqC ((hLk1 hkmod).2 hb)
@@ -514,7 +514,7 @@ theorem root_of_inputs
   have h0' : L2 + (k + 2) * L = S := h0 hk h2 h hh
   have hSig : (L2 : ℂ) + ((k + 2 : ℕ) : ℂ) * (L : ℂ) = (S : ℂ) := by
     rw [← Nat.cast_mul, ← Nat.cast_add, h0']
-  have hq1 : 1 ≤ q := by rw [show q = 2 ^ r from hq]; positivity
+  have hq1 : 1 ≤ q := by rw [show q = 2 ^ r from hq]; exact Nat.one_le_two_pow
   have hc1 : ((q - 1 : ℕ) : ℂ) = (q : ℂ) - 1 := by rw [Nat.cast_sub hq1, Nat.cast_one]
   have hc2 : ((q ^ 2 - q : ℕ) : ℂ) = (q : ℂ) ^ 2 - (q : ℂ) := by
     rw [Nat.cast_sub (Nat.le_self_pow (by norm_num) q), Nat.cast_pow]
