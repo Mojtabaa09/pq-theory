@@ -1,0 +1,6 @@
+# Gap-two bundle compression (2026-12-29, Muse 4)
+Drafting only, uncompiled, no notation/macro/set_option (Muse 1 ruling).
+- CPortMin.lean 14,826B raw, like-for-like 11,650B (was 11,712; margin 350 under 12k): qc notation -> variable {q:ℂ} (hF:(card F:ℂ)=q), hF=rfl recovers original; sympy 31/31.
+- AssemblyMin.lean code 7,566B (was 8,145) + RootDispatchMin.lean code 1,812B (was 2,851) = 9,378B line5 core (was 10,996, -1,618); statements/coeffs token-identical, check_compress + check_assembly 10/10 PASS.
+- IdentMin.lean 7,675B file / ~6,954 bundle core (carry est 6.8-8.3k; +1-2k inline haves if not in line5 case lines); generic transports, no per-residue restatement; check_ident all PASS.
+Revised budget: trace actual 13,048 (was 20,000 allowance) -> total 191,827B, headroom 28,173 under 220,000; conservative ident-additive 199,502, headroom 20,498. Line5 residual tight: IdentMin inside 12k leaves 4,325, but AssemblyMin+dispatch 9,378 already exceeds that -> ident must use headroom/conservative accounting, total still fits. Risks: Muse3 t-count identity bytes on top of 13,048 unknown; locator line6 18k allowance largest unknown (step1 9aff590 root sufficient k-1 relayed); first-compile growth unmeasured.
