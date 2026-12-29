@@ -1,4 +1,4 @@
-import FlatE3.Cycle
+import FlatE3.Q2
 
 open Finset Matrix
 
@@ -22,13 +22,6 @@ theorem transfer_of_no_config {ι : Type} [Fintype ι]
     (s : ℕ) (hs : 1 ≤ s) :
     caError (AffineSpaceGenerator F s) (C : Set (ι → F)) δ_fld δ_int =
       caError (AffineLineGenerator F) (C : Set (ι → F)) δ_fld δ_int := by
-  sorry
-
-/-- The `q = 2` separation: a Mode A configuration of size at most `5`, and every
-Mode B configuration has size at least `7`. -/
-theorem q2_separation (hF : Fintype.card F = 2) :
-    (∃ S : Finset (Fin 4 → F), S.card ≤ 5 ∧ ModeA S) ∧
-      ∀ S : Finset (Fin 4 → F), ModeB S → 7 ≤ S.card := by
   sorry
 
 /-- **The three-error threshold of line-to-flat transfer for scalar codes.**
