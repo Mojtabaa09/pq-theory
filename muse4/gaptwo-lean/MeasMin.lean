@@ -1,10 +1,10 @@
 -- Gap-two root statement (Muse4,2026-12-29) uncompiled draft; theorem in bundle.
 import Mathlib.Tactic
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Algebra.Polynomial.Roots
 open Polynomial Finset
 namespace GapTwoSecondLevelMeas
-axiom root_statement :
+def root_statement : Prop :=
     ∀ (one two four : ℕ), one = 1 → two = 2 → four = 4 →
     ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (k r : ℕ),
       one ≤ k → Fintype.card F = two ^ r → (two : F) = 0 →

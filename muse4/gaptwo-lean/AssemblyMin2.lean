@@ -1,6 +1,6 @@
 -- AssemblyMin2 uncompiled.
 import Mathlib.Tactic
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 namespace GapTwoAssemblyScratch
 section Assembly
 variable {k q r e d C1 C2 H2 L L2 S : ℕ} {κ p1 p2 : ℂ}

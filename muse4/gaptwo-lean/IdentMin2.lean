@@ -1,23 +1,23 @@
 -- IdentMin2 uncompiled.
 import Mathlib.Tactic
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Algebra.Polynomial.Roots
 namespace GapTwoIdentScratch
-def Ncast {F : Type*} (Nm : F → F → ℕ) (α β : F) : ℂ := ((Nm α β : ℕ) : ℂ)
-def C1C (q k : ℕ) : ℂ := ((Nat.choose q (k + 1) : ℕ) : ℂ)
-def C2C (q k : ℕ) : ℂ := ((Nat.choose q (k + 2) : ℕ) : ℂ)
-def H1C (q k : ℕ) : ℂ := ((Nat.choose (q / 2) ((k + 1) / 2) : ℕ) : ℂ)
-def H2C (q k : ℕ) : ℂ := ((Nat.choose (q / 2) ((k + 2) / 2) : ℕ) : ℂ)
-def Dplus (e d : ℕ) (p : ℂ) : ℂ :=
+noncomputable def Ncast {F : Type*} (Nm : F → F → ℕ) (α β : F) : ℂ := ((Nm α β : ℕ) : ℂ)
+noncomputable def C1C (q k : ℕ) : ℂ := ((Nat.choose q (k + 1) : ℕ) : ℂ)
+noncomputable def C2C (q k : ℕ) : ℂ := ((Nat.choose q (k + 2) : ℕ) : ℂ)
+noncomputable def H1C (q k : ℕ) : ℂ := ((Nat.choose (q / 2) ((k + 1) / 2) : ℕ) : ℂ)
+noncomputable def H2C (q k : ℕ) : ℂ := ((Nat.choose (q / 2) ((k + 2) / 2) : ℕ) : ℂ)
+noncomputable def Dplus (e d : ℕ) (p : ℂ) : ℂ :=
   ((2 : ℂ) * (e : ℂ) + (2 : ℂ) * (d : ℂ) * Complex.I) * p
-def Dminus (e d : ℕ) (p : ℂ) : ℂ :=
+noncomputable def Dminus (e d : ℕ) (p : ℂ) : ℂ :=
   ((2 : ℂ) * (e : ℂ) - (2 : ℂ) * (d : ℂ) * Complex.I) * p
-def Dkappa (κ p : ℂ) : ℂ := (2 : ℂ) * κ * p
+noncomputable def Dkappa (κ p : ℂ) : ℂ := (2 : ℂ) * κ * p
 def Qof (r : ℕ) : ℕ := 2 ^ (r - 2)
 def eof (r : ℕ) : ℕ := 2 ^ ((r - 2) / 2)
 def dof (r : ℕ) : ℕ := (r % 2) * eof r
-def κof (r : ℕ) : ℂ := Complex.I ^ (r % 2)
-def PrOf (r : ℕ) : Polynomial ℂ :=
+noncomputable def κof (r : ℕ) : ℂ := Complex.I ^ (r % 2)
+noncomputable def PrOf (r : ℕ) : Polynomial ℂ :=
   (1 + Polynomial.X) ^ (Qof r + eof r) *
   (1 - Polynomial.C Complex.I * Polynomial.X) ^ (Qof r + dof r) *
   (1 - Polynomial.X) ^ (Qof r - eof r) *
@@ -29,28 +29,29 @@ variable {Nm : F → F → ℕ} {Nc : ℕ → F → F → ℕ} {Tr : F → F}
 theorem sum_Ncast_eq_cast_sum :
     (∑ t : F, Ncast Nm (a + t) (b + a * t + t ^ 2))
       = ((∑ t : F, Nm (a + t) (b + a * t + t ^ 2) : ℕ) : ℂ) := by
-  rw [Nat.cast_sum]; rfl
+  unfold Ncast
+  rw [Nat.cast_sum]
 theorem sum_Ncast_eq_S
     (hSdef : S = ∑ t : F, Nm (a + t) (b + a * t + t ^ 2)) :
     (∑ t : F, Ncast Nm (a + t) (b + a * t + t ^ 2)) = (S : ℂ) := by
   rw [sum_Ncast_eq_cast_sum, ← hSdef]
 theorem hSigmaC_of_nat (h : L2 + (k + 2) * L = S) :
     (L2 : ℂ) + ((k + 2 : ℕ) : ℂ) * (L : ℂ) = (S : ℂ) := by
-  rw [← h, Nat.cast_add, Nat.cast_mul]
+  rw [← h]; push_cast; ring
 theorem hcast_qm1_of (hq1 : 1 ≤ q) : ((q - 1 : ℕ) : ℂ) = (q : ℂ) - 1 := by
   rw [Nat.cast_sub hq1, Nat.cast_one]
 theorem hcast_q2mq_of (hq1 : 1 ≤ q) :
     ((q ^ 2 - q : ℕ) : ℂ) = (q : ℂ) ^ 2 - (q : ℂ) := by
   have hle : q ≤ q ^ 2 := by
     calc q = q * 1 := (mul_one q).symm
-    _ ≤ q * q := Nat.mul_le_mul_left q hq1
+    _ ≤ q * q := mul_le_mul_left' hq1 q
     _ = q ^ 2 := (pow_two q).symm
   rw [Nat.cast_sub hle, Nat.cast_pow]
 theorem cast_facts_of_q_eq_two_pow (hr : 2 ≤ r) (hq : q = 2 ^ r) :
     1 ≤ q ∧ (q : ℂ) ≠ 0 ∧ ((q - 1 : ℕ) : ℂ) = (q : ℂ) - 1
       ∧ ((q ^ 2 - q : ℕ) : ℂ) = (q : ℂ) ^ 2 - (q : ℂ)
       ∧ ((q / 2 : ℕ) : ℂ) = (q : ℂ) / 2 ∧ 1 ≤ q / 2 := by
-  have hqpos : 0 < q := by rw [hq]; positivity
+  have hqpos : 0 < q := Nat.pos_of_ne_zero (by rw [hq]; positivity)
   have hqhalf : q = 2 * 2 ^ (r - 1) := by
     rw [hq]
     conv_lhs => rw [← Nat.sub_add_cancel (by omega : 1 ≤ r)]
@@ -62,7 +63,8 @@ theorem cast_facts_of_q_eq_two_pow (hr : 2 ≤ r) (hq : q = 2 ^ r) :
   · rw [hdiv]; positivity
 theorem Ncast_eq_NcCast (hNmNc : ∀ α β : F, Nm α β = Nc (k + 1) α β)
     (α β : F) : Ncast Nm α β = ((Nc (k + 1) α β : ℕ) : ℂ) := by
-  rw [hNmNc α β]; rfl
+  unfold Ncast
+  rw [hNmNc α β]
 
 theorem Ncast_eq_of_NcCast_eq_of (hNmNc : ∀ α β : F, Nm α β = Nc (k + 1) α β)
     {P : F → F → Prop} {V : F → F → ℂ}
@@ -72,16 +74,13 @@ theorem Ncast_eq_of_NcCast_eq_of (hNmNc : ∀ α β : F, Nm α β = Nc (k + 1) �
 
 theorem neg_one_pow_of_mod_two (hr : r % 2 = 0 ∨ r % 2 = 1) :
     (-1 : ℂ) ^ r = if r % 2 = 0 then 1 else -1 := by
-  have hr_eq : r = 2 * (r / 2) + r % 2 := by omega
   rcases hr with h | h
   · rw [if_pos h]
-    conv_lhs => rw [hr_eq, h]
-    rw [pow_add, pow_mul, show (-1 : ℂ) ^ 2 = 1 by norm_num,
-      one_pow, pow_zero, mul_one]
+    have heven : Even r := ⟨r / 2, by omega⟩
+    exact Even.neg_one_pow heven
   · rw [if_neg (by omega : ¬ r % 2 = 0)]
-    conv_lhs => rw [hr_eq, h]
-    rw [pow_add, pow_mul, show (-1 : ℂ) ^ 2 = 1 by norm_num,
-      one_pow, pow_one, one_mul]
+    have hodd : Odd r := ⟨r / 2, by omega⟩
+    exact Odd.neg_one_pow hodd
 theorem tr_one_parity (hTr_one : Tr 1 = ((r % 2 : ℕ) : F)) :
     (Tr 1 = 0 ∧ (-1 : ℂ) ^ r = 1 ∧ (-1 : ℂ) ^ (r + 1) = -1)
     ∨ (Tr 1 = 1 ∧ (-1 : ℂ) ^ r = -1 ∧ (-1 : ℂ) ^ (r + 1) = 1) := by
@@ -91,11 +90,11 @@ theorem tr_one_parity (hTr_one : Tr 1 = ((r % 2 : ℕ) : F)) :
     rw [pow_succ]; ring
   rcases hmod with h | h
   · have hs : (-1 : ℂ) ^ r = 1 := by rwa [if_pos h] at hsign
-    exact Or.inl ⟨by rw [hTr_one, h]; exact Nat.cast_zero, hs,
+    exact Or.inl ⟨by rw [hTr_one, h, Nat.cast_zero], hs,
       by rw [hsucc, hs]; norm_num⟩
   · have hs : (-1 : ℂ) ^ r = -1 := by
       rwa [if_neg (by omega : ¬ r % 2 = 0)] at hsign
-    exact Or.inr ⟨by rw [hTr_one, h]; exact Nat.cast_one, hs,
+    exact Or.inr ⟨by rw [hTr_one, h, Nat.cast_one], hs,
       by rw [hsucc, hs]; norm_num⟩
 theorem tr_eq_one_of_ne_zero (hTr_mem : ∀ z : F, Tr z = 0 ∨ Tr z = 1)
     {w : F} (hw : Tr w ≠ 0) : Tr w = 1 := by
@@ -107,7 +106,9 @@ theorem hS_of_sum_eq {N : F → F → ℂ} (hN : ∀ α β : F, N α β = Ncast 
     (hSdef : S = ∑ t : F, Nm (a + t) (b + a * t + t ^ 2)) {c V : ℂ}
     (h : c * (∑ t : F, N (a + t) (b + a * t + t ^ 2)) = V) :
     c * (S : ℂ) = V := by
-  rw [← sum_Ncast_eq_S hSdef, Finset.sum_congr rfl (fun t _ => hN _ _)]; exact h
+  rw [← h, ← sum_Ncast_eq_S hSdef]
+  congr 1
+  exact Finset.sum_congr rfl (fun t _ => (hN _ _).symm)
 theorem hL_of_div (hqC : (q : ℂ) ≠ 0) {V : ℂ}
     (h : (L : ℂ) = V / (q : ℂ) ^ 2) : (q : ℂ) ^ 2 * (L : ℂ) = V := by
   rw [h]; field_simp

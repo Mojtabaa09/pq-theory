@@ -1,11 +1,12 @@
 -- CPortMin2 uncompiled.
 import Mathlib.Tactic
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.FieldTheory.Finite.Basic
 open Finset
 namespace GapTwoSecondLevel.SEval
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
 variable {q : ℂ} (hF : (Fintype.card F : ℂ) = q)
+include hF in
 lemma sum_two_class {N : F → F → ℂ} {a b : F} {P : F → Prop} [DecidablePred P] {V1 V0 : ℂ}
     (hN : ∀ t : F, N (a + t) (b + a * t + t ^ 2) = if P t then V1 else V0) :
     (∑ t, N (a + t) (b + a * t + t ^ 2)) = ((univ.filter P).card : ℂ) * V1
@@ -19,6 +20,7 @@ lemma sum_two_class {N : F → F → ℂ} {a b : F} {P : F → Prop} [DecidableP
   rw [Finset.sum_congr rfl (fun t _ => hpoint t), Finset.sum_add_distrib,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hite, hF]
   ring
+include hF in
 lemma sum_three_class {N : F → F → ℂ} {a b : F} {P Q : F → Prop}
     [DecidablePred P] [DecidablePred Q] {V0 V1 V2 : ℂ}
     (hdis : ∀ t : F, P t → ¬ Q t)
@@ -46,9 +48,8 @@ lemma S_algebra_odd_m {q C1 Δ S n : ℂ} (hq : q ≠ 0) (hS : S = n * ((C1 + (q
 lemma S_algebra_k1 {q C1 H1 Δ S n0 n1 : ℂ} (hq : q ≠ 0) (hn : n0 + n1 = q - 1)
     (hS : S = (C1 - (q - 1) * H1) / q ^ 2 + n0 * ((C1 + H1) / q ^ 2 + Δ / (2 * q))
       + n1 * ((C1 + H1) / q ^ 2 - Δ / (2 * q))) : 2 * q * S = 2 * C1 + (n0 - n1) * Δ := by
-  have h2C : (2 : ℂ) ≠ 0 := by norm_num
-  rw [hS]; field_simp [hq]
-  linear_combination (2 * (C1 + H1) * q) * hn
+  have hn1 : n1 = q - 1 - n0 := by linear_combination hn
+  rw [hS, hn1]; field_simp [hq]; ring
 lemma S_algebra_k3 {q C1 H1 u S : ℂ} (hq : q ≠ 0)
     (hS : S = 1 * ((C1 + (q - 1) * H1 + u) / q ^ 2) + (q - 1) * ((C1 - H1) / q ^ 2)) :
     q * S = C1 + u / q := by
@@ -77,6 +78,7 @@ variable (hcount_k1 : ∀ a b : F, (b = a ^ 2 → Tr 1 = 0 → (univ.filter (fun
         Tr ((b + a * t + t ^ 2) / (a + t) ^ 2) = 0)).card = Fintype.card F / 2 ∧
       (univ.filter (fun t => t ≠ a ∧ Tr ((b + a * t + t ^ 2) / (a + t) ^ 2) = 1)).card
           = Fintype.card F / 2 - 1))
+include hF hcount_k0 in
 theorem S_eval_k0 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
     (hN1 : ∀ α : F, N α 0 = (C1 + (q - 1) * Δ) / q ^ 2)
     (hN0 : ∀ α β : F, β ≠ 0 → N α β = (C1 - Δ) / q ^ 2)
@@ -102,6 +104,7 @@ theorem S_eval_k0 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
   · rw [hc0 ha htr] at hS
     have := S_algebra_odd_m hq (n := 0) (by simpa using hS)
     simpa using this
+include hF hcount_k2 in
 theorem S_eval_k2 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
     (hN1 : ∀ α : F, N α (α ^ 2) = (C1 + (q - 1) * Δ) / q ^ 2)
     (hN0 : ∀ α β : F, β ≠ α ^ 2 → N α β = (C1 - Δ) / q ^ 2)
@@ -125,6 +128,7 @@ theorem S_eval_k2 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
   · rw [hc0 ha hb] at hS
     have := S_algebra_odd_m hq (n := 0) (by simpa using hS)
     simpa using this
+include hF hcount_k3 in
 theorem S_eval_k3 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 P : ℂ} (hq : q ≠ 0)
     (hNW : ∀ α β : F, α ≠ 0 → N α β = (C1 - H1) / q ^ 2)
     (hN00 : N 0 0 = (C1 + (q - 1) * H1 + (q ^ 2 - q) * P) / q ^ 2)
@@ -148,7 +152,7 @@ theorem S_eval_k3 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 P : ℂ} (hq :
         · rw [if_neg h]; exact hNW _ _ h)
     rw [hc1] at hS
     have := S_algebra_k3 (u := (q ^ 2 - q) * P) hq (by simpa using hS)
-    rw [this]; field_simp [hq]; ring
+    rw [this]; field_simp [hq]
   · intro hb
     have hS := sum_two_class (N := N) (a := a) (b := b)
       (P := fun t : F => a + t = 0)
@@ -159,8 +163,9 @@ theorem S_eval_k3 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 P : ℂ} (hq :
         · rw [if_pos h]; rw [h, hβ t h]; exact hN0β b hb
         · rw [if_neg h]; exact hNW _ _ h)
     rw [hc1] at hS
-    have := S_algebra_k3 (u := -q * P) hq (by simpa using hS)
+    have := S_algebra_k3 (u := -(q * P)) (S := ∑ t, N (a + t) (b + a * t + t ^ 2)) (C1 := C1) (H1 := H1) hq (by linear_combination hS)
     rw [this]; field_simp [hq]
+include hF hTr_mem hcount_k1 hcount_k3 in
 theorem S_eval_k1 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 Δ : ℂ} (hq : q ≠ 0)
     (hq1 : 1 ≤ Fintype.card F)
     (hhalf : ((Fintype.card F / 2 : ℕ) : ℂ) = q / 2)
