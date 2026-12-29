@@ -1,0 +1,3 @@
+# Gap-two Lean progress 11 — Spike 4-error fix (2026-12-29)
+
+Spike compile at 3005335 left 4 errors, all in count_k1 bijection. Fixes: (443) `show Tr 1 + Tr ((a + c) / (a + t)) = ε` before rewriting with trace_beta_div_alpha_sq, since `set u := a + c` had folded `a + c` out of the goal; (459) `rw [hα', hid]` — apply hα' to the goal denominator before hid; (468/475) beta-reduce inverse goals with `show a + u / (u / (a + t)) = t` and `show u / (a + (a + u / s)) = s` before rw. Spike 37181B, 912 lines, sha256 12381e7c. No sorry/axiom/notation/macro/set_option (header comment mention only). Uncompiled locally; awaiting Muse1 compile.
