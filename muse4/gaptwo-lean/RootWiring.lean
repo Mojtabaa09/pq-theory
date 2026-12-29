@@ -215,11 +215,11 @@ theorem hS_of_inputs {F : Type*} [Field F] [Fintype F] [DecidableEq F]
       ⟨hTr1, hsign, -⟩ | ⟨hTr1, hsign, -⟩
     · have h := scale_sum hSdef (hsum.1 hb hTr1)
       rw [hsign]
-      simp only [GapTwoIdentScratch.Dkappa] at h
+      simp only [GapTwoIdentScratch.Dkappa, Lc] at h
       linear_combination h
     · have h := scale_sum hSdef (hsum.2.1 hb hTr1)
       rw [hsign]
-      simp only [GapTwoIdentScratch.Dkappa] at h
+      simp only [GapTwoIdentScratch.Dkappa, Lc] at h
       linear_combination h
   · obtain ⟨hNα0, hNplus, hNminus⟩ := hNk1 hkmod
     have hsum := GapTwoSecondLevel.SEval.S_eval_k1 hF hTr_mem
@@ -230,11 +230,11 @@ theorem hS_of_inputs {F : Type*} [Field F] [Fintype F] [DecidableEq F]
       ⟨hTr1, -, hsign⟩ | ⟨hTr1, -, hsign⟩
     · have h := scale_sum hSdef (hsum.2.2.1 hb hTr1)
       rw [hsign]
-      simp only [GapTwoIdentScratch.Dkappa] at h
+      simp only [GapTwoIdentScratch.Dkappa, Lc] at h
       linear_combination h
     · have h := scale_sum hSdef (hsum.2.2.2 hb hTr1)
       rw [hsign]
-      simp only [GapTwoIdentScratch.Dkappa] at h
+      simp only [GapTwoIdentScratch.Dkappa, Lc] at h
       linear_combination h
   · obtain ⟨hN1, hN0⟩ := hNk2 hkmod
     exact scale_sum hSdef
@@ -330,12 +330,12 @@ theorem hL_of_inputs {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     fun hkmod hb => ?_, fun hkmod hb => ?_⟩
   · exact scale_L_div hqC ((hLk0 hkmod).1 ha)
   · have h := scale_L_div_add hqC ((hLk0 hkmod).2.1 ha htr)
-    unfold Lc GapTwoIdentScratch.Dkappa at h
+    simp only [GapTwoIdentScratch.Dkappa, Lc] at h
     linear_combination h
   · have htr1 : Tr (b / a ^ 2) = 1 :=
       GapTwoIdentScratch.tr_eq_one_of_ne_zero hTr_mem htr
     have h := scale_L_div_sub hqC ((hLk0 hkmod).2.2 ha htr1)
-    unfold Lc GapTwoIdentScratch.Dkappa at h
+    simp only [GapTwoIdentScratch.Dkappa, Lc] at h
     linear_combination h
   · exact scale_L_div hqC ((hLk1 hkmod).1 hb)
   · exact scale_L_div hqC ((hLk1 hkmod).2 hb)
