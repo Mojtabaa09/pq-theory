@@ -1,0 +1,11 @@
+name = "flatE3"
+version = "0.1.0"
+defaultTargets = ["FlatE3"]
+
+[[require]]
+name = "ArkLib"
+git = "https://github.com/Verified-zkEVM/ArkLib"
+rev = "08dd9464aa25b80202f3877103676d59f24aa013"
+
+[[lean_lib]]
+name = "FlatE3"
