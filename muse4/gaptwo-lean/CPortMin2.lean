@@ -48,8 +48,8 @@ lemma S_algebra_odd_m {q C1 Δ S n : ℂ} (hq : q ≠ 0) (hS : S = n * ((C1 + (q
 lemma S_algebra_k1 {q C1 H1 Δ S n0 n1 : ℂ} (hq : q ≠ 0) (hn : n0 + n1 = q - 1)
     (hS : S = (C1 - (q - 1) * H1) / q ^ 2 + n0 * ((C1 + H1) / q ^ 2 + Δ / (2 * q))
       + n1 * ((C1 + H1) / q ^ 2 - Δ / (2 * q))) : 2 * q * S = 2 * C1 + (n0 - n1) * Δ := by
-  have hn1 : n1 = q - 1 - n0 := by linear_combination hn
-  rw [hS, hn1]; field_simp [hq]; ring
+  have h1 : n1 = q - 1 - n0 := by linear_combination hn
+  subst h1; rw [hS]; field_simp; ring
 lemma S_algebra_k3 {q C1 H1 u S : ℂ} (hq : q ≠ 0)
     (hS : S = 1 * ((C1 + (q - 1) * H1 + u) / q ^ 2) + (q - 1) * ((C1 - H1) / q ^ 2)) :
     q * S = C1 + u / q := by
@@ -96,14 +96,14 @@ theorem S_eval_k0 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
   refine ⟨fun ha => ?_, fun ha htr => ?_, fun ha htr => ?_⟩
   · rw [hc1 ha] at hS
     have := S_algebra_odd_m hq (n := 1) (by simpa using hS)
-    simpa using this
+    linear_combination this
   · rw [hc2 ha htr] at hS
     have hres := S_algebra_odd_m hq (n := 2) (by simpa using hS)
     have e : (2 : ℂ) - 1 = 1 := by norm_num
     rwa [e, one_mul] at hres
   · rw [hc0 ha htr] at hS
     have := S_algebra_odd_m hq (n := 0) (by simpa using hS)
-    simpa using this
+    linear_combination this
 include hF hcount_k2 in
 theorem S_eval_k2 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
     (hN1 : ∀ α : F, N α (α ^ 2) = (C1 + (q - 1) * Δ) / q ^ 2)
@@ -122,12 +122,12 @@ theorem S_eval_k2 {N : F → F → ℂ} {C1 Δ : ℂ} (hq : q ≠ 0)
   refine ⟨fun ha => ?_, fun ha hb => ?_, fun ha hb => ?_⟩
   · rw [hc1 ha] at hS
     have := S_algebra_odd_m hq (n := 1) (by simpa using hS)
-    simpa using this
+    linear_combination this
   · rw [hcq ha hb] at hS
     exact S_algebra_odd_m hq (n := q) (by simpa [hF] using hS)
   · rw [hc0 ha hb] at hS
     have := S_algebra_odd_m hq (n := 0) (by simpa using hS)
-    simpa using this
+    linear_combination this
 include hF hcount_k3 in
 theorem S_eval_k3 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 P : ℂ} (hq : q ≠ 0)
     (hNW : ∀ α β : F, α ≠ 0 → N α β = (C1 - H1) / q ^ 2)
@@ -163,9 +163,9 @@ theorem S_eval_k3 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 P : ℂ} (hq :
         · rw [if_pos h]; rw [h, hβ t h]; exact hN0β b hb
         · rw [if_neg h]; exact hNW _ _ h)
     rw [hc1] at hS
-    have := S_algebra_k3 (u := -(q * P)) (S := ∑ t, N (a + t) (b + a * t + t ^ 2)) (C1 := C1) (H1 := H1) hq (by linear_combination hS)
-    rw [this]; field_simp [hq]
-include hF hTr_mem hcount_k1 hcount_k3 in
+    have := S_algebra_k3 (S := ∑ t, N (a + t) (b + a * t + t ^ 2)) (C1 := C1) (H1 := H1) (u := -(q * P)) hq (by rw [hS]; push_cast; ring)
+    rw [this]; field_simp; ring
+include hF hTr_mem hcount_k3 hcount_k1 in
 theorem S_eval_k1 (h2 : (2 : F) = 0) {N : F → F → ℂ} {C1 H1 Δ : ℂ} (hq : q ≠ 0)
     (hq1 : 1 ≤ Fintype.card F)
     (hhalf : ((Fintype.card F / 2 : ℕ) : ℂ) = q / 2)
