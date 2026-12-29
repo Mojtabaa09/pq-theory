@@ -63,9 +63,9 @@ lemma eq_of_sq_eq_sq (h2 : (2 : F) = 0) {x y : F} (h : x ^ 2 = y ^ 2) :
   have h2' : x + y = 0 := (pow_eq_zero_iff (by norm_num : (2 : ℕ) ≠ 0)).mp h1
   linear_combination h2' - y * h2
 
-/- Square roots exist: `b ^ (2^(r-1))` for `q = 2^r`, `r ≥ 1`.
-Uses `FiniteField.pow_card : a ^ Fintype.card F = a` (name to verify). -/
 omit [DecidableEq F] in
+/-- Square roots exist: `b ^ (2^(r-1))` for `q = 2^r`, `r ≥ 1`.
+Uses `FiniteField.pow_card : a ^ Fintype.card F = a` (name to verify). -/
 lemma exists_sq_eq {r : ℕ} (hr : 1 ≤ r) (hq : Fintype.card F = 2 ^ r)
     (b : F) : ∃ c : F, c ^ 2 = b := by
   obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
@@ -89,7 +89,7 @@ lemma card_filter_all {p : F → Prop} [DecidablePred p]
     (h : ∀ t, p t) : (univ.filter p).card = Fintype.card F := by
   rw [Finset.filter_true_of_mem (fun t _ => h t), Finset.card_univ]
 
-omit [Field F] [DecidableEq F] in
+omit [Field F] in
 lemma card_filter_unique {p : F → Prop} [DecidablePred p] {t₀ : F}
     (h₀ : p t₀) (hu : ∀ t, p t → t = t₀) :
     (univ.filter p).card = 1 := by
@@ -116,8 +116,8 @@ lemma card_filter_pair {p : F → Prop} [DecidablePred p] {t₀ t₁ : F}
       · exact h₁
   rw [this, Finset.card_pair hne]
 
-/- `#{t | t ≠ a} = q - 1`. -/
 omit [Field F] in
+/-- `#{t | t ≠ a} = q - 1`. -/
 lemma card_filter_ne (a : F) :
     (univ.filter (fun t : F => t ≠ a)).card = Fintype.card F - 1 := by
   have : univ.filter (fun t : F => t ≠ a) = univ.erase a := by
@@ -294,8 +294,8 @@ theorem trace_beta_div_alpha_sq (h2 : (2 : F) = 0) {Tr : F → F}
     rw [← hTr_add, add_div]
   linear_combination hsum
 
-/- `Tr 0 = 0`, from additivity (T1). -/
 omit [Fintype F] [DecidableEq F] in
+/-- `Tr 0 = 0`, from additivity (T1). -/
 lemma trace_zero_of_add {Tr : F → F}
     (hTr_add : ∀ x y : F, Tr (x + y) = Tr x + Tr y) : Tr 0 = 0 := by
   have h := hTr_add 0 0
