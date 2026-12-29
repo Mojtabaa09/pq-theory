@@ -1,5 +1,7 @@
 import FlatE3.Config
 
+set_option linter.all false
+
 open Finset Matrix
 
 namespace TripleMode

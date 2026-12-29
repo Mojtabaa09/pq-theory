@@ -1,5 +1,7 @@
 import ArkLib.Data.CodingTheory.ProximityGap.Errors
 
+set_option linter.all false
+
 open Finset Matrix
 
 namespace TripleMode
@@ -139,5 +141,126 @@ theorem caError_congr_fld {S ℓ : Type} [Fintype ℓ] [SampleableType S]
       (fun x : S => δᵣ(∑ j, G x j • u j, C) ≤ δ_fld) =
         fun x : S => δᵣ(∑ j, G x j • u j, C) ≤ δ_fld' := fun u => funext fun x => propext (h _)
   simp only [hp]
+
+/-- **Lemma A.** If the correlated agreement error is `0` and one seed combination of a
+stack is close to the code, the stack is jointly close: otherwise that seed alone would
+contribute a positive probability to the error. -/
+theorem jointProximity_of_caError_zero {S ℓ : Type} [Fintype ℓ] [SampleableType S]
+    [Fintype S] (G : Generator S ℓ F) (C : Set (ι → A)) (δ_fld δ_int : ℝ≥0)
+    (h0 : caError G C δ_fld δ_int = 0) (u : Code.WordStack A ℓ ι) (x0 : S)
+    (hclose : δᵣ(∑ j, G x0 j • u j, C) ≤ δ_fld) :
+    Code.jointProximity C (u := u) δ_int := by
+  classical
+  by_contra hu
+  have hle := prob_le_caError G C u δ_fld δ_int hu
+  rw [h0, SampleableType.prEvent_uniformSample] at hle
+  have hcard : 0 < (Finset.univ.filter
+      fun x : S => δᵣ(∑ j, G x j • u j, C) ≤ δ_fld).card :=
+    Finset.card_pos.mpr ⟨x0, Finset.mem_filter.mpr ⟨Finset.mem_univ x0, hclose⟩⟩
+  have hpos : (0 : ENNReal) <
+      ((Finset.univ.filter fun x : S => δᵣ(∑ j, G x j • u j, C) ≤ δ_fld).card : ENNReal) /
+        (Fintype.card S : ENNReal) :=
+    ENNReal.div_pos (by exact_mod_cast hcard.ne') (by simp)
+  exact not_lt_of_ge hle hpos
+
+/-- **Lemma C (column computation).** If a linear map `Ψ` vanishes on the code `C` and a
+word `y` agrees with a codeword outside `E`, then `Ψ y` lies in the span of the columns
+`Ψ (Pi.single i 1)` for `i ∈ E`. -/
+theorem psi_mem_span_of_agree [DecidableEq ι] {β : Type} [AddCommGroup β] [Module F β]
+    {C : Submodule F (ι → F)} {Ψ : (ι → F) →ₗ[F] β}
+    (hΨ : ∀ c ∈ C, Ψ c = 0) {E : Finset ι} {y c : ι → F} (hc : c ∈ C)
+    (hag : ∀ j, j ∉ E → y j = c j) :
+    Ψ y ∈ Submodule.span F ((fun i => Ψ (Pi.single i 1)) '' ↑E) := by
+  classical
+  have hyc : Ψ y = Ψ (y - c) := by rw [map_sub, hΨ c hc, sub_zero]
+  have hexp : (∑ i, (y - c) i • Pi.single i (1 : F)) = y - c := by
+    ext j
+    rw [Finset.sum_apply, Finset.sum_eq_single j]
+    · simp
+    · intro i _ hij
+      rw [Pi.smul_apply]
+      simp [Pi.single_apply, Ne.symm hij]
+    · simp
+  rw [hyc, ← hexp, map_sum]
+  refine Submodule.sum_mem _ fun i _ => ?_
+  by_cases hi : i ∈ E
+  · rw [map_smul]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, hi, rfl⟩)
+  · have hzi : (y - c) i = 0 := by rw [Pi.sub_apply, hag i hi, sub_self]
+    rw [hzi, zero_smul, map_zero]
+    exact Submodule.zero_mem _
+
+open Module
+
+/-- Lemma B (high codimension): if the quotient `(ι → F) ⧸ C` has dimension at least `m`,
+some surjective linear map `(ι → F) → (Fin m → F)` vanishes on `C`. -/
+theorem exists_surj_vanishing (C : Submodule F (ι → F)) {m : ℕ}
+    (hm : m ≤ finrank F ((ι → F) ⧸ C)) :
+    ∃ Ψ : (ι → F) →ₗ[F] (Fin m → F), Function.Surjective Ψ ∧ C ≤ LinearMap.ker Ψ := by
+  classical
+  set r := finrank F ((ι → F) ⧸ C)
+  let b : Basis (Fin r) F ((ι → F) ⧸ C) := Module.finBasis F _
+  let e : ((ι → F) ⧸ C) ≃ₗ[F] (Fin r → F) := b.equivFun
+  let π : (Fin r → F) →ₗ[F] (Fin m → F) := LinearMap.funLeft F F (Fin.castLE hm)
+  refine ⟨π ∘ₗ e.toLinearMap ∘ₗ C.mkQ, ?_, ?_⟩
+  · have h1 : Function.Surjective π :=
+      LinearMap.funLeft_surjective_of_injective F F _ (Fin.castLE_injective hm)
+    exact h1.comp (e.surjective.comp (Submodule.mkQ_surjective C))
+  · intro x hx
+    simp [LinearMap.mem_ker, (Submodule.Quotient.mk_eq_zero C).2 hx]
+
+/-- Lemma B (low codimension): if the quotient `(ι → F) ⧸ C` has dimension at most `e`,
+some set `E` of at most `e` coordinates has the property that every word agrees with a
+codeword outside `E`. -/
+theorem exists_small_cover (C : Submodule F (ι → F)) {e : ℕ}
+    (he : finrank F ((ι → F) ⧸ C) ≤ e) :
+    ∃ E : Finset ι, E.card ≤ e ∧ ∀ y : ι → F, ∃ c ∈ C, ∀ j, j ∉ E → y j = c j := by
+  classical
+  -- the images of the unit vectors span the quotient
+  let v : ι → (ι → F) ⧸ C := fun i => C.mkQ (Pi.single i 1)
+  have hspan : Submodule.span F (Set.range v) = ⊤ := by
+    have h : Submodule.span F (Set.range fun i : ι => (Pi.single i (1 : F) : ι → F)) = ⊤ :=
+      (Pi.basisFun F ι).span_eq
+    rw [Set.range_comp' (g := C.mkQ) .., ← Submodule.map_span, h, Submodule.map_top,
+      Submodule.range_mkQ]
+  -- an independent subfamily with the same span
+  obtain ⟨s, hsub, hs_span, hs_li⟩ := exists_linearIndependent F (Set.range v)
+  rw [hspan] at hs_span
+  have hs_fin : s.Finite := (Set.finite_range v).subset hsub
+  -- choose an index for each element of `s`
+  haveI := hs_fin.fintype
+  choose idx hidx using fun x : s => hsub x.2
+  let E : Finset ι := Finset.univ.image idx
+  have hcardE : E.card ≤ e := by
+    refine (Finset.card_image_le).trans ?_
+    have hli : LinearIndependent F ((↑) : s → (ι → F) ⧸ C) := hs_li
+    rw [Finset.card_univ]
+    exact (LinearIndependent.fintype_card_le_finrank hli).trans he
+  refine ⟨E, hcardE, fun y => ?_⟩
+  -- `y` mod `C` is a combination of the chosen unit vectors
+  have hy : C.mkQ y ∈ Submodule.span F (v '' (E : Set ι)) := by
+    have hsE : s ⊆ v '' (E : Set ι) := by
+      intro x hx
+      refine ⟨idx ⟨x, hx⟩, ?_, hidx ⟨x, hx⟩⟩
+      simp [E]
+    exact Submodule.span_mono hsE (hs_span ▸ Submodule.mem_top)
+  obtain ⟨l, hl, hlc⟩ := (Finsupp.mem_span_image_iff_linearCombination F).1 hy
+  have hlfun : (Finsupp.linearCombination F (fun i : ι => (Pi.single i (1 : F) : ι → F)) l) =
+      fun j => l j := by
+    ext j
+    simp [Finsupp.linearCombination_apply, Finsupp.sum, Finset.sum_apply, Pi.single_apply]
+    exact fun h => h.symm
+  have hv : Finsupp.linearCombination F v l =
+      C.mkQ (Finsupp.linearCombination F (fun i : ι => (Pi.single i (1 : F) : ι → F)) l) := by
+    rw [Finsupp.apply_linearCombination]; rfl
+  refine ⟨y - fun j => l j, ?_, fun j hj => ?_⟩
+  · rw [← Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_sub]
+    have : (Submodule.Quotient.mk y : (ι → F) ⧸ C) = Submodule.Quotient.mk (fun j => l j) := by
+      rw [← hlfun]; exact (hlc.symm.trans hv)
+    rw [this, sub_self]
+  · have : l j = 0 := by
+      by_contra h
+      exact hj (hl (Finsupp.mem_support_iff.mpr h))
+    simp [this]
 
 end Code

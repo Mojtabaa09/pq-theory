@@ -1,5 +1,7 @@
 import FlatE3.Witness
 
+set_option linter.all false
+
 open Finset Matrix
 
 namespace TripleMode
