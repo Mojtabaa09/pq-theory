@@ -330,12 +330,12 @@ theorem hL_of_inputs {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     fun hkmod hb => ?_, fun hkmod hb => ?_⟩
   · exact scale_L_div hqC ((hLk0 hkmod).1 ha)
   · have h := scale_L_div_add hqC ((hLk0 hkmod).2.1 ha htr)
-    unfold GapTwoIdentScratch.Dkappa at h
+    unfold Lc GapTwoIdentScratch.Dkappa at h
     linear_combination h
   · have htr1 : Tr (b / a ^ 2) = 1 :=
       GapTwoIdentScratch.tr_eq_one_of_ne_zero hTr_mem htr
     have h := scale_L_div_sub hqC ((hLk0 hkmod).2.2 ha htr1)
-    unfold GapTwoIdentScratch.Dkappa at h
+    unfold Lc GapTwoIdentScratch.Dkappa at h
     linear_combination h
   · exact scale_L_div hqC ((hLk1 hkmod).1 hb)
   · exact scale_L_div hqC ((hLk1 hkmod).2 hb)
