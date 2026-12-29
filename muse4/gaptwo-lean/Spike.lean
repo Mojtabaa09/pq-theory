@@ -167,16 +167,19 @@ theorem count_k3 (h2 : (2 : F) = 0) (a b : F) :
     intro t ht
     linear_combination ht - a * h2
   · linear_combination (a * a) * h2
-  · have h := Finset.filter_card_add_filter_neg_card_eq_card univ
-      (fun t : F => a + t = 0)
-    rw [Finset.card_univ] at h
-    -- the `¬ a + t = 0` filter is the `a + t ≠ 0` filter, definitionally
-    have h' : (univ.filter (fun t : F => a + t = 0)).card
-        + (univ.filter (fun t : F => a + t ≠ 0)).card = Fintype.card F := h
-    have h1 : (univ.filter (fun t : F => a + t = 0)).card = 1 :=
-      card_filter_unique (add_self_of_two_eq_zero h2 a)
-        (fun t ht => by linear_combination ht - a * h2)
-    omega
+  · have heq : univ.filter (fun t : F => a + t ≠ 0)
+        = univ.filter (fun t : F => t ≠ a) := by
+      apply Finset.filter_congr
+      intro t _
+      constructor
+      · intro ht hta
+        apply ht
+        rw [hta]
+        exact add_self_of_two_eq_zero h2 a
+      · intro ht h
+        apply ht
+        linear_combination h - a * h2
+    rw [heq, card_filter_ne]
 
 /-! ## 2. k ≡ 0 (mod 4): `t^2 + a*t + b = 0` by a / trace
 
@@ -205,7 +208,7 @@ theorem count_k0 (h2 : (2 : F) = 0) {Tr : F → F}
       simp only [zero_mul, add_zero] at ht
       have : t ^ 2 = c ^ 2 := by
         rw [hc]
-        linear_combination -ht + b * h2
+        linear_combination ht - b * h2
       exact eq_of_sq_eq_sq h2 this
   · intro ha htr
     obtain ⟨x, hx⟩ := (hAS (b / a ^ 2)).mpr htr
@@ -274,7 +277,11 @@ theorem trace_beta_div_alpha_sq (h2 : (2 : F) = 0) {Tr : F → F}
       field_simp [hα]
     rw [e, hc]
     linear_combination -(a ^ 2 + a * t) * h2
-  rw [hid, hTr_add, hTr_add, hTr_sq, ← hTr_add, ← div_add_div_same]
+  rw [hid, hTr_add, hTr_add, hTr_sq]
+  have hsum : Tr (a / (a + t)) + Tr (c / (a + t))
+      = Tr ((a + c) / (a + t)) := by
+    rw [← hTr_add, add_div]
+  linear_combination hsum
 
 /-- `Tr 0 = 0`, from additivity (T1). -/
 lemma trace_zero_of_add {Tr : F → F}
@@ -426,25 +433,25 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
     refine Finset.card_nbij' (fun t => u / (a + t)) (fun s => a + u / s)
       ?_ ?_ ?_ ?_
     · intro t ht
-      rw [Finset.mem_filter] at ht ⊢
-      obtain ⟨-, ht1, ht2⟩ := ht
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
+      obtain ⟨ht1, ht2⟩ := ht
       have hα : a + t ≠ 0 := by
         intro h
         apply ht1
         linear_combination h - a * h2
-      refine ⟨Finset.mem_univ _, div_ne_zero hu hα, ?_⟩
+      refine ⟨div_ne_zero hu hα, ?_⟩
       rw [← trace_beta_div_alpha_sq h2 hTr_add hTr_sq hc ht1, ← hu_def]
       exact ht2
     · intro s hs
-      rw [Finset.mem_filter] at hs ⊢
-      obtain ⟨-, hs1, hs2⟩ := hs
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
+      obtain ⟨hs1, hs2⟩ := hs
       have hα' : a + (a + u / s) = u / s := by
         linear_combination a * h2
       have hne : a + u / s ≠ a := by
         intro h
         have : u / s = 0 := by linear_combination h
         exact div_ne_zero hu hs1 this
-      refine ⟨Finset.mem_univ _, hne, ?_⟩
+      refine ⟨hne, ?_⟩
       have hid := trace_beta_div_alpha_sq h2 hTr_add hTr_sq hc hne
       rw [← hu_def, hα'] at hid
       have : u / (u / s) = s := by field_simp [hu, hs1]
@@ -452,16 +459,17 @@ theorem count_k1 (h2 : (2 : F) = 0) {Tr : F → F}
       rw [hid]
       exact hs2
     · intro t ht
-      rw [Finset.mem_filter] at ht
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ht
       have hα : a + t ≠ 0 := by
         intro h
-        apply ht.2.1
+        apply ht.1
         linear_combination h - a * h2
       have : u / (u / (a + t)) = a + t := by field_simp [hu, hα]
       rw [this]
       linear_combination a * h2
     · intro s hs
-      rw [Finset.mem_filter] at hs
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hs
+      obtain ⟨hs1, -⟩ := hs
       have hα' : a + (a + u / s) = u / s := by
         linear_combination a * h2
       rw [hα']
@@ -586,12 +594,11 @@ lemma S_algebra_k1 {q C1 H1 Δ S n0 n1 : ℚ} (hq : q ≠ 0)
       + n0 * ((C1 + H1) / q ^ 2 + Δ / (2 * q))
       + n1 * ((C1 + H1) / q ^ 2 - Δ / (2 * q))) :
     2 * q * S = 2 * C1 + (n0 - n1) * Δ := by
+  have hn1 : n1 = q - 1 - n0 := by linear_combination hn
+  subst hn1
   rw [hS]
   field_simp [hq]
-  -- polynomial identity modulo `hn`; coefficient of `hn` below is the
-  -- one obtained by clearing denominators by hand (see FINDINGS.md),
-  -- to be confirmed against `ring_nf` normal form at first compile.
-  linear_combination (2 * (C1 + H1) * q) * hn
+  ring
 
 /-- k ≡ 3 algebra, `b = 0` and `b ≠ 0` (`P` is the raw `p_{k+1}`,
 `H1 = C(q/2, (k+1)/2)`; `H1` cancels). -/
@@ -650,14 +657,16 @@ theorem S_eval_k0 (h2 : (2 : F) = 0) {Tr : F → F}
   refine ⟨fun ha => ?_, fun ha htr => ?_, fun ha htr => ?_⟩
   · rw [hc1 ha] at hS
     have := S_algebra_odd_m hq (n := 1) (by simpa using hS)
-    simpa using this
+    linear_combination this
   · rw [hc2 ha htr] at hS
     have hres := S_algebra_odd_m hq (n := 2) (by simpa using hS)
     have e : (2 : ℚ) - 1 = 1 := by norm_num
     rwa [e, one_mul] at hres
   · rw [hc0 ha htr] at hS
-    have := S_algebra_odd_m hq (n := 0) (by simpa using hS)
-    simpa using this
+    have hres := S_algebra_odd_m (C1 := C1) (Δ := Δ)
+      (S := ∑ t : F, N (a + t) (b + a * t + t ^ 2)) hq (n := 0)
+      (by simpa using hS)
+    linear_combination hres
 
 theorem S_eval_k2 (h2 : (2 : F) = 0)
     {N : F → F → ℚ} {C1 Δ : ℚ} (hq : (Fintype.card F : ℚ) ≠ 0)
@@ -691,12 +700,14 @@ theorem S_eval_k2 (h2 : (2 : F) = 0)
   refine ⟨fun ha => ?_, fun ha hb => ?_, fun ha hb => ?_⟩
   · rw [hc1 ha] at hS
     have := S_algebra_odd_m hq (n := 1) (by simpa using hS)
-    simpa using this
+    linear_combination this
   · rw [hcq ha hb] at hS
     exact S_algebra_odd_m hq (n := (Fintype.card F : ℚ)) (by simpa using hS)
   · rw [hc0 ha hb] at hS
-    have := S_algebra_odd_m hq (n := 0) (by simpa using hS)
-    simpa using this
+    have hres := S_algebra_odd_m (C1 := C1) (Δ := Δ)
+      (S := ∑ t : F, N (a + t) (b + a * t + t ^ 2)) hq (n := 0)
+      (by simpa using hS)
+    linear_combination hres
 
 theorem S_eval_k3 (h2 : (2 : F) = 0)
     {N : F → F → ℚ} {C1 H1 P : ℚ} (hq : (Fintype.card F : ℚ) ≠ 0)
