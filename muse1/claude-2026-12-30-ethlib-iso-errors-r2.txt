@@ -1,0 +1,24 @@
+work/Iso.lean:53:54: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+work/Iso.lean:56:9: warning: exponent 320 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+work/Iso.lean:103:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+work/Iso.lean:184:55: error: Application type mismatch: The argument
+  hP
+has type
+  WeierstrassCurve.Affine.Point.some x y ⋯ = 0
+but is expected to have type
+  WeierstrassCurve.Affine.Nonsingular ?m.259 ?m.260 ?m.261
+in the application
+  WeierstrassCurve.Affine.Point.some_ne_zero hP
+work/Iso.lean:190:17: error: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hP.right
+has type `y₁ = y₂` which has no fields.
+'IsoMapG2Exact.result' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
