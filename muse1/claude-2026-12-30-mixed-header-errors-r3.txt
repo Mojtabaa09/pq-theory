@@ -1,0 +1,128 @@
+work/MH3.lean:15:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [bytesPerChunk]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+work/MH3.lean:57:10: error: Application type mismatch: The argument
+  add_le_add_right (Set.encard_image_le ?m.328 ?m.329) 1
+has type
+  1 + (?m.328 '' ?m.329).encard ≤ 1 + Set.encard ?m.329
+but is expected to have type
+  (Sigma.snd '' c.toSet).encard + 1 ≤ c.toSet.encard + 1
+in the application
+  LE.le.trans (Set.encard_insert_le (Sigma.snd '' c.toSet) zeroDigest)
+    (add_le_add_right (Set.encard_image_le ?m.328 ?m.329) 1)
+work/MH3.lean:63:48: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
+work/MH3.lean:213:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+work/MH3.lean:214:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+work/MH3.lean:220:59: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+work/MH3.lean:221:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+work/MH3.lean:221:32: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+work/MH3.lean:241:17: error: Tactic `rfl` failed: The left-hand side
+  (MerkleLayout.nesting (List.map some (fields.zip values)) (some values.length)).limit
+is not definitionally equal to the right-hand side
+  some fields.length
+
+preset : Preset
+fork : Fork
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+hfork : fork = Fork.shapella ∨ Fork.dencun ≤ fork ∧ fork < Fork.glamsterdam
+header : ExecutionPayloadHeader preset fork
+tree : CommitmentTree
+htree : valueTree (SszType.desc (ExecutionPayloadHeader preset fork)) (SszType.toValue header) = Except.ok tree
+fields : List Desc
+hdesc : SszType.desc (ExecutionPayloadHeader preset fork) = Desc.container (ExecutionPayloadHeader.names fork) fields
+values : List Value
+hvalue : SszType.toValue header = Value.seq values
+hnames : (ExecutionPayloadHeader.names fork).length = if fork = Fork.shapella then 15 else 17
+hfields : fields.length = if fork = Fork.shapella then 15 else 17
+hnest : 0 < (SszType.desc (ExecutionPayloadHeader preset fork)).nesting
+htree' :
+  valueTreeAt ((SszType.desc (ExecutionPayloadHeader preset fork)).nesting - 1 + 1)
+      (SszType.desc (ExecutionPayloadHeader preset fork)) (SszType.toValue header) =
+    Except.ok tree
+layout : MerkleLayout
+trees : Array CommitmentTree
+_materialized : layoutTreesAt ((SszType.desc (ExecutionPayloadHeader preset fork)).nesting - 1) layout = Except.ok trees
+hsize : ∀ (capacity : ℕ), layout.limit = some capacity → trees.size ≤ capacity
+htreeEq : tree = (CommitmentTree.content trees layout.limit).withMixin layout.mixin
+hlen : fields.length = values.length
+laid : MerkleLayout.nesting (List.map some (fields.zip values)) (some values.length) = layout
+⊢ (MerkleLayout.nesting (List.map some (fields.zip values)) (some values.length)).limit = some fields.length
+work/MH3.lean:328:58: error: Application type mismatch: The argument
+  hrun
+has type
+  simulateQ cache.toPartialImpl
+      (match
+        valueTree (SszType.desc (ExecutionPayloadHeader preset Fork.shapella))
+          (SszType.toValue (ExecutionPayloadHeader.toCapella capella (pair.1.execution ⋯))),
+        valueTree (SszType.desc (ExecutionPayloadHeader preset fork)) (SszType.toValue (pair.2.execution ⋯)) with
+      | Except.ok firstTree, Except.ok secondTree => do
+        let _ ← rehash firstTree
+        let _ ← rehash secondTree
+        let climbs ←
+          match firstRoot >>= toChunk, secondRoot >>= toChunk with
+            | Except.ok firstLeaf, Except.ok secondLeaf => do
+              let climbs ←
+                extractBranches queryHash EXECUTION_PAYLOAD_GINDEX.log2
+                    { index := EXECUTION_PAYLOAD_GINDEX % 2 ^ EXECUTION_PAYLOAD_GINDEX.log2, firstLeaf := firstLeaf,
+                      firstBranch := (pair.1.executionBranch capella).toList, secondLeaf := secondLeaf,
+                      secondBranch := (pair.2.executionBranch capella).toList }
+              pure (some climbs)
+            | x, x_1 => pure none
+        pure
+            (pair,
+              { first := SszType.toValue (ExecutionPayloadHeader.toCapella capella (pair.1.execution ⋯)),
+                second := SszType.toValue (pair.2.execution ⋯), firstRoot := firstRoot, secondRoot := secondRoot },
+              climbs)
+      | x, x_1 => do
+        let climbs ←
+          match firstRoot >>= toChunk, secondRoot >>= toChunk with
+            | Except.ok firstLeaf, Except.ok secondLeaf => do
+              let climbs ←
+                extractBranches queryHash EXECUTION_PAYLOAD_GINDEX.log2
+                    { index := EXECUTION_PAYLOAD_GINDEX % 2 ^ EXECUTION_PAYLOAD_GINDEX.log2, firstLeaf := firstLeaf,
+                      firstBranch := (pair.1.executionBranch capella).toList, secondLeaf := secondLeaf,
+                      secondBranch := (pair.2.executionBranch capella).toList }
+              pure (some climbs)
+            | x, x_2 => pure none
+        pure
+            (pair,
+              { first := SszType.toValue (ExecutionPayloadHeader.toCapella capella (pair.1.execution ⋯)),
+                second := SszType.toValue (pair.2.execution ⋯), firstRoot := firstRoot, secondRoot := secondRoot },
+              climbs)) =
+    some outcome
+but is expected to have type
+  Option.bind ?m.183 ?m.184 = some ?m.181
+in the application
+  Option.bind_eq_some_iff.mp hrun
+work/MH3.lean:330:2: error: `simp` made no progress
+work/MH3.lean:494:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  2*a + 2*b - c ≥ -7
+where
+ a := ↑(headerHashBound preset Fork.shapella)
+ b := ↑(headerHashBound preset fork)
+ c := ↑?m.201
+work/MH3.lean:633:40: error: unexpected token '}['; expected ')', ',' or ':'
+'MixedHeaderRo.result' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
