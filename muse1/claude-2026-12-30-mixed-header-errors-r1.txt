@@ -1,0 +1,1563 @@
+work/MH.lean:15:10: error(lean.unknownIdentifier): Unknown constant `EthLib.Serialization.Ssz.Bytes.size`
+work/MH.lean:16:4: error: No goals to be solved
+work/MH.lean:47:25: error: Application type mismatch: The argument
+  Eq.symm hz
+has type
+  zeroDigest = u
+but is expected to have type
+  u = zeroDigest
+in the application
+  Or.inl (Eq.symm hz)
+work/MH.lean:48:16: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (QueryCache.cacheQuery ?m.223 (zeroChunk ++ zeroChunk) ?m.226).toFn t
+in the target expression
+  (c.cacheQuery t u).toFn (zeroChunk ++ zeroChunk) = some zeroDigest
+
+case neg
+Q : ℕ
+c : HashOracle.QueryCache
+t : ByteArray
+hc : ¬(Collision c ∨ c.toFn (zeroChunk ++ zeroChunk) = some zeroDigest) ∨ ¬c.enncard ≤ ↑Q
+ht : c.toFn t = none
+hsize : c.enncard ≤ ↑Q
+hbad : ¬Collision c ∧ c.toFn (zeroChunk ++ zeroChunk) ≠ some zeroDigest
+hlt : c.enncard < ↑Q
+u : Hash32
+hz : (c.cacheQuery t u).toFn (zeroChunk ++ zeroChunk) = some zeroDigest
+ht0 : ¬t = zeroChunk ++ zeroChunk
+⊢ u ∈ insert zeroDigest (Sigma.snd '' c.toSet)
+work/MH.lean:51:6: error: Type mismatch
+  LE.le.trans (SampleableType.evalDist_uniformSample_le_encard_div ?m.246) ?m.252
+has type
+  𝒟[$ᵗ ?m.242] ?m.246 ≤ ?m.251
+but is expected to have type
+  Pr{let x ← $ᵗ Hash32}[x ∈ insert zeroDigest (Sigma.snd '' c.toSet)] ≤ ↑Q / ↑(Nat.card Hash32)
+work/MH.lean:77:8: error: `simp` made no progress
+work/MH.lean:79:12: error: Function expected at
+  zero_le
+but this term has type
+  0 ≤ ?m.323
+
+Note: Expected a function because this term is being applied to the argument
+  _
+work/MH.lean:88:10: error: Function expected at
+  zero_le
+but this term has type
+  0 ≤ ?m.375
+
+Note: Expected a function because this term is being applied to the argument
+  _
+work/MH.lean:115:5: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HDiv ℝ≥0∞ ℕ ?m.154
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/MH.lean:116:25: error: unsolved goals
+γ β : Type
+extraction : γ → OracleComp HashOracle β
+wins : β → Prop
+bad :
+  ∀ {cache : HashOracle.QueryCache} {claim : γ} {outcome : β},
+    simulateQ cache.toPartialImpl (extraction claim) = some outcome →
+      wins outcome → Collision cache ∨ cache.toFn (zeroChunk ++ zeroChunk) = some zeroDigest
+adversary : OracleComp (unifSpec + HashOracle) γ
+Q : ℕ
+hQ : (experimentWith extraction adversary).IsQueryBoundP (fun t => t.isRight = true) Q
+P : HashOracle.QueryCache → Prop :=
+  fun c => (Collision c ∨ c.toFn (zeroChunk ++ zeroChunk) = some zeroDigest) ∧ c.enncard ≤ ↑Q
+hfresh :
+  ∀ (t : ByteArray) (c : HashOracle.QueryCache),
+    ¬P c → c.toFn t = none → Pr{let u ← $ᵗ Hash32}[P (c.cacheQuery t u)] ≤ ↑Q / ↑(Nat.card Hash32)
+⊢ ¬?m.156 = ∞
+work/MH.lean:116:38: error: mod_cast has type
+  ¬Nat.card Hash32 = 0
+but is expected to have type
+  ¬?m.157 = 0
+work/MH.lean:102:44: error: unsolved goals
+γ β : Type
+extraction : γ → OracleComp HashOracle β
+wins : β → Prop
+bad :
+  ∀ {cache : HashOracle.QueryCache} {claim : γ} {outcome : β},
+    simulateQ cache.toPartialImpl (extraction claim) = some outcome →
+      wins outcome → Collision cache ∨ cache.toFn (zeroChunk ++ zeroChunk) = some zeroDigest
+adversary : OracleComp (unifSpec + HashOracle) γ
+Q : ℕ
+hQ : (experimentWith extraction adversary).IsQueryBoundP (fun t => t.isRight = true) Q
+P : HashOracle.QueryCache → Prop :=
+  fun c => (Collision c ∨ c.toFn (zeroChunk ++ zeroChunk) = some zeroDigest) ∧ c.enncard ≤ ↑Q
+hfresh :
+  ∀ (t : ByteArray) (c : HashOracle.QueryCache),
+    ¬P c → c.toFn t = none → Pr{let u ← $ᵗ Hash32}[P (c.cacheQuery t u)] ≤ ↑Q / ↑(Nat.card Hash32)
+⊢ Pr{let z ← (simulateQ HashOracle.romImpl (experimentWith extraction adversary)).run ∅}[wins z.1] ≤
+    ↑Q * (↑Q / ↑(Nat.card Hash32))
+work/MH.lean:145:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  b (2 ^ (0 + 1) - 2)
+in the target expression
+  (CommitmentTree.leaf zeroChunk).root hash = ((b 0).fork (b (0 + 1))).root hash
+
+hash : ByteArray → ByteArray
+width : ∀ (x : ByteArray), (hash x).size = 32
+a b : ℕ → CommitmentTree
+_clean : (CommitmentTree.perfectTrees 0 a).NoCollision (CommitmentTree.perfectTrees (0 + 1) b) hash
+_compA : (CommitmentTree.perfectTrees 0 a).Complete
+_compB : (CommitmentTree.perfectTrees (0 + 1) b).Complete
+hb0 : b (2 ^ (0 + 1) - 2) = CommitmentTree.leaf zeroChunk
+hb1 : b (2 ^ (0 + 1) - 1) = CommitmentTree.leaf zeroChunk
+ha : a 0 = CommitmentTree.leaf zeroChunk
+same : (CommitmentTree.leaf zeroChunk).root hash = ((b 0).fork (b (0 + 1))).root hash
+⊢ hash (zeroChunk ++ zeroChunk) = zeroChunk
+work/MH.lean:175:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  2 - 2
+in the target expression
+  b (2 ^ (0 + 1) - 2) = CommitmentTree.leaf zeroChunk
+
+b : ℕ → CommitmentTree
+hash : ByteArray → ByteArray
+hb0 : b (2 ^ (0 + 1) - 2) = CommitmentTree.leaf zeroChunk
+hb1 : b (2 ^ (0 + 1) - 1) = CommitmentTree.leaf zeroChunk
+⊢ ((CommitmentTree.leaf zeroChunk).fork (CommitmentTree.leaf zeroChunk)).Included ((b 0).fork (b (0 + 2 ^ 0))) hash
+work/MH.lean:174:44: warning: This simp argument is unused:
+  pow_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [CommitmentTree.perfectTrees] at hb0 hb1 ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+work/MH.lean:209:4: error: unsolved goals
+case inl
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.shapella
+htree : valueTree (SszType.desc (ExecutionPayloadHeader preset Fork.shapella)) (SszType.toValue header) = Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.shapella) =
+    Desc.container (ExecutionPayloadHeader.names Fork.shapella) fields
+hvalue : SszType.toValue header = Value.seq values
+⊢ ¬Fork.dencun ≤ Fork.shapella
+work/MH.lean:210:4: error: unsolved goals
+case inr.frontier
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.frontier
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.frontier then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.frontier) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.frontier then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.frontier
+hbefore : Fork.frontier < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.frontier then ["withdrawals_root"] else []).length = 1
+
+case inr.homestead
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.homestead
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.homestead then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.homestead) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.homestead then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.homestead
+hbefore : Fork.homestead < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.homestead then ["withdrawals_root"] else []).length = 1
+
+case inr.daoFork
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.daoFork
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.daoFork then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.daoFork) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.daoFork then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.daoFork
+hbefore : Fork.daoFork < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.daoFork then ["withdrawals_root"] else []).length = 1
+
+case inr.tangerineWhistle
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.tangerineWhistle
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.tangerineWhistle then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.tangerineWhistle) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.tangerineWhistle then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.tangerineWhistle
+hbefore : Fork.tangerineWhistle < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.tangerineWhistle then ["withdrawals_root"] else []).length = 1
+
+case inr.spuriousDragon
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.spuriousDragon
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.spuriousDragon then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.spuriousDragon) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.spuriousDragon then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.spuriousDragon
+hbefore : Fork.spuriousDragon < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.spuriousDragon then ["withdrawals_root"] else []).length = 1
+
+case inr.byzantium
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.byzantium
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.byzantium then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.byzantium) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.byzantium then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.byzantium
+hbefore : Fork.byzantium < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.byzantium then ["withdrawals_root"] else []).length = 1
+
+case inr.constantinople
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.constantinople
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.constantinople then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.constantinople) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.constantinople then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.constantinople
+hbefore : Fork.constantinople < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.constantinople then ["withdrawals_root"] else []).length = 1
+
+case inr.petersburg
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.petersburg
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.petersburg then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.petersburg) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.petersburg then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.petersburg
+hbefore : Fork.petersburg < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.petersburg then ["withdrawals_root"] else []).length = 1
+
+case inr.istanbul
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.istanbul
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.istanbul then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.istanbul) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.istanbul then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.istanbul
+hbefore : Fork.istanbul < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.istanbul then ["withdrawals_root"] else []).length = 1
+
+case inr.muirGlacier
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.muirGlacier
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.muirGlacier then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.muirGlacier) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.muirGlacier then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.muirGlacier
+hbefore : Fork.muirGlacier < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.muirGlacier then ["withdrawals_root"] else []).length = 1
+
+case inr.phase0
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.phase0
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.phase0 then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.phase0) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.phase0 then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.phase0
+hbefore : Fork.phase0 < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.phase0 then ["withdrawals_root"] else []).length = 1
+
+case inr.berlin
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.berlin
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.berlin then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.berlin) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.berlin then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.berlin
+hbefore : Fork.berlin < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.berlin then ["withdrawals_root"] else []).length = 1
+
+case inr.london
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.london
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.london then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.london) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.london then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.london
+hbefore : Fork.london < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.london then ["withdrawals_root"] else []).length = 1
+
+case inr.altair
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.altair
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.altair then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.altair) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.altair then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.altair
+hbefore : Fork.altair < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.altair then ["withdrawals_root"] else []).length = 1
+
+case inr.arrowGlacier
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.arrowGlacier
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.arrowGlacier then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.arrowGlacier) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.arrowGlacier then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.arrowGlacier
+hbefore : Fork.arrowGlacier < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.arrowGlacier then ["withdrawals_root"] else []).length = 1
+
+case inr.grayGlacier
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.grayGlacier
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.grayGlacier then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.grayGlacier) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.grayGlacier then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.grayGlacier
+hbefore : Fork.grayGlacier < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.grayGlacier then ["withdrawals_root"] else []).length = 1
+
+case inr.bellatrix
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.bellatrix
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.bellatrix then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.bellatrix) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.bellatrix then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.bellatrix
+hbefore : Fork.bellatrix < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.bellatrix then ["withdrawals_root"] else []).length = 1
+
+case inr.paris
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.paris
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.paris then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.paris) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.paris then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.paris
+hbefore : Fork.paris < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.paris then ["withdrawals_root"] else []).length = 1
+
+case inr.shapella
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.shapella
+htree :
+  valueTree
+      (Desc.container
+        ["parent_hash", "fee_recipient", "state_root", "receipts_root", "logs_bloom", "prev_randao", "block_number",
+          "gas_limit", "gas_used", "timestamp", "extra_data", "base_fee_per_gas", "block_hash", "transactions_root",
+          "withdrawals_root", "blob_gas_used", "excess_blob_gas"]
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.shapella) =
+    Desc.container
+      ["parent_hash", "fee_recipient", "state_root", "receipts_root", "logs_bloom", "prev_randao", "block_number",
+        "gas_limit", "gas_used", "timestamp", "extra_data", "base_fee_per_gas", "block_hash", "transactions_root",
+        "withdrawals_root", "blob_gas_used", "excess_blob_gas"]
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.shapella
+hbefore : Fork.shapella < Fork.glamsterdam
+⊢ False
+
+case inr.dencun
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.dencun
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.dencun then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.dencun) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.dencun then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hbefore : Fork.dencun < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.dencun then ["withdrawals_root"] else []).length = 1
+
+case inr.pectra
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.pectra
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.pectra then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.pectra) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.pectra then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.pectra
+hbefore : Fork.pectra < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.pectra then ["withdrawals_root"] else []).length = 1
+
+case inr.fusaka
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.fusaka
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.fusaka then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.fusaka) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.fusaka then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.fusaka
+hbefore : Fork.fusaka < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.fusaka then ["withdrawals_root"] else []).length = 1
+
+case inr.bpo1
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.bpo1
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.bpo1 then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.bpo1) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.bpo1 then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.bpo1
+hbefore : Fork.bpo1 < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.bpo1 then ["withdrawals_root"] else []).length = 1
+
+case inr.bpo2
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.bpo2
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.bpo2 then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.bpo2) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.bpo2 then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.bpo2
+hbefore : Fork.bpo2 < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.bpo2 then ["withdrawals_root"] else []).length = 1
+
+case inr.bpo3
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.bpo3
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.bpo3 then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.bpo3) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.bpo3 then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.bpo3
+hbefore : Fork.bpo3 < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.bpo3 then ["withdrawals_root"] else []).length = 1
+
+case inr.bpo4
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.bpo4
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.bpo4 then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.bpo4) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                                "transactions_root" ::
+                                  ((if Fork.shapella ≤ Fork.bpo4 then ["withdrawals_root"] else []) ++
+                                    ["blob_gas_used", "excess_blob_gas"]))
+      fields
+hvalue : SszType.toValue header = Value.seq values
+hdeneb : Fork.dencun ≤ Fork.bpo4
+hbefore : Fork.bpo4 < Fork.glamsterdam
+⊢ (if Fork.shapella ≤ Fork.bpo4 then ["withdrawals_root"] else []).length = 1
+
+case inr.bpo5
+preset : Preset
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+tree : CommitmentTree
+fields : List Desc
+values : List Value
+header : ExecutionPayloadHeader preset Fork.bpo5
+htree :
+  valueTree
+      (Desc.container
+        ("parent_hash" ::
+          "fee_recipient" ::
+            "state_root" ::
+              "receipts_root" ::
+                "logs_bloom" ::
+                  "prev_randao" ::
+                    "block_number" ::
+                      "gas_limit" ::
+                        "gas_used" ::
+                          "timestamp" ::
+                            "extra_data" ::
+                              "base_fee_per_gas" ::
+                                "block_hash" ::
+                                  "transactions_root" ::
+                                    ((if Fork.shapella ≤ Fork.bpo5 then ["withdrawals_root"] else []) ++
+                                      ["blob_gas_used", "excess_blob_gas"]))
+        fields)
+      (Value.seq values) =
+    Except.ok tree
+hdesc :
+  SszType.desc (ExecutionPayloadHeader preset Fork.bpo5) =
+    Desc.container
+      ("parent_hash" ::
+        "fee_recipient" ::
+          "state_root" ::
+            "receipts_root" ::
+              "logs_bloom" ::
+                "prev_randao" ::
+                  "block_number" ::
+                    "gas_limit" ::
+                      "gas_used" ::
+                        "timestamp" ::
+                          "extra_data" ::
+                            "base_fee_per_gas" ::
+                              "block_hash" ::
+                  
