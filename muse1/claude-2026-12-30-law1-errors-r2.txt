@@ -1,0 +1,45 @@
+work/Law1.lean:103:6: error: Type mismatch
+  Logic.At.rule
+    (Decidable.byContradiction fun a => runFrame_mstore32_stop._proof_1_7 message hsize state substate bound a) stopByte
+    (Logic.ofByte_of_decode rfl (Fork.frontier_le fork)) rfl ?m.375
+has type
+  (∀ (evm : Evm fork ℕ),
+      Logic.At code message 35 ?m.356 ?m.357 ?m.358 ?m.359 ?m.360 ?m.361 evm →
+        ∃ after, stopStep evm = Except.ok after ∧ ?m.366 after) →
+    Logic.Hoare fork (Logic.At code message 35 ?m.356 ?m.357 ?m.358 ?m.359 ?m.360 ?m.361) ?m.366
+but is expected to have type
+  Logic.Hoare fork
+    (Logic.At code message 35 []
+      (memoryWrite (memoryExtend ByteArray.empty (extendMemory ByteArray.empty.size [(word, 32)]).expandBy)
+        (BitVec.toNat word) (wordBytes 0))
+      (message.gas - 2 - 3 - (3 + (extendMemory ByteArray.empty.size [(word, 32)]).cost)) state substate
+      ByteArray.empty)
+    fun evm => evm.running = false ∧ evm.error = none ∧ evm.memory.size = size
+work/Law1.lean:240:5: error: unknown tactic
+work/Law1.lean:232:2: error: unsolved goals
+case right
+σ : Type
+fork : Fork
+G : ℕ
+hfork : Fork.shapella ≤ fork
+w : ℕ
+hw : 2048 ≤ w
+hfit : 32 * (w - 1) < 2 ^ 256
+hsquare : (w + 1) * (w + 1) = w * w + (2 * w + 1)
+message : Message fork
+hcode : message.code = { data := ([95, 127] ++ (ByteOrder.toBE 32 (32 * (w - 1))).toList ++ [82, 0]).toArray }
+hgas : message.gas = 3 * w + w * w / 512 + 8
+state : State.TransactionState
+substate : Substate
+bound : ℕ
+runChild : MessageRunner fork ℕ bound
+within : GasMeter.gasHeld (startFrame message state substate (GasMeter.start message.gas message.reservoir)).gas ≤ bound
+⊢ ∃ after,
+    runFrame (step fork) ⋯ bound runChild
+          (startFrame message state substate (GasMeter.start message.gas message.reservoir)) within =
+        Except.ok after ∧
+      after.running = false ∧ after.error = none ∧ after.memory.size = 32 * w
+'EthLib.Execution.Transactions.processTransactionWith_inv_of_gas_le_least_memory' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
