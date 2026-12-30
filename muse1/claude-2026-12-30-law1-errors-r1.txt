@@ -1,0 +1,70 @@
+work/Law1.lean:90:4: error: Type mismatch
+  Logic.At.rule
+    (Decidable.byContradiction fun a => runFrame_mstore32_stop._proof_1_7 message hsize state substate bound a) stopByte
+    (Logic.ofByte_of_decode rfl (Fork.frontier_le ?m.316)) rfl ?m.319
+has type
+  (∀ (evm : Evm ?m.316 ℕ),
+      Logic.At code ?m.298 35 ?m.300 ?m.301 ?m.302 ?m.303 ?m.304 ?m.305 evm →
+        ∃ after, stopStep evm = Except.ok after ∧ ?m.310 after) →
+    Logic.Hoare ?m.316 (Logic.At code ?m.298 35 ?m.300 ?m.301 ?m.302 ?m.303 ?m.304 ?m.305) ?m.310
+but is expected to have type
+  Logic.Triple (Logic.Step fork)
+    (Logic.At code message (0 + 1 + (1 + ↑32) + 1) []
+      (memoryWrite (memoryExtend ByteArray.empty (extendMemory ByteArray.empty.size [(word, 32)]).expandBy)
+        (BitVec.toNat word) (wordBytes 0))
+      (message.gas - 2 - 3 - (3 + (extendMemory ByteArray.empty.size [(word, 32)]).cost)) state substate
+      ByteArray.empty)
+    fun evm => evm.running = false ∧ evm.error = none ∧ evm.memory.size = size
+work/Law1.lean:213:66: error: unknown tactic
+work/Law1.lean:174:26: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:174:47: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:174:68: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:175:6: error(lean.unknownIdentifier): Unknown constant `Nat.find_spec`
+work/Law1.lean:176:19: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:176:34: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:176:49: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:177:33: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:180:21: error(lean.unknownIdentifier): Unknown constant `Nat.find_min'`
+work/Law1.lean:184:41: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:186:33: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:186:53: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:191:12: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:203:45: error(lean.unknownIdentifier): Unknown constant `Nat.find`
+work/Law1.lean:213:62: error: unsolved goals
+σ : Type
+fork : Fork
+G : ℕ
+hfork : Fork.shapella ≤ fork
+w : ℕ
+hw : 2048 ≤ w
+hfit : 32 * (w - 1) < 2 ^ 256
+⊢ (w + 1) * (w + 1) = w * w + (2 * w + 1)
+work/Law1.lean:210:2: error: unsolved goals
+case right
+σ : Type
+fork : Fork
+G : ℕ
+hfork : Fork.shapella ≤ fork
+w : ℕ
+hw : 2048 ≤ w
+hfit : 32 * (w - 1) < 2 ^ 256
+hsquare : (w + 1) * (w + 1) = w * w + (2 * w + 1)
+⊢ 3 * w + w * w / 512 ≤ 3 * w + w * w / 512 + 8 ∧
+    3 * w + w * w / 512 + 8 < 3 * (w + 1) + (w + 1) * (w + 1) / 512 ∧
+      ∀ (message : Message fork),
+        message.code = { data := ([95, 127] ++ (ByteOrder.toBE 32 (32 * (w - 1))).toList ++ [82, 0]).toArray } →
+          message.gas = 3 * w + w * w / 512 + 8 →
+            ∀ (state : State.TransactionState) (substate : Substate) (bound : ℕ) (runChild : MessageRunner fork ℕ bound)
+              (within :
+                GasMeter.gasHeld
+                    (startFrame message state substate (GasMeter.start message.gas message.reservoir)).gas ≤
+                  bound),
+              ∃ after,
+                runFrame (step fork) ⋯ bound runChild
+                      (startFrame message state substate (GasMeter.start message.gas message.reservoir)) within =
+                    Except.ok after ∧
+                  after.running = false ∧ after.error = none ∧ after.memory.size = 32 * w
+'EthLib.Execution.Transactions.processTransactionWith_inv_of_gas_le_least_memory' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
