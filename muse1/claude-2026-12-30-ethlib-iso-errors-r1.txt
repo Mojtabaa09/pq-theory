@@ -1,0 +1,151 @@
+work/Iso.lean:12:43: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HAdd ℕ (EthLib.Cryptography.Fp2 ?m.7) ?m.14
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/Iso.lean:13:28: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HMul ℕ (EthLib.Cryptography.Fp2 ?m.27) ?m.34
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/Iso.lean:12:57: error: unsolved goals
+⊢ G2.bTwist = 4 * (1 + Fp2.i)
+work/Iso.lean:20:6: error(lean.unknownIdentifier): Unknown identifier `bTwist_eq`
+work/Iso.lean:17:76: error: unsolved goals
+⊢ G1.Law.curveOf G2.bTwist = EthLib.Cryptography.ShortWeierstrass.curve 0 (4 * (1 + Fp2.i))
+work/Iso.lean:24:43: error: typeclass instance problem is stuck
+  EthLib.Cryptography.FieldOps ?m.3
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `EthLib.Cryptography.FieldOps` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+work/Iso.lean:47:4: error: Function expected at
+  tr
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  (P + Q)
+
+Hint: The identifier `tr` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+work/Iso.lean:47:17: error: Function expected at
+  tr
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  P
+
+Hint: The identifier `tr` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+work/Iso.lean:47:24: error: Function expected at
+  tr
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  Q
+
+Hint: The identifier `tr` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+work/Iso.lean:48:2: warning: exponent 320 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+work/Iso.lean:48:2: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+work/Iso.lean:50:24: error: Function expected at
+  tr
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  0
+
+Hint: The identifier `tr` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+work/Iso.lean:51:2: warning: exponent 320 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+work/Iso.lean:50:0: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+work/Iso.lean:55:78: error: Application type mismatch: The argument
+  h
+has type
+  Eq.{u_2} (tr P) (tr Q)
+but is expected to have type
+  Eq.{1} ?m.14 ?m.15
+in the application
+  congrArg (cast (congrArg WeierstrassCurve.Affine.Point curve_eq)) h
+work/Iso.lean:60:46: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HAdd ℕ (EthLib.Cryptography.Fp2 ?m.7) ℕ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/Iso.lean:62:25: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HMul ℕ (EthLib.Cryptography.Fp2 ?m.35) ℕ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/Iso.lean:60:61: error: unsolved goals
+y : ℕ
+hy : 4 * (1 + Fp2.i) = y * y
+⊢ False
+work/Iso.lean:99:8: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HMul ℤ (EthLib.Cryptography.Fp2 ?m.81) ℤ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/Iso.lean:98:26: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HMul ℕ (EthLib.Cryptography.Fp2 ?m.65) ℤ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/Iso.lean:98:59: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HAdd ℕ (EthLib.Cryptography.Fp2 ?m.75) ℤ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/Iso.lean:109:6: error: Function expected at
+  tr
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  (Rfc9380Iso.isoHom Fp2.i_sq (WeierstrassCurve.Affine.Point.some x y hns))
+
+Hint: The identifier `tr` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+work/Iso.lean:112:48: error(lean.unknownIdentifier): Unknown identifier `not_isSquare`
+work/Iso.lean:128:40: error(lean.unknownIdentifier): Unknown identifier `bTwist_eq`
+work/Iso.lean:128:33: error: unsolved goals
+x✝ : Sort u_1
+tr : x✝
+x y : Fp2
+h : y * y = HashToCurve.swuG x
+hns : (Rfc9380Iso.isoCurve Fp2.i).Nonsingular x y
+hne : x ≠ -6 + 6 * Fp2.i
+a b : EthLib.Cryptography.Fp2 Fp
+hmodel : Rfc9380Iso.isoMap Fp2.i (x, y) = some (a, b)
+hcurve : b ^ 2 = a ^ 3 + 4 * (1 + Fp2.i)
+hE : (Rfc9380Iso.twistCurve Fp2.i).Nonsingular a b
+hiso :
+  (Rfc9380Iso.isoHom Fp2.i_sq) (WeierstrassCurve.Affine.Point.some x y hns) = WeierstrassCurve.Affine.Point.some a b hE
+hG : G2.curve.toAffine.Nonsingular a b
+htr : cast ⋯ (WeierstrassCurve.Affine.Point.some a b hE) = WeierstrassCurve.Affine.Point.some a b hG
+haffine : HashToCurve.Affine.isoMapG2 x y = { x := a, y := b, z := Fp2.one }
+hjac : (HashToCurve.isoMapG2 (x, 1, y)).toPoint = (HashToCurve.Affine.isoMapG2 x y).toPoint
+⊢ b * b = a * a * a + G2.bTwist
+work/Iso.lean:134:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  WeierstrassCurve.Jacobian.Point.toAffine G2.curve
+    ![Fp2.embedding.toFun { x := a, y := b, z := Fp2.one }.x, Fp2.embedding.toFun { x := a, y := b, z := Fp2.one }.y, 1]
+in the target expression
+  WeierstrassCurve.Jacobian.Point.toAffine G2.curve ![a, b, 1] = WeierstrassCurve.Affine.Point.some a b hG
+
+x✝ : Sort u_1
+tr : x✝
+x y : Fp2
+h : y * y = HashToCurve.swuG x
+hns : (Rfc9380Iso.isoCurve Fp2.i).Nonsingular x y
+hne : x ≠ -6 + 6 * Fp2.i
+a b : EthLib.Cryptography.Fp2 Fp
+hmodel : Rfc9380Iso.isoMap Fp2.i (x, y) = some (a, b)
+hcurve : b ^ 2 = a ^ 3 + 4 * (1 + Fp2.i)
+hE : (Rfc9380Iso.twistCurve Fp2.i).Nonsingular a b
+hiso :
+  (Rfc9380Iso.isoHom Fp2.i_sq) (WeierstrassCurve.Affine.Point.some x y hns) = WeierstrassCurve.Affine.Point.some a b hE
+hG : G2.curve.toAffine.Nonsingular a b
+htr : cast ⋯ (WeierstrassCurve.Affine.Point.some a b hE) = WeierstrassCurve.Affine.Point.some a b hG
+haffine : HashToCurve.Affine.isoMapG2 x y = { x := a, y := b, z := Fp2.one }
+hjac : (HashToCurve.isoMapG2 (x, 1, y)).toPoint = (HashToCurve.Affine.isoMapG2 x y).toPoint
+hv : G2.Valid { x := a, y := b, z := Fp2.one }
+⊢ WeierstrassCurve.Jacobian.Point.toAffine G2.curve ![a, b, 1] = WeierstrassCurve.Affine.Point.some a b hG
+work/Iso.lean:167:41: error(lean.unknownIdentifier): Unknown identifier `not_isSquare`
+work/Iso.lean:192:50: error(lean.unknownIdentifier): Unknown identifier `tr_add`
+'IsoMapG2Exact.result' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
