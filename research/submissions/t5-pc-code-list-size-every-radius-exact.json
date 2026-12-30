@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "T5: exact list size of ArkLib single parity-check codes at every radius: depends only on the zero coordinates of the check, two centre classes (formal)",
+  "claim": "Selected theorem PcExact.result (Lean 4.36.0, pinned ArkLib; no dependencies; axioms propext, Classical.choice, Quot.sound). For every finite field F (q = |F|), n = |ι| >= 1, every single check H : Fin 1 -> Module.Dual F (ι -> F) and every 0 <= e <= n, with z the number of coordinates i where H(e_i) = 0 and m = n - z: Code.Lambda (CodingTheory.pcCode 1 H) (e/n) = max(A, B), where A = sum_{a<=e} [(C(m,a)(q-1)^a + (q-1)(-1)^a C(m,a))/q] * Z_{e-a}, B = sum_{a<=e} [(C(m,a)(q-1)^a - (-1)^a C(m,a))/q] * Z_{e-a}, and Z_r = sum_{b<=r} C(z,b)(q-1)^b.",
+  "novelty": "The exact worst-case list size of a single parity-check code at every radius, for every check functional, including H = 0 and checks with no zero coordinate. Two facts drive it: the list size depends on the check only through its number z of zero coordinates (rescaling the nonzero coordinates maps any check to the all-ones check on its support), and the maximum is over two centre classes, syndrome zero (A) and syndrome nonzero (B). Which class wins changes with the radius: A - B = sum_a (-1)^a C(m,a) Z_{e-a} changes sign, e.g. q = 5, H = (1,2,0,3) gives A at e = 1 and B at e = 2. No earlier pq-theory record gives list sizes for pcCode; #2481 and #2696 concern the independence frontier of ArkLib parity-check codes, not list sizes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/2696",
+      "relationship": "Exact independence frontier of ArkLib parity-check codes; same object family, different quantity (no list sizes)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/2481",
+      "relationship": "Earlier version of the independence frontier for pcCode; no list sizes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/4771",
+      "relationship": "Ours, pending: exact Code.Lambda for folded RS codes at one dimension and radius; different code and method; not a dependency."
+    }
+  ],
+  "research_direction": "Summit T5 exact list sizes of ArkLib codes",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute-force list counts over all centres in small prime fields showed dependence only on the zero count z and a radius-dependent switch between syndrome-zero and syndrome-nonzero centres; the closed forms were then derived by hand and proved in Lean.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/t5-pc-code-list-size-every-radius-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/t5-pc-code-list-size-every-radius-exact.json --lean. Selected theorem: PcExact.result (no dependencies). Checked axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Formula, proof and Lean formalisation by AI agents (Claude Code and teammate agents) operated by the account holder; one self-contained file."
+  },
+  "limitations": "(1) One parity check only (pcCode 1 H); for two or more checks the count depends on the column structure and is not treated. (2) Worst-case list size only; no decoding algorithm, correlated-agreement or proximity-gap statement, and no enrolled milestone is claimed. (3) A and B are given as integer sums; no further closed form."
+}
