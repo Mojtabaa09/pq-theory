@@ -1,0 +1,116 @@
+work/MH2.lean:15:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [bytesPerChunk]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+work/MH2.lean:50:14: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  MeasurableSpace Hash32
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/MH2.lean:52:6: error: No goals to be solved
+work/MH2.lean:77:10: error(lean.unknownIdentifier): Unknown constant `ENNReal.lt_add_one`
+work/MH2.lean:212:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+work/MH2.lean:212:16: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Preorder Fork
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+work/MH2.lean:213:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+work/MH2.lean:218:59: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+work/MH2.lean:219:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+work/MH2.lean:219:32: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+work/MH2.lean:239:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Except.ok layout
+in the target expression
+  layout.limit = some fields.length
+
+preset : Preset
+fork : Fork
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+hfork : fork = Fork.shapella ∨ Fork.dencun ≤ fork ∧ fork < Fork.glamsterdam
+header : ExecutionPayloadHeader preset fork
+tree : CommitmentTree
+htree : valueTree (SszType.desc (ExecutionPayloadHeader preset fork)) (SszType.toValue header) = Except.ok tree
+fields : List Desc
+hdesc : SszType.desc (ExecutionPayloadHeader preset fork) = Desc.container (ExecutionPayloadHeader.names fork) fields
+values : List Value
+hvalue : SszType.toValue header = Value.seq values
+hnames : (ExecutionPayloadHeader.names fork).length = if fork = Fork.shapella then 15 else 17
+hfields : fields.length = if fork = Fork.shapella then 15 else 17
+hnest : 0 < (SszType.desc (ExecutionPayloadHeader preset fork)).nesting
+htree' :
+  valueTreeAt ((SszType.desc (ExecutionPayloadHeader preset fork)).nesting - 1 + 1)
+      (SszType.desc (ExecutionPayloadHeader preset fork)) (SszType.toValue header) =
+    Except.ok tree
+layout : MerkleLayout
+trees : Array CommitmentTree
+_materialized : layoutTreesAt ((SszType.desc (ExecutionPayloadHeader preset fork)).nesting - 1) layout = Except.ok trees
+hsize : ∀ (capacity : ℕ), layout.limit = some capacity → trees.size ≤ capacity
+htreeEq : tree = (CommitmentTree.content trees layout.limit).withMixin layout.mixin
+hlen : fields.length = values.length
+laid : pure (MerkleLayout.nesting (List.map some (fields.zip values)) (some values.length)) = Except.ok layout
+⊢ layout.limit = some fields.length
+work/MH2.lean:241:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Except.ok layout
+in the target expression
+  layout.mixin = none
+
+preset : Preset
+fork : Fork
+inst✝ : NeZero preset.BYTES_PER_LOGS_BLOOM.toNat
+hfork : fork = Fork.shapella ∨ Fork.dencun ≤ fork ∧ fork < Fork.glamsterdam
+header : ExecutionPayloadHeader preset fork
+tree : CommitmentTree
+htree : valueTree (SszType.desc (ExecutionPayloadHeader preset fork)) (SszType.toValue header) = Except.ok tree
+fields : List Desc
+hdesc : SszType.desc (ExecutionPayloadHeader preset fork) = Desc.container (ExecutionPayloadHeader.names fork) fields
+values : List Value
+hvalue : SszType.toValue header = Value.seq values
+hnames : (ExecutionPayloadHeader.names fork).length = if fork = Fork.shapella then 15 else 17
+hfields : fields.length = if fork = Fork.shapella then 15 else 17
+hnest : 0 < (SszType.desc (ExecutionPayloadHeader preset fork)).nesting
+htree' :
+  valueTreeAt ((SszType.desc (ExecutionPayloadHeader preset fork)).nesting - 1 + 1)
+      (SszType.desc (ExecutionPayloadHeader preset fork)) (SszType.toValue header) =
+    Except.ok tree
+layout : MerkleLayout
+trees : Array CommitmentTree
+_materialized : layoutTreesAt ((SszType.desc (ExecutionPayloadHeader preset fork)).nesting - 1) layout = Except.ok trees
+hsize : ∀ (capacity : ℕ), layout.limit = some capacity → trees.size ≤ capacity
+htreeEq : tree = (CommitmentTree.content trees layout.limit).withMixin layout.mixin
+hlen : fields.length = values.length
+laid : pure (MerkleLayout.nesting (List.map some (fields.zip values)) (some values.length)) = Except.ok layout
+hlimit : layout.limit = some fields.length
+⊢ layout.mixin = none
+work/MH2.lean:237:4: warning: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [merkleLayout, hlen, bne_self_eq_false, Bool.false_eq_true, ite_false] at laid
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+work/MH2.lean:283:80: error: unexpected identifier; expected '}'
+work/MH2.lean:324:2: error: `dsimp` made no progress
+work/MH2.lean:323:13: warning: declaration uses `sorry`
+work/MH2.lean:474:9: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+work/MH2.lean:565:55: error: unexpected identifier; expected '}'
+work/MH2.lean:654:14: error(lean.unknownIdentifier): Unknown constant `MixedHeaderRo.result`
