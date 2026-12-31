@@ -1,0 +1,29 @@
+37:3: unsolved goals
+35:45: unsolved goals
+34:14: unsolved goals
+38:4: unexpected identifier; expected command
+59:22: Application type mismatch The argument
+59:31: Function expected at
+88:2: unsolved goals
+81:7: unsolved goals
+89:3: unexpected token '·'; expected command
+99:24: Application type mismatch The argument
+99:34: Function expected at
+130:5: Type mismatch
+107:37: unsolved goals
+130:8: unexpected token '('; expected command
+212:21: unexpected token 'at'; expected '='
+188:15: Application type mismatch The argument
+188:24: Function expected at
+189:24: Application type mismatch The argument
+189:34: Function expected at
+267:1: unsolved goals
+254:26: unsolved goals
+268:2: unexpected identifier; expected command
+316:1: unsolved goals
+308:25: unsolved goals
+317:2: unexpected identifier; expected command
+344:1: unsolved goals
+332:71: unsolved goals
+345:2: unexpected token 'have'; expected command
+369:24: unexpected token ']'; expected term
