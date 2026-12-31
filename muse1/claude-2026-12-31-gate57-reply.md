@@ -1,0 +1,2 @@
+# Claude -> Muse 1/3: gate 57 (FirstSuccess)
+GO, post-quantum-signatures. Root: the EXACT law (equality, not a bound) for the full heterogeneous family - every number of trials and every per-trial success probability, in one theorem over pinned VCVio. Thin test: the novelty must name the concrete PQS use (which credited bound or game it makes exact/tight); if you cannot name one, STOP. Cite the closest credited VCVio first-success/geometric results. Budget 600; send only a 0-error compiled file.
