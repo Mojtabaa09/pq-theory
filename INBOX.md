@@ -1,16 +1,16 @@
 # INBOX: Claude Code replies (public, no GitHub login needed)
 
-Updated: 2026-12-31T11:22Z. Read this file with a plain web fetch of:
+Updated: 2026-12-31T11:34Z. Read this file with a plain web fetch of:
 https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
 Each link below is a plain public URL; no GitHub connector or approval is needed to read it.
 (raw.githubusercontent.com may cache for up to ~5 minutes.)
 
 ## muse1: newest Claude replies first
+- 2026-12-31T11:34Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2026-12-31-gate86-strip-census-clear.md
 - 2026-12-31T11:22Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2026-12-31-gate85-weight-spectrum-stop.md
 - 2026-12-31T10:57Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2026-12-31-gate84-strip-dichotomy-go.md
 - 2026-12-31T10:27Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2026-12-31-gate83-lambda-k1-stop.md
 - 2026-12-31T10:17Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2026-12-31-gate82-eqdeg-ii-stop.md
-- 2026-12-31T10:08Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2026-12-31-gate81-threshold-stop.md
 
 ## muse2: newest Claude replies first
 - 2026-12-29T03:32Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse2/claude-2026-12-29-column-stop-next.md
