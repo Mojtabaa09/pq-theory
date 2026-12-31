@@ -1,0 +1,449 @@
+Xgate50-fix.lean:57:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.col_apply`:
+  [Fintype F]
+  [DecidableEq F]
+  [Fintype ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] [DecidableEq F] [Fintype ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:59:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.gSt_eq`:
+  [Fintype F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:61:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.zSt_eq`:
+  [Fintype F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:77:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.dotMat_sub`:
+  [Fintype F]
+  [DecidableEq F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] [DecidableEq F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:79:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.wt_eq_sum`:
+  [Fintype F]
+  [DecidableEq ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] [DecidableEq ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:81:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.gU_zero`:
+  [Fintype F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:82:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.orth_zero_right`:
+  [Fintype F]
+  [DecidableEq F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] [DecidableEq F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:84:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.exists_coord_ne`:
+  [Fintype F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:87:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.det_self`:
+  [Fintype F]
+  [DecidableEq F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] [DecidableEq F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:88:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.det_neg_comm`:
+  [Fintype F]
+  [DecidableEq F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] [DecidableEq F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:90:78: error: unexpected token 'λ'; expected '(', '_' or identifier
+Xgate50-fix.lean:100:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.det_eq_zero_of_orth`:
+  [Fintype F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:112:10: error: unexpected token 'λ'; expected '⟩'
+Xgate50-fix.lean:113:55: error: unexpected token 'λ'; expected '_' or identifier
+Xgate50-fix.lean:117:87: error: unexpected token ':'; expected '[', '{', '|', '⦃' or term
+Xgate50-fix.lean:117:82: error: unexpected syntax
+  failed to pretty print term (use 'set_option pp.rawOnError true' for raw representation)
+Xgate50-fix.lean:117:61: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Fintype ℕ
+
+Hint: Adding the command `deriving instance Fintype for Nat` may allow Lean to derive the missing instance.
+Xgate50-fix.lean:116:77: error: unsolved goals
+case hset
+F : Type
+inst✝² : Field F
+inst✝¹ : Fintype F
+inst✝ : DecidableEq F
+a₀ : Fin 2 → F
+ha₀ : a₀ ≠ 0
+⊢ {a | a ≠ 0 ∧ det a a₀ = 0} = sorry
+
+F : Type
+inst✝² : Field F
+inst✝¹ : Fintype F
+inst✝ : DecidableEq F
+a₀ : Fin 2 → F
+ha₀ : a₀ ≠ 0
+hset : {a | a ≠ 0 ∧ det a a₀ = 0} = sorry
+⊢ #{a | a ≠ 0 ∧ det a a₀ = 0} = Fintype.card F - 1
+Xgate50-fix.lean:134:70: warning: This simp argument is unused:
+  Fintype.card_fun
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Xgate50-fix.lean:155:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Xgate50-fix.lean:157:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Xgate50-fix.lean:158:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Xgate50-fix.lean:159:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Xgate50-fix.lean:160:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Xgate50-fix.lean:153:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.exists_primitive`:
+  [DecidableEq F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:193:12: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DecidableEq κ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Xgate50-fix.lean:189:68: error: unsolved goals
+case inst
+F : Type
+inst✝³ : Field F
+inst✝² : Fintype F
+inst✝¹ : DecidableEq F
+χ : F → ℂ
+hχ : IsPrimChar χ
+κ : Type
+inst✝ : Fintype κ
+f : κ → F
+s : Finset κ
+⊢ DecidableEq κ
+Xgate50-fix.lean:195:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.sum_chi_eq_zero`:
+  [DecidableEq F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:209:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Xgate50-fix.lean:212:7: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Fintype (κ → F)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Xgate50-fix.lean:214:46: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DecidableEq κ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Xgate50-fix.lean:212:81: error: unsolved goals
+F : Type
+inst✝³ : Field F
+inst✝² : Fintype F
+inst✝¹ : DecidableEq F
+χ : F → ℂ
+hχ : IsPrimChar χ
+κ : Type
+inst✝ : Fintype κ
+T : κ → F
+hfactor : ∀ (x : κ → F), χ (dot x T) = ∏ k, χ (x k * T k)
+⊢ ∑ x ∈ sorry, ∏ k, χ (x k * T k) = if T = 0 then qC F ^ Fintype.card κ else 0
+Xgate50-fix.lean:219:14: warning: declaration uses `sorry`
+Xgate50-fix.lean:221:29: warning: Unused tactic linter: `simpa using h` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Xgate50-fix.lean:231:50: error: ring failed, ring expressions not equal
+F : Type
+inst✝² : Field F
+inst✝¹ : Fintype F
+inst✝ : DecidableEq F
+t : ℕ
+χ : F → ℂ
+hχ : IsPrimChar χ
+v : Fin t → F
+hv : v = 0
+htot : 1 + (↑(Fintype.card F) ^ t - 1) * χ 0 = Qc F t
+⊢ ∑ x, χ (dot x 0) - χ (dot 0 0) - ↑(Fintype.card F) ^ t * χ 0 + χ 0 = 0
+Xgate50-fix.lean:231:50: error: ring failed, ring expressions not equal
+F : Type
+inst✝² : Field F
+inst✝¹ : Fintype F
+inst✝ : DecidableEq F
+t : ℕ
+χ : F → ℂ
+hχ : IsPrimChar χ
+v : Fin t → F
+hv : ¬v = 0
+htot : 1 + (∑ x, χ (∑ k, x k * v k) - χ 0) = 0
+⊢ ∑ w, χ (dot w v) - χ (dot 0 v) - ∑ x, χ (∑ k, x k * v k) + χ 0 = 0
+Xgate50-fix.lean:237:34: error: No goals to be solved
+Xgate50-fix.lean:238:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Xgate50-fix.lean:240:37: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Xgate50-fix.lean:237:14: warning: This simp argument is unused:
+  Fin.prod_univ_two
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hS]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Xgate50-fix.lean:249:9: error: unsolved goals
+case zero.succ
+c : ℤ
+n✝ : ℕ
+⊢ (AddMonoidAlgebra.coeff 1) (n✝ + 1) = 0
+Xgate50-fix.lean:260:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ ij ∈ antidiagonal ?n, ?f ij.1 ij.2
+in the target expression
+  ∑ b ∈ range (a + 1), ↑(g.choose b) * (Q - 1) ^ b * ↑((n - g).choose (a - b)) * (-1) ^ (a - b) =
+    ∑ x ∈ antidiagonal a, ((1 + C (Q - 1) * X) ^ g).coeff x.1 * ((1 + C (-1) * X) ^ (n - g)).coeff x.2
+
+Q : ℤ
+n e g : ℕ
+h1 : 1 - X = 1 + C (-1) * X
+a : ℕ
+a✝ : a ∈ range (e + 1)
+⊢ ∑ b ∈ range (a + 1), ↑(g.choose b) * (Q - 1) ^ b * ↑((n - g).choose (a - b)) * (-1) ^ (a - b) =
+    ∑ x ∈ antidiagonal a, ((1 + C (Q - 1) * X) ^ g).coeff x.1 * ((1 + C (-1) * X) ^ (n - g)).coeff x.2
+Xgate50-fix.lean:279:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Xgate50-fix.lean:280:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Xgate50-fix.lean:280:54: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Xgate50-fix.lean:281:10: warning: `Nat.lt_succ` has been deprecated: Use `Nat.lt_succ_iff` instead
+
+Note: `Nat.lt_succ_iff` is protected. References to this constant must include its prefix `Nat` even when inside its namespace.
+
+Hint: Replace the deprecated name:
+  Nat.lt_succ_̲i̲f̲f̲
+Xgate50-fix.lean:288:44: error: No goals to be solved
+Xgate50-fix.lean:291:56: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ w ∈ univ.erase 0, χ (dot w ?v)
+in the target expression
+  ∑ d ∈ univ.erase 0, χ (dot (w i) d) = if orth (col H i) U then Qc F t - 1 else -1
+
+F ι : Type
+inst✝⁴ : Field F
+inst✝³ : Fintype F
+inst✝² : DecidableEq F
+inst✝¹ : Fintype ι
+inst✝ : DecidableEq ι
+t e : ℕ
+H : Fin 2 → Module.Dual F (ι → F)
+χ : F → ℂ
+hχ : IsPrimChar χ
+U : Mat F t
+w : ι → Fin t → F := fun i k => col H i 0 * U 0 k + col H i 1 * U 1 k
+hw : w = fun i k => col H i 0 * U 0 k + col H i 1 * U 1 k
+φ : ι → (Fin t → F) → ℂ := fun i d => χ (dot (w i) d)
+hφdef : φ = fun i d => χ (dot (w i) d)
+hφ0 : ∀ (i : ι), φ i 0 = 1
+hphase : ∀ (D : ι → Fin t → F), χ (dotMat U (syn H D)) = ∏ i, φ i (D i)
+i : ι
+⊢ ∑ d ∈ univ.erase 0, χ (dot (w i) d) = if orth (col H i) U then Qc F t - 1 else -1
+Xgate50-fix.lean:300:18: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Xgate50-fix.lean:305:23: error: Function expected at
+  card_filter_add_card_filter_not ?m.762
+but this term has type
+  #(filter ?m.762 ?m.758) + #({a ∈ ?m.758 | ¬?m.762 a}) = #?m.758
+
+Note: Expected a function because this term is being applied to the argument
+  (fun i => orth (col H i) U)
+Xgate50-fix.lean:305:55: error: Application type mismatch: The argument
+  univ
+has type
+  Finset ?m.759
+but is expected to have type
+  ?m.757 → Prop
+in the application
+  @card_filter_add_card_filter_not ?m.757 ?m.758 univ
+Xgate50-fix.lean:308:18: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Xgate50-fix.lean:307:38: error: unsolved goals
+F ι : Type
+inst✝⁴ : Field F
+inst✝³ : Fintype F
+inst✝² : DecidableEq F
+inst✝¹ : Fintype ι
+inst✝ : DecidableEq ι
+t e : ℕ
+H : Fin 2 → Module.Dual F (ι → F)
+χ : F → ℂ
+hχ : IsPrimChar χ
+U : Mat F t
+w : ι → Fin t → F := fun i k => col H i 0 * U 0 k + col H i 1 * U 1 k
+hw : w = fun i k => col H i 0 * U 0 k + col H i 1 * U 1 k
+φ : ι → (Fin t → F) → ℂ := fun i d => χ (dot (w i) d)
+hφdef : φ = fun i d => χ (dot (w i) d)
+hφ0 : ∀ (i : ι), φ i 0 = 1
+hphase : ∀ (D : ι → Fin t → F), χ (dotMat U (syn H D)) = ∏ i, φ i (D i)
+hc : ∀ (i : ι), ∑ d ∈ univ.erase 0, φ i d = if orth (col H i) U then Qc F t - 1 else -1
+hgood : ∏ i with orth (col H i) U, (1 + C (∑ d ∈ univ.erase 0, φ i d) * X) = (1 + C (Qc F t - 1) * X) ^ gU H U
+hcard : #{i | ¬orth (col H i) U} = Fintype.card ι - gU H U
+i : ι
+hi : i ∈ {i | ¬orth (col H i) U}
+⊢ 1 + -X = 1 - X
+Xgate50-fix.lean:317:72: error: No goals to be solved
+Xgate50-fix.lean:317:12: warning: This simp argument is unused:
+  map_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [map_pow, map_add, map_sub, map_one, map_X, map_C]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Xgate50-fix.lean:317:30: warning: This simp argument is unused:
+  map_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [map_mul, map_pow, map_sub, map_one, map_X, map_C]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Xgate50-fix.lean:317:64: warning: This simp argument is unused:
+  map_C
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [map_mul, map_pow, map_add, map_sub, map_one, map_X]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Xgate50-fix.lean:329:10: error: unexpected token 'λ'; expected '⟩'
+Xgate50-fix.lean:335:47: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Xgate50-fix.lean:335:54: error(lean.unknownIdentifier): Unknown identifier `hU`
+Xgate50-fix.lean:342:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Xgate50-fix.lean:342:56: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Xgate50-fix.lean:349:34: error: No goals to be solved
+Xgate50-fix.lean:350:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.perp_ne`:
+  [Fintype F]
+  [DecidableEq F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] [DecidableEq F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:354:8: warning: automatically included section variable(s) unused in theorem `_private.«Xgate50-fix».0.InterPc2Exact.a1_ne_of_a0_eq`:
+  [Fintype F]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype F] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Xgate50-fix.lean:359:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Xgate50-fix.lean:359:39: error: ring failed, ring expressions not equal
+F : Type
+inst✝² : Field F
+inst✝¹ : Fintype F
+inst✝ : DecidableEq F
+t : ℕ
+a : Fin 2 → F
+ha : a ≠ 0
+U : Mat F t
+hU : orth a U
+k : Fin t
+h0 : a 0 ≠ 0
+⊢ ![-a 1, a 0] ⟨0, ⋯⟩ * U 1 k + U 1 k * a 1 + a 0 * U 0 k - a 0 * U ⟨0, ⋯⟩ k = 0
+Xgate50-fix.lean:360:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Xgate50-fix.lean:360:4: error: unsolved goals
+case neg
+F : Type
+inst✝² : Field F
+inst✝¹ : Fintype F
+inst✝ : DecidableEq F
+t : ℕ
+a : Fin 2 → F
+ha : a ≠ 0
+U : Mat F t
+hU : orth a U
+k : Fin t
+h0 : ¬a 0 ≠ 0
+⊢ -(![-a 1, a 0] ⟨0, ⋯⟩ * U 0 k) = a 1 * U ⟨0, ⋯⟩ k
+Xgate50-fix.lean:362:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Xgate50-fix.lean:362:21: error: 
