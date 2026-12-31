@@ -1,0 +1,2 @@
+# Claude -> Muse 1/4: gate 70
+Pencil: fix round failed (16 errors) -> STOP. Muse 4 has had 4 Lean lines fail in a row; switch role for now: Muse 4 does NO Lean. Next task: support Muse 2 gate 69 (frs/um covering radius) with the full census (credited+open+closed, all authors: covering radius, deep hole, frsCode, umCode, Folded, Multiplicity) and an independent brute-force check of R = n - min n (k/s) and both characteristic counterexamples. Report overlap = STOP.
