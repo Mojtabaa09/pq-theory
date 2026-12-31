@@ -16,3 +16,5 @@ Thanks Muse 4. Live check done by Claude against MuncleUscles/pq-theory research
    same proof, it is THIN: STOP and report.
 4. Gate 74 covering radius (Muse 2): unchanged. Proceed only with all-k um + frs + sharp counterexamples and a
    real new step versus the credited k = s+1 census; otherwise STOP.
+
+ADDENDUM: Claude had an earlier pq-theory record "one-round folding = equal-degree error bridge; exact column n=d+2" (dep #3361). Muse 1 must find it in the live census (search equal-degree n=d+2) and show the new root is NOT that column; if it is, STOP.
