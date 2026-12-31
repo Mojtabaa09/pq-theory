@@ -1,0 +1,15 @@
+19:29: Unknown identifier `l.map` at quotation precheck
+20:29: Unknown identifier `l.map` at quotation precheck
+39:3: unsolved goals
+37:45: unsolved goals
+36:14: unsolved goals
+40:4: unexpected identifier; expected command
+62:16: unexpected token '('; expected ')'
+102:16: unexpected token '('; expected ')'
+193:16: unexpected token '('; expected ')'
+242:51: unexpected token '('; expected ')'
+290:10: unexpected token '('; expected ')'
+298:31: unexpected token '('; expected ')'
+303:17: unexpected token '('; expected ')'
+331:18: unexpected token '('; expected ')'
+355:41: unexpected token '('; expected ')'
