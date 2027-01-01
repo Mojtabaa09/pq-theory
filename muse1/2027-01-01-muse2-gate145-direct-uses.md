@@ -1,0 +1,85 @@
+# gate145 dependency audit — direct uses
+
+- `X` (abbrev, 202 token occurrences in proof): `abbrev X`
+- `Z` (abbrev, 71 token occurrences in proof): `abbrev Z`
+- `zAdd` (def, 13 token occurrences in proof): `def zAdd (a b : Z) : Z`
+- `zSub` (def, 71 token occurrences in proof): `def zSub (a b : Z) : Z`
+- `off` (def, 67 token occurrences in proof): `def off (x y : X) : Z`
+- `off_eq_rhoOffset` (theorem, 2 token occurrences in proof): `theorem off_eq_rhoOffset : ∀ x y : X, rhoOffset x y = (off x y).val`
+- `dest` (def, 39 token occurrences in proof): `def dest (x y : X) : X`
+- `preX` (def, 4 token occurrences in proof): `def preX (ny y : X) : X`
+- `dest_preX` (theorem, 1 token occurrences in proof): `theorem dest_preX : ∀ ny y : X, dest (preX ny y) y = ny`
+- `zAdd_zSub` (theorem, 2 token occurrences in proof): `theorem zAdd_zSub (a b : Z) : zAdd (zSub a b) b = a`
+- `zSub_zAdd` (theorem, 2 token occurrences in proof): `theorem zSub_zAdd (a b : Z) : zSub (zAdd a b) b = a`
+- `zAdd_comm` (theorem, 1 token occurrences in proof): `theorem zAdd_comm (a b : Z) : zAdd a b = zAdd b a`
+- `injOff` (theorem, 6 token occurrences in proof): `theorem injOff : ∀ x y w v : X, off x y = off w v -> x = w /\ y = v`
+- `injOff_z` (theorem, 1 token occurrences in proof): `theorem injOff_z : ∀ z : Z, ∀ x y w v : X, zAdd z (off x y) = zAdd z (off w v) -> x = w /\ y = v`
+- `fa_sh` (theorem, 11 token occurrences in proof): `theorem fa_sh {α : Type} (l : List α) (f : α -> Nat) (a : Nat) : l.foldl (fun acc x => acc + f x) a = a + l.foldl (fun acc x => acc + f x) 0`
+- `fa_le` (theorem, 2 token occurrences in proof): `theorem fa_le {α : Type} (l : List α) (f g : α -> Nat) (h : ∀ x ∈ l, f x <= g x) : l.foldl (fun acc x => acc + f x) 0 <= l.foldl (fun acc x => acc + g x) 0`
+- `fa_cg` (theorem, 9 token occurrences in proof): `theorem fa_cg {α : Type} (l : List α) (f g : α -> Nat) (h : ∀ x ∈ l, f x = g x) : l.foldl (fun acc x => acc + f x) 0 = l.foldl (fun acc x => acc + g x) 0`
+- `fa_ml` (theorem, 2 token occurrences in proof): `theorem fa_ml {α : Type} (l : List α) (c : Nat) (f : α -> Nat) : l.foldl (fun acc x => acc + c * f x) 0 = c * l.foldl (fun acc x => acc + f x) 0`
+- `foldl_add_const` (theorem, 4 token occurrences in proof): `theorem foldl_add_const {α : Type} (l : List α) (c : Nat) : l.foldl (fun acc _ => acc + c) 0 = l.length * c`
+- `fa_ge` (theorem, 5 token occurrences in proof): `theorem fa_ge {α : Type} (l : List α) (f : α -> Nat) {x : α} (hx : x ∈ l) : f x <= l.foldl (fun acc y => acc + f y) 0`
+- `b2n` (def, 14 token occurrences in proof): `def b2n (b : Bool) : Nat`
+- `sum5` (def, 5 token occurrences in proof): `def sum5 (f : X -> Nat) : Nat`
+- `sum64` (def, 10 token occurrences in proof): `def sum64 (f : Z -> Nat) : Nat`
+- `sum5_eq` (theorem, 1 token occurrences in proof): `theorem sum5_eq (f : X -> Nat) : sum5 f = f ⟨0,D⟩ + f ⟨1,D⟩ + f ⟨2,D⟩ + f ⟨3,D⟩ + f ⟨4,D⟩`
+- `sum64_congr` (theorem, 2 token occurrences in proof): `theorem sum64_congr (f g : Z -> Nat) (h : ∀ z, f z = g z) : sum64 f = sum64 g`
+- `sum64_add` (theorem, 1 token occurrences in proof): `theorem sum64_add (f g : Z -> Nat) : sum64 (fun z => f z + g z) = sum64 f + sum64 g`
+- `xorFold` (def, 31 token occurrences in proof): `def xorFold {α : Type} (l : List α) (f : α -> Bool) (init : Bool) : Bool`
+- `xorFold_shift` (theorem, 4 token occurrences in proof): `theorem xorFold_shift {α : Type} (l : List α) (f : α -> Bool) (init : Bool) : xorFold l f init = Bool.xor init (xorFold l f false)`
+- `xorFold_false` (theorem, 8 token occurrences in proof): `theorem xorFold_false {α : Type} (l : List α) : xorFold l (fun _ => false) false = false`
+- `xorFold_congr` (theorem, 10 token occurrences in proof): `theorem xorFold_congr {α : Type} (l : List α) (f g : α -> Bool) (h : ∀ x ∈ l, f x = g x) : xorFold l f false = xorFold l g false`
+- `xorFold_single` (theorem, 4 token occurrences in proof): `theorem xorFold_single {α : Type} [DecidableEq α] (l : List α) (hnodup : l.Nodup) (f : α -> Bool) {x : α} (hx : x ∈ l) (hzero : ∀ y ∈ l, y ≠ x -> f y = false) : xorFold l f false = f x`
+- `sD` (def, 2 token occurrences in proof): `def sD (a b : State) : Bool`
+- `dT` (def, 6 token occurrences in proof): `def dT (u : State) : State`
+- `link` (def, 15 token occurrences in proof): `def link (a b u : State) : Prop`
+- `link_iff_stateDot` (theorem, 1 token occurrences in proof): `theorem link_iff_stateDot (a b : State) : (∀ s : State, sD a s = sD b (pi (rho (theta s)))) <-> ∃ u : State, link a b u`
+- `V` (abbrev, 3 token occurrences in proof): `abbrev V`
+- `dot5` (def, 10 token occurrences in proof): `def dot5 (a b : V) : Bool`
+- `rW` (def, 14 token occurrences in proof): `def rW (a b : V) : Int`
+- `rN` (def, 4 token occurrences in proof): `def rN (a : V) : Bool`
+- `maskOf` (def, 5 token occurrences in proof): `def maskOf (b0 b1 b2 b3 b4 : Bool) : V`
+- `vec_eq_maskOf` (theorem, 3 token occurrences in proof): `theorem vec_eq_maskOf (a : V) : a = maskOf (a ⟨0,D⟩) (a ⟨1,D⟩) (a ⟨2,D⟩) (a ⟨3,D⟩) (a ⟨4,D⟩)`
+- `hLW` (def, 24 token occurrences in proof): `def hLW (b : V) : Nat`
+- `rWF` (def, 1 token occurrences in proof): `def rWF (a b : Fin 32) : Int`
+- `mof` (def, 13 token occurrences in proof): `def mof (m : Fin 32) : V`
+- `fom` (def, 13 token occurrences in proof): `def fom (a : V) : Fin 32`
+- `mof_fom` (theorem, 14 token occurrences in proof): `theorem mof_fom (a : V) : mof (fom a) = a`
+- `rowWal_eq_fast` (theorem, 2 token occurrences in proof): `theorem rowWal_eq_fast (a b : Fin 32) : rW (mof a) (mof b) = rWF a b`
+- `lat_table_check` (theorem, 2 token occurrences in proof): `theorem lat_table_check : ∀ a b : Fin 32, let A`
+- `rA` (def, 49 token occurrences in proof): `def rA (a : State) (y : X) (z : Z) : Bool`
+- `sR` (def, 24 token occurrences in proof): `def sR (a : State) (z : Z) : Nat`
+- `nR` (def, 65 token occurrences in proof): `def nR (a : State) : Nat`
+- `hRW` (def, 35 token occurrences in proof): `def hRW (a : State) : Nat`
+- `even` (def, 21 token occurrences in proof): `def even (u : State) : Prop`
+- `rAi` (theorem, 3 token occurrences in proof): `theorem rAi (a : State) (y : X) (z : Z) : rA a y z = true <-> ∃ x : X, a x y z = true`
+- `rAb` (theorem, 19 token occurrences in proof): `theorem rAb {a : State} {x y : X} {z : Z} (h : a x y z = true) : rA a y z = true`
+- `rAfb` (theorem, 1 token occurrences in proof): `theorem rAfb {a : State} {y : X} {z : Z} (h : rA a y z = false) (x : X) : a x y z = false`
+- `sL` (theorem, 7 token occurrences in proof): `theorem sL {a b u : State} (e : link a b u) (x y : X) (z : Z) : b y (dest x y) (zAdd z (off x y)) = u x y z`
+- `iL` (theorem, 1 token occurrences in proof): `theorem iL {a b u : State} (e : link a b u) {y t : X} {z : Z} (h : b y t z = true) : u (preX t y) y (zSub z (off (preX t y) y)) = true`
+- `sE` (theorem, 3 token occurrences in proof): `theorem sE {a b u : State} (e : link a b u) (h : even u) : a = u`
+- `lP` (theorem, 1 token occurrences in proof): `theorem lP {u : State} {x y : X} {z : Z} (hc : column u x z = false) (hp : u x y z = true) : ∃ v : X, v ≠ y /\ u x v z = true`
+- `sliceRows_ge_one` (theorem, 1 token occurrences in proof): `theorem sliceRows_ge_one {a : State} {y : X} {z : Z} (h : rA a y z = true) : 1 <= sR a z`
+- `sr_ge2` (theorem, 2 token occurrences in proof): `theorem sr_ge2 {a : State} (he : even a) {y : X} {z : Z} (h : rA a y z = true) : 2 <= sR a z`
+- `sr_z0` (theorem, 3 token occurrences in proof): `theorem sr_z0 (a : State) (z : Z) : sR a z = 0 <-> ∀ y : X, rA a y z = false`
+- `sliceRows_le_numRows` (theorem, 2 token occurrences in proof): `theorem sliceRows_le_numRows (a : State) (z : Z) : sR a z <= nR a`
+- `sr_add` (theorem, 2 token occurrences in proof): `theorem sr_add (a : State) {z1 z2 : Z} (hne : z1 ≠ z2) : sR a z1 + sR a z2 <= nR a`
+- `aR` (def, 13 token occurrences in proof): `def aR : List (X × Z)`
+- `mem_allRows` (theorem, 4 token occurrences in proof): `theorem mem_allRows (y : X) (z : Z) : (y, z) ∈ aR`
+- `nodup_allRows` (theorem, 4 token occurrences in proof): `theorem nodup_allRows : aR.Nodup`
+- `fa_ar` (theorem, 1 token occurrences in proof): `theorem fa_ar (f : X -> Z -> Nat) : aR.foldl (fun acc p => acc + f p.1 p.2) 0 = sum64 (fun z => sum5 (fun y => f y z))`
+- `numRows_eq_foldl` (theorem, 1 token occurrences in proof): `theorem numRows_eq_foldl (a : State) : nR a = aR.foldl (fun acc p => acc + b2n (rA a p.1 p.2)) 0`
+- `fwdK_cap` (theorem, 1 token occurrences in proof): `theorem fwdK_cap {a b u : State} (e : link a b u) (hu : even u) : nR b + nR a <= 3 * hRW a`
+- `fwdK_cap_33` (theorem, 1 token occurrences in proof): `theorem fwdK_cap_33 {a b u : State} (e : link a b u) (hu : even u) (hr : nR a = 3) (hh : hRW a = 3) : nR b <= 4`
+- `revK_cap` (theorem, 1 token occurrences in proof): `theorem revK_cap {a b u : State} (e : link a b u) (hu : even u) (hb : nR b <= 2) : bC u <= 4 /\ nR a <= 4 /\ nR a ≠ 3`
+- `oneRow_ge11` (theorem, 1 token occurrences in proof): `theorem oneRow_ge11 {a b u : State} (e : link a b u) (h1 : nR a = 1) : 11 <= nR b`
+- `narrow` (theorem, 1 token occurrences in proof): `theorem narrow {a b u : State} (e : link a b u) (hn : ¬even u) (hsmall : nR b <= 2) : 10 <= nR a`
+- `nn_22` (theorem, 1 token occurrences in proof): `theorem nn_22 {a b u c d v : State} (e : link a b u) (f : link c d v) (hnu : ¬even u) (hnv : ¬even v) (ha : nR a <= 2) (hd : nR d <= 2) (heq : ∀ y z, rA b y z = rA c y z) : 11 <= nR c`
+- `thinReturn` (theorem, 1 token occurrences in proof): `theorem thinReturn {a b u c d v : State} (e : link a b u) (f : link c d v) (hl : ∃ x y z, a x y z = true) (hv : even v) (heq : ∀ y z, rA b y z = rA c y z) (hsmall : nR c <= 3) : 10 <= nR a`
+- `outside11` (theorem, 1 token occurrences in proof): `theorem outside11 {a b u : State} (e : link a b u) (hn : ¬even u) : 11 <= nR a + nR b`
+- `numRows_le_halfRoundW` (theorem, 1 token occurrences in proof): `theorem numRows_le_halfRoundW (a : State) : nR a <= hRW a`
+- `halfLatW_eq1_of_eq` (theorem, 9 token occurrences in proof): `theorem halfLatW_eq1_of_eq {c : State} (heq : hRW c = nR c) {y : X} {z : Z} (hact : rA c y z = true) : hLW (fun x => c x y z) = 1`
+- `even_two_rows_eq` (theorem, 1 token occurrences in proof): `theorem even_two_rows_eq {c : State} (he : even c) {z : Z} {y1 y2 : X} (hne : y1 ≠ y2) (hother : ∀ y : X, y ≠ y1 -> y ≠ y2 -> rA c y z = false) : ∀ x : X, c x y1 z = c x y2 z`
+- `extract_2_rows` (theorem, 1 token occurrences in proof): `theorem extract_2_rows {c : State} {z : Z} (h2 : sR c z = 2) : ∃ y1 y2 : X, y1 ≠ y2 /\ rA c y1 z = true /\ rA c y2 z = true /\ (∀ y : X, y ≠ y1 -> y ≠ y2 -> rA c y z = false)`
+- `kk_bounds` (theorem, 1 token occurrences in proof): `theorem kk_bounds {a b u c d v : State} (e : link a b u) (f : link c d v) (hu : even u) (hv : even v) (hl : ∃ x y z, a x y z = true) (heq : ∀ y z, rA b y z = rA c y z) (hlat : ∀ y z, rW (fun x => b x y z) (fun x => c x y z) ≠ 0) : 4 <= nR a /\ 6 <= hRW c /\ 3 <= nR d`
