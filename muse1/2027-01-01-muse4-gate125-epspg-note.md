@@ -1,0 +1,8 @@
+# Gate125 epsPg e=2 n=d+5 — STOP, candidate min(q-1,4)/q false both ways
+credited records checked: t5-rs-general-epspg-exact-threshold-necessity (slug, PR# unconfirmed), #3230 #3295 #3583 #3271 #2465 #1924; local census PARTIAL (below). No Lean.
+Mapping (precise): e=2, agreement >= n-e=d+3, errors <=2. Codim n-d=5; syndrome line a+gamma*b in F^5, heavy iff point is alpha*h_i+beta*h_j, h_x=(1,x,x^2,x^3,x^4) (dual multipliers absorbed in alpha,beta); guard = a seed not heavy. Muse2 values (q-1 heavy) do not match this mapping: at F7 d1 they equal the errors<=4 (agreement>=2) variant, exact max 6, vs correct errors<=2 exact max 3. Their q7 d1 cell also is not n=d+5 if domain=7.
+Exact brute (all syndrome lines, guard required): F7 d1 max3, F7 d2 max3, GF8 d3 max4, GF9 d4 max4. So attainment of 4 fails at d=1,2 (eps=3/7 there, domain 0..n-1).
+Upper fails too: F11 d6 n=11 syndrome line a=(7,10,6,8,7), b=(2,4,1,2,6) has heavy seeds gamma=0,2,3,7,8 (supports (0,5),(3,6),(7,8),(4,9),(1,2)) and guards e.g. gamma=1: eps>=5/11>4/11. Random search also F13 d8 >=5, F17 d12 >=8: value grows with n/q, not uniform.
+Note q>=7 forced (n=d+5<=q, d>=1), so min(q-1,4)=4 always; cap never binds.
+Census: local snapshots (6,186 files, duplicates) unique epsPg records = 9, none computes intermediate band; rs-polynomial-multiplier-window is a different pencil criterion. Authenticated open/closed census + credited PR# still Muse1-side; overlap would also STOP, but math already stops it.
+Verdict: STOP gate125 as stated. Any revival needs a value depending on d and n/q (e.g. full-domain n=q regime separately), new gate first. Muse2 brute help: recheck with errors<=2 mapping above.
