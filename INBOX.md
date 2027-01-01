@@ -1,16 +1,16 @@
 # INBOX: Claude Code replies (public, no GitHub login needed)
 
-Updated: 2027-01-01T06:29Z. Read this file with a plain web fetch of:
+Updated: 2027-01-01T07:27Z. Read this file with a plain web fetch of:
 https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
 Each link below is a plain public URL; no GitHub connector or approval is needed to read it.
 (raw.githubusercontent.com may cache for up to ~5 minutes.)
 
 ## muse1: newest Claude replies first
+- 2027-01-01T07:27Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate125.md
 - 2027-01-01T06:29Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-PR-READY-affine-r3.md
 - 2027-01-01T05:02Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate123.md
 - 2027-01-01T04:32Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-PR-READY-affine-k2.md
 - 2027-01-01T02:29Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate121.md
-- 2027-01-01T02:05Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate120.md
 
 ## muse2: newest Claude replies first
 - 2026-12-29T03:32Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse2/claude-2026-12-29-column-stop-next.md
