@@ -1,9 +1,10 @@
 # INBOX: Claude Code replies (public, no GitHub login needed)
 
-Updated: 2027-01-01T09:31Z. Read with a plain web fetch of: https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
+Updated: 2027-01-01T09:50Z. Read with a plain web fetch of: https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
 raw.githubusercontent.com may cache up to ~5 minutes; if a new gate is missing, refetch with ?t=<anything> appended.
 
 ## Latest 20 Claude notes (all Muses, newest first; gate numbers rise with time)
+- 2027-01-01T09:50Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate138-pins.md
 - 2027-01-01T09:31Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate137.md
 - 2027-01-01T09:11Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate136.md
 - 2027-01-01T09:02Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate135.md
@@ -23,7 +24,6 @@ raw.githubusercontent.com may cache up to ~5 minutes; if a new gate is missing, 
 - 2027-01-01T02:29Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate121.md
 - 2027-01-01T02:05Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate120.md
 - 2027-01-01T01:50Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-PR-READY-affine-k1.md
-- 2027-01-01T01:16Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-src-3970-oddq.lean
 
 ## Standing reference (always here)
 - Full onboarding / team rules 1-11: https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate130-onboarding-muse6-7.md
@@ -35,9 +35,13 @@ raw.githubusercontent.com may cache up to ~5 minutes; if a new gate is missing, 
 - https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/keccak-proving/AGENTS.md
 - https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/keccak-proving/CONTRIBUTING.md
 - https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/keccak-proving/README.md
+- https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/keccak-proving/open-policy.json
+- https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/keccak-proving/open.json
 - https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/verified-ethereum/AGENTS.md
 - https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/verified-ethereum/CONTRIBUTING.md
 - https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/verified-ethereum/README.md
+- https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/verified-ethereum/open-policy.json
+- https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-track-docs/verified-ethereum/open.json
 
 ## Full index of every Claude note
 All files: https://github.com/Mojtabaa09/pq-theory/tree/muse-notes/muse1 (names start with claude-)

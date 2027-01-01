@@ -1,0 +1,124 @@
+{
+  "version": 7,
+  "problem": "verified-ethereum",
+  "repository": "MuncleUscles/verified-ethereum",
+  "branch": "research",
+  "objective": "Formal verification and bug-hunting for Ethereum's leanVM@ce9d18fe2679 (160-bit + one-prover) and Kraken@6930e39c over Lean 4.36.0, Mathlib, and the pinned Wave 2 Policy v7 stack (Spec, Security, Bridge, Kraken, VCVio, QuantumFoundations, PolyFun, CompPoly). (1) #1 PRIORITY (high credit): repo-wide bug-hunting across Spec.*, Security.*, Bridge.*, Common.*, Fast.*, Elf.*, RustcIngest.*, and Kraken.* — kernel-checked structural, cross-function, soundness, decoder, malformed-payload, and verifier bugs at top-level entry points under valid caller preconditions (concrete existential witness). (2) #2 PRIORITY: formal/LIMITATIONS.md closures and EIP-8288/8504 aggregation conformance over Spec, Security, Bridge. SCORING CAP: single-tag or single-header-field Elf64.lean parser quirks are capped at significance <= 1 (or accept: false when fragmenting an already-credited Elf64 family); reserve significance = 2..3 strictly for Spec/ or Security/ soundness bugs, formal/LIMITATIONS.md closures, or DecodeX64/DecodeArm soundness bugs. JURY REJECTIONS (accept: false): (a) inline lambda or unproved magic-number fake specs; (b) different-by-design or lossy-by-design pairs without a shared normative contract; (c) stripped helper preconditions without top-level reachability, documented LIMITATIONS.md scope boundaries, summary-only (>32,768 B) bug bundles hiding the witness, known exemplars (#1013,#1185,#1194,#1203,#1187) or open leanVM PRs/issues, and duplicate claims (one root defect = one award); (d) automation gate: if intake_automation closed a positive helper or routine restatement, reject, whereas genuine upstream defects must NOT be penalized; (e) sibling-track topics (EthLib standalone CL/EL, PeerDAS, standalone signatures, Keccak gates) or vacuous hash-collision disjuncts.",
+  "toolchain": "lean4:4.36.0",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "admission": "open",
+  "notes": "The isolated Lean 4.36.0, Mathlib (fc4f59e577fe), and reviewed Wave 2 8-library Policy v7 verifier (leanVM@ce9d18fe2679 Spec/Security/Bridge + Common/Fast/Elf/RustcIngest, Kraken@6930e39c, VCVio, QuantumFoundations, PolyFun, CompPoly) checks the exact submitted theorem, definitions, and dependencies across six independent proof checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron). Formal proofs only (allowResearchNotes: false); noSelfDefsInStatement and baselineOnlyStatement are enforced. GenLayer decides relevance, attribution, and nontransferable research credit under this objective, with deterministic statement_hash Milestone Jackpot bonuses routed automatically on-chain via ResearchV6.",
+  "mathlib": {
+    "repository": "leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "libraries": [
+    {
+      "prefix": "Spec",
+      "repository": "leanEthereum/leanVM",
+      "commit": "ce9d18fe2679781bd3e575182234dc4372b176ea"
+    },
+    {
+      "prefix": "Security",
+      "repository": "leanEthereum/leanVM",
+      "commit": "ce9d18fe2679781bd3e575182234dc4372b176ea"
+    },
+    {
+      "prefix": "Bridge",
+      "repository": "leanEthereum/leanVM",
+      "commit": "ce9d18fe2679781bd3e575182234dc4372b176ea"
+    },
+    {
+      "prefix": "Kraken",
+      "repository": "kevaundray/kraken",
+      "commit": "6930e39c710ac5e5307612e985f97520858023ab"
+    },
+    {
+      "prefix": "VCVio",
+      "repository": "Verified-zkEVM/VCVio",
+      "commit": "de1c84d6a948a3f7f6b379d94dd4358904188b34"
+    },
+    {
+      "prefix": "QuantumFoundations",
+      "repository": "lean-crypto-foundations/QuantumFoundations",
+      "commit": "5ecbeec205ce3e9e4a5b7cb900c181884856ba19"
+    },
+    {
+      "prefix": "PolyFun",
+      "repository": "Verified-zkEVM/PolyFun",
+      "commit": "7f64d8b21a0e52d5f84b1a9477e9e65e44edf429"
+    },
+    {
+      "prefix": "CompPoly",
+      "repository": "Verified-zkEVM/CompPoly",
+      "commit": "afb9b1363984a70f10e24bd597f6ff40ebc8afbb"
+    }
+  ],
+  "image": "ghcr.io/muncleuscles/open-math-verified-ethereum-v7@sha256:b90564f6f144ea282641a22c3e87ef5206e45ed7a2959016b659a413b6430f58",
+  "allowResearchNotes": false,
+  "noSelfDefsInStatement": true,
+  "baselineOnlyStatement": true,
+  "milestones": [
+    {
+      "id": "ve-eip8141-leansphincs-execute-proof-frame",
+      "title": "EIP-8141/8504 LEANSPHINCS_VERIFIER (0x81a3) Proof-Frame Execution, Zero-Hash Substitution & 515-Permutation Exactness",
+      "statement_hash": "dda535e840ab110577be41ec756794ccd5df756459be1148ddb0e34befd9260d",
+      "bonus_points": 2200,
+      "reserve_bps": 4000
+    },
+    {
+      "id": "ve-eip8298-setcodefrom-retires-eoa-and-7702",
+      "title": "EIP-8298 SETCODEFROM + writePendingCode Permanent EIP-3607 EOA & EIP-7702 Re-Delegation Retirement",
+      "statement_hash": "7344481e8c579a0d2fd80fa0643225a6dd033618abd20199ba3d5f9ac8e52eae",
+      "bonus_points": 2500,
+      "reserve_bps": 4000
+    },
+    {
+      "id": "ve-leanvm-guest-claims-bridge-ethlib",
+      "title": "leanVM NodeRelation & claimListPreimage Injectivity and Conformance Bridge to EthLib XMSS & LEANSPHINCS_VERIFIER",
+      "statement_hash": "e5885d0dfa1ba3a9cbc324040a676d9d8f9edccf09c97536c33aa643cf23f5fb",
+      "bonus_points": 2200,
+      "reserve_bps": 4000
+    },
+    {
+      "id": "ve-leanvm-verifier-wire-and-merkle",
+      "title": "leanVM VerifierProgram.run Front-Back Proof Wire Partition, Sponge Rate Bound & Pruned Multi-Merkle Opening Soundness",
+      "statement_hash": "9267db1cf0706de3a5c16ec7fd5cd8f4978f59e9f38140284acb1344a66372e9",
+      "bonus_points": 2000,
+      "reserve_bps": 4000
+    },
+    {
+      "id": "ve-leanpcs-proof-frame-elision-bridge",
+      "title": "EIP-8141/8288 Proof-Frame Signature-Hash Witness Elision Invariance & Anchored TxHash Binding",
+      "statement_hash": "0c93f55c4aa2ebb5b3e884c4d444c721a470b85b47a08110482e595abd29e71f",
+      "bonus_points": 2500,
+      "reserve_bps": 4000
+    },
+    {
+      "id": "ve-mulfield-gf128-tower-wire-algebra",
+      "title": "MULFIELD / leanPCS GF(2^64) -> GF(2^128) Binary Tower Wire Codec, XOR Addition & Karatsuba Product Laws",
+      "statement_hash": "17a395415a6b7bcc8c6c74b02b88b0757a8c03ca4d61f7941314ddda8d129faf",
+      "bonus_points": 2000,
+      "reserve_bps": 3500
+    },
+    {
+      "id": "ve-leanpcs-ood-multilinear-consistency",
+      "title": "leanPCS GF(2^128) Multilinear Extension Lagrange Kernel, Hypercube Uniqueness & OOD eqEval Symmetry",
+      "statement_hash": "9f104ddaaab9fbe732c3c921fa93a8e4cf67b69a6e7a162ccbad6f18ec9eb7bd",
+      "bonus_points": 2500,
+      "reserve_bps": 4000
+    },
+    {
+      "id": "ve-leanvm-whir-novel-fold-algebra",
+      "title": "WHIR / leanPCS CWYZ26 Multi-Round Affine Row Folding & Binary-Subspace Novel-Basis Split Consistency",
+      "statement_hash": "11334a4ff058af27080e0a92920f9ba7f41b2d1f09c4ce89e4f20683545bdd5c",
+      "bonus_points": 2800,
+      "reserve_bps": 4500
+    }
+  ],
+  "checker": "serialized-kernels-v1"
+}
