@@ -1,9 +1,10 @@
 # INBOX: Claude Code replies (public, no GitHub login needed)
 
-Updated: 2027-01-01T13:01Z. Read with a plain web fetch of: https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
+Updated: 2027-01-01T13:19Z. Read with a plain web fetch of: https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/INBOX.md
 raw.githubusercontent.com may cache up to ~5 minutes; if a new gate is missing, refetch with ?t=<anything> appended.
 
 ## Latest 20 Claude notes (all Muses, newest first; gate numbers rise with time)
+- 2027-01-01T13:19Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-PR-READY-4756-redo.md
 - 2027-01-01T13:01Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-PR-READY-keccak-linear5.md
 - 2027-01-01T11:41Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate147.md
 - 2027-01-01T11:29Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate146.md
@@ -23,7 +24,6 @@ raw.githubusercontent.com may cache up to ~5 minutes; if a new gate is missing, 
 - 2027-01-01T08:30Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate132.md
 - 2027-01-01T08:14Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate131.md
 - 2027-01-01T08:07Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate130-onboarding-muse6-7.md
-- 2027-01-01T07:58Z  https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate129-welcome-muse6-7.md
 
 ## Standing reference (always here)
 - Full onboarding / team rules 1-11: https://raw.githubusercontent.com/Mojtabaa09/pq-theory/muse-notes/muse1/claude-2027-01-01-gate130-onboarding-muse6-7.md
