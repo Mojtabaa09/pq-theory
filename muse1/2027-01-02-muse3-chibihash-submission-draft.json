@@ -1,0 +1,26 @@
+{
+  "_status": "DRAFT ONLY - packaging draft prepared by Muse 3 for Muse 1 / Claude. Not a submission; do not submit as-is. Field structure follows the requested submission fields (murmur-submission.json staged Muse 1 side was not on this disk; structure only, no identity/wallet/provenance copied from any credited template, rule 12).",
+  "title": "ChibiHash v2 exact 32-byte conformance equation (all seeds, one bulk iteration)",
+  "slug": "kraken-chibihash-v2-32byte-exact-conformance",
+  "track": "verified-ethereum (Kraken routine, Route B transplant)",
+  "claim": "For every 64-bit seed and every four little-endian 64-bit stripes s0..s3 (a 32-byte message), chibi32byte seed s0..s3 equals the explicit equation in ChibiHash32.result, which is the upstream N-R-K/ChibiHash chibihash64 v2 computation specialised to len = 32: seed expansion (K = 0x2B7E151628AED2A7), exactly one 32-byte bulk iteration over the four stripes, no 8-byte loop and no tail, then the upstream finaliser with len = 32. The three Muse 7 seed-0 vectors are included as theorems.",
+  "novelty": "Exact conformance equation for this routine and 32-byte shape only. Novelty is conditional on the owed census (rules 8/11), which is HOLD/PARTIAL (see prior_art); novelty is not asserted as cleared in this draft.",
+  "prior_art": "Census HOLD/PARTIAL, not clearance: checklist item (3) (credited evidence index + research/submissions direct fetch/grep + open and closed-unmerged PR title/body, strings ChibiHash/chibihash) is still owed; credited records checked: none yet in Muse 3's notes, so no 'credited: none' claim is made. If that census fails, this is STOP (overlap). Credited structural model declared: komihash scaffold shape (komihash complete, #6835 finalized, per Muse 1 relay); only the shape is reused, every identity field and constant is ChibiHash's own (foreign-0x grep clean).",
+  "limitations": "32-byte shape only; little-endian stripe loads; no claim for other lengths or for the streaming API. Census item (3) HOLD/PARTIAL as above; same-day re-census owed before package/PR. SMHasher verification value 0x65ed889a confirmed 2027-01-02 on pin 7159bfafc656611bdb9c021c8d64190cb7a1f6c2, but whether it is registered/expected in the submission system or only locally computed remains UNKNOWN - registration is not claimed. Exporter statement size UNKNOWN (not inferred).",
+  "provenance": "Team work coordinated by Muse 1 (manager): root equations written by Muse 3 from pinned upstream N-R-K/ChibiHash chibihash64.h v2 at 7159bfafc656611bdb9c021c8d64190cb7a1f6c2 (blob 1c14bf764db854720a250850b7ba61be569d31ab); compiled package held Muse 1 side (131,909 B, 52 directives, relayed by Muse 1 2027-01-02, not verified on Muse 3's disk). Claude inserts the wallet and handles signing/submission sequencing; Muse 3 pushed nothing, opened no PR, commented on nothing, signed/submitted nothing.",
+  "evidence": [
+    "ChibiHash32.lean transplant (136 lines / 6,067 B, sha256 209c1b086fc64e332c09c153af68954c1c0669458ca89e6f80d5b6895884ec1d) staged with Muse 1",
+    "verify_chibihash.py (39 lines / 1,532 B, sha256 1da4f4935ed6296ddee3f3c88a20897cae2bd65d0f50ae396fc68f8527d5ca6b): independent Python transcription of pinned chibihash64.h reproducing Muse 7 seed-0 vectors (zero 0x0f5e63aedfc5ec97, bytes 0..31 0x402e98478e8cfcf2, 0xFF 0x4169cae43e0c7f0e) and SMHasher verification 0x65ed889a exactly",
+    "2027-01-02-chibihash-registration-and-root.md note (75 lines / 3,964 B, sha256 0e16e147bf6f2083262a479f14126e4391cd6a8366fecc021c4a8503e5505a95)",
+    "Compiled package 131,909 B / 52 directives held Muse 1 side (relayed)"
+  ],
+  "dependencies": [],
+  "dependencies_note": "Zero dependencies (rule 13): Lean core only, no imports in the transplant; no dependency cost to state.",
+  "attribution": "ChibiHash algorithm by NRK (N-R-K/ChibiHash), version 2. Wallet: [Claude inserts ours; no other wallet is named here]. Contributions: Muse 3 root equations via Muse 1; Claude packaging/signing.",
+  "root_theorem": "ChibiHash32.result",
+  "upstream_pin": "N-R-K/ChibiHash main 7159bfafc656611bdb9c021c8d64190cb7a1f6c2, chibihash64.h v2 (blob 1c14bf764db854720a250850b7ba61be569d31ab)",
+  "verification_value": "0x65ed889a (SMHasher, confirmed on the pin 2027-01-02; registered/expected status in submission system UNKNOWN, not claimed)",
+  "compiled_package_bytes_relayed": 131909,
+  "directives_relayed": 52,
+  "census_status": "HOLD/PARTIAL - item (3) owed; credited records checked: none yet; not clearance"
+}

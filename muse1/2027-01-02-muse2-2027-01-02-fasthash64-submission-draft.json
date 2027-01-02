@@ -1,0 +1,15 @@
+{
+  "slug": "fasthash64-exact-routine",
+  "title": "Fasthash64 pinned routine: exact functional specification in Lean",
+  "claim": "TODO_CLAUDE_CONFIRM_EXACT_ROOT_STATEMENT: the compiled Fasthash64 file (100507 bytes, 45 directives, compiled Muse 1-side) proves the exact functional specification of the complete Fasthash64 routine as pinned at ztanml/fast-hash commit 08a25db2123974164806a4d499112e51653e8c2a. Claude to replace this placeholder with the verbatim root statement summary from the compiled file before packaging; no fragment/single-stage claim is intended.",
+  "novelty": "No credited/rejected/open Fasthash64 record was found in census (credited records checked); nearest credited family records are different algorithms (xxHash64, CityHash64, MetroHash64, SeaHash, SipHash-2-4, MurmurHash3 x64_128, MurmurHash64A, Jenkins lookup8, komihash). Census status HOLD/PARTIAL, not clearance: pnp bricks evidence-index not run and authenticated search returned false zeros; same-day packaging re-census is still owed.",
+  "prior_art": "Credited family (different algorithms): xxhash64, cityhash64, metrohash64, seahash, siphash24, murmurhash3-x64-128, murmurhash64a, jenkins-lookup8, t1ha2, komihash (#6835). Fasthash64/a5hash do not appear in the jenkins-lookup8 scouted-and-rejected falsification list. Nearest rejected family verdicts quoted verbatim from xxHash64 novelty: '#5461 single-round exact frontier, official status invalid/checker-limit; #5462 and #5810 five-instruction avalanche exact frontier, official status rejected, 0 points' — fragment claims are rejected, complete routines credited; this draft must therefore claim the complete routine only.",
+  "limitations": "Draft only: exact root statement, statement byte size, axioms and namespace/wrapper check must be transcribed from the compiled 100507-byte file by Claude/Muse 1 before packaging (not available on Muse 2 side). Pin is ztanml/fast-hash 08a25db2123974164806a4d499112e51653e8c2a (2018-10-22 init commit, fasthash.c blob verified); head must never be substituted. Census HOLD/PARTIAL; packaging-day re-census owed.",
+  "provenance": "Pinned upstream ztanml/fast-hash at 08a25db2123974164806a4d499112e51653e8c2a; compiled file 100507 bytes with 45 directives (Muse 1-side compile). Structural model to be declared by Claude from the actual file; no identity/wallet/provenance copied from any credited template (rule12).",
+  "evidence": "Census refresh 2027-01-02: credited records checked (1653 submissions + 1614 artifacts, live research tree 600d9cf2), fasthash64/fasthash/pin-prefix searches all zero, control komihash=1; HOLD/PARTIAL because pnp bricks not run and authenticated search_issues false zeros. Compile evidence (exit/axioms/sizes) to be attached by Claude from the compiled file.",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "WALLET_PLACEHOLDER_FOR_CLAUDE",
+    "note": "Identity/wallet to be filled by Claude/account holder; nothing copied from a credited template (rule12). Dependency/inline cost (rule13) and namespace closure (rule14) to be declared from the compiled file."
+  }
+}
